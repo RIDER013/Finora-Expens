@@ -1,7 +1,7 @@
 /**
  * Backup and Restore utilities for app data
  */
-import { AppData, loadAppData, saveAppData, validateTransaction, getDefaultBudgets } from './storage';
+import { AppData, loadAppData, saveAppData, validateTransaction } from './storage';
 import { APP_CONFIG } from '../config';
 import { getTodayString } from '../logic/dates';
 import { Capacitor } from '@capacitor/core';
@@ -71,7 +71,7 @@ export function validateAndRestoreJson(jsonString: string): { success: boolean; 
     const restoredData: AppData = {
       version: typeof parsed.version === 'number' ? parsed.version : 1,
       transactions,
-      budgets: Object.keys(budgets).length || Object.keys(parsed.budgets).length === 0 ? budgets : getDefaultBudgets(),
+      budgets,
       expenseCategories: expenseCategories.length ? expenseCategories : [...APP_CONFIG.defaultExpenseCategories],
       incomeCategories: incomeCategories.length ? incomeCategories : [...APP_CONFIG.defaultIncomeCategories],
       settings: {
