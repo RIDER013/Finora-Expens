@@ -1,107 +1,124 @@
-name: Build Android Debug APK
+name: Android APK Build
 
 on:
   push:
-    branches: [ "main" ]
+    branches:
+      - main
   workflow_dispatch:
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+permissions:
+  contents: read
 
+jobs:
+  build-android:
+    name: Build Finora Expense Android APK (SDK 36)
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
-      - name: Checkout Repository
+      - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Set up Node.js 22
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: 22
 
-      - name: Install Dependencies & Build Web Assets
-        run: |
-          npm install
-          npm run build
+      - name: Install dependencies
+        run: npm install
 
-      - name: Set up JDK 21
+      - name: Build web application
+        run: npm run build
+
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          android-sdk-version: 36
-
-      - name: Add Android Platform via Capacitor
+      - name: Install Android SDK 36
         run: |
-          npx cap add android
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "Android SDK command-line tools not found"
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Patch build.gradle and variables.gradle for SDK 36 and V1/V2 Debug Signing
-        shell: python3 {0}
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Enable V1 and V2 debug APK signing
         run: |
-          import os
+          python3 - <<'PY'
+          from pathlib import Path
 
-          # Patch variables.gradle
-          var_path = 'android/variables.gradle'
-          if os.path.exists(var_path):
-              with open(var_path, 'r') as f:
-                  content = f.read()
-              
-              # Replace or ensure SDK versions
-              content = content.replace('minSdkVersion = 21', 'minSdkVersion = 24')
-              content = content.replace('minSdkVersion = 22', 'minSdkVersion = 24')
-              content = content.replace('minSdkVersion = 23', 'minSdkVersion = 24')
-              content = content.replace('compileSdkVersion = 33', 'compileSdkVersion = 36')
-              content = content.replace('compileSdkVersion = 34', 'compileSdkVersion = 36')
-              content = content.replace('targetSdkVersion = 33', 'targetSdkVersion = 36')
-              content = content.replace('targetSdkVersion = 34', 'targetSdkVersion = 36')
-              
-              with open(var_path, 'w') as f:
-                  f.write(content)
-              print("Successfully patched variables.gradle")
+          gradle_file = Path("android/app/build.gradle")
+          if not gradle_file.is_file():
+              raise SystemExit(f"Gradle file not found: {gradle_file}")
+          text = gradle_file.read_text(encoding="utf-8")
+          marker = "FINORA_DEBUG_V1_V2_SIGNING"
+          if marker in text:
+              raise SystemExit("Signing configuration patch already exists; refusing to duplicate it")
+          text += """
 
-          # Patch app/build.gradle for signing configs
-          app_gradle = 'android/app/build.gradle'
-          if os.path.exists(app_gradle):
-              with open(app_gradle, 'r') as f:
-                  gradle_text = f.read()
-              
-              # Ensure v1 and v2 signing in debug
-              if 'buildTypes {' in gradle_text and 'debug {' in gradle_text:
-                  if 'enableV1Signing' not in gradle_text:
-                      target = 'debug {'
-                      replacement = 'debug {\\n            enableV1Signing true\\n            enableV2Signing true'
-                      gradle_text = gradle_text.replace(target, replacement, 1)
-                      with open(app_gradle, 'w') as f:
-                          f.write(gradle_text)
-                      print("Successfully patched app/build.gradle with V1/V2 signing")
+          // FINORA_DEBUG_V1_V2_SIGNING
+          android {
+              signingConfigs {
+                  debug {
+                      enableV1Signing true
+                      enableV2Signing true
+                  }
+              }
+          }
+          """
+          gradle_file.write_text(text, encoding="utf-8")
+          print("Debug APK V1 and V2 signing enabled.")
+          PY
 
-      - name: Sync Capacitor Android
+      - name: Set Android API levels
         run: |
-          npx cap sync android
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
 
-      - name: Build Debug APK with Gradle
-        working-directory: ./android
+          p = Path("android/variables.gradle")
+          if not p.is_file():
+              raise SystemExit(f"Android variables file not found: {p}")
+          s = p.read_text(encoding="utf-8")
+          s, n_min = re.subn(r"(minSdkVersion\s*=\s*)\d+", r"\g<1>24", s)
+          s, n_compile = re.subn(r"(compileSdkVersion\s*=\s*)\d+", r"\g<1>36", s)
+          s, n_target = re.subn(r"(targetSdkVersion\s*=\s*)\d+", r"\g<1>36", s)
+          if not (n_min and n_compile and n_target):
+              raise SystemExit("Could not safely set all Android SDK versions in variables.gradle")
+          p.write_text(s, encoding="utf-8")
+          print("Android API levels set to min 24, compile 36, target 36.")
+          PY
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Verify APK with zipalign and apksigner
+      - name: Verify APK alignment and signatures
         run: |
-          APK_PATH="android/app/build/outputs/apk/debug/app-debug.apk"
-          echo "Verifying APK at $APK_PATH"
-          
-          # Find build-tools path dynamically
-          BUILD_TOOLS_DIR=$(find $ANDROID_HOME/build-tools -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
-          echo "Using build-tools from: $BUILD_TOOLS_DIR"
-          
-          $BUILD_TOOLS_DIR/zipalign -c -v 4 "$APK_PATH"
-          $BUILD_TOOLS_DIR/apksigner verify --verbose --print-certs "$APK_PATH"
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          ZIPALIGN="$ANDROID_HOME/build-tools/36.0.0/zipalign"
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          test -f "$APK"
+          "$ZIPALIGN" -c -v 4 "$APK"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
 
-      - name: Upload Debug APK Artifact
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Finora-Expense-debug-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
