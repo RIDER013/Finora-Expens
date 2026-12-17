@@ -35,8 +35,8 @@ export const Budgets: React.FC<BudgetsProps> = ({
   const progressItems = calculateBudgetProgress(budgets, transactions, currentMonth);
 
   // Totals for summary
-  const totalBudgetPaise = Object.values(budgets).reduce((a, b) => a + b, 0);
-  const totalSpentPaise = progressItems.reduce((a, b) => a + b.spentPaise, 0);
+  const totalBudgetPaise = expenseCategories.reduce((sum, category) => sum + (budgets[category] || 0), 0);
+  const totalSpentPaise = transactions.filter((transaction) => transaction.type === 'expense' && transaction.date.startsWith(currentMonth)).reduce((sum, transaction) => sum + transaction.amountPaise, 0);
   const totalPercentage = totalBudgetPaise > 0 ? Math.round((totalSpentPaise / totalBudgetPaise) * 100) : 0;
   const alertItems = progressItems.filter((item) => item.status === 'warning' || item.status === 'exceeded');
 
