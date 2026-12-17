@@ -3,7 +3,7 @@
  */
 import React, { useState, useEffect } from 'react';
 import { loadAppData, saveAppData, AppData, Transaction, UserSettings } from './utils/storage';
-import { getCurrentMonthString } from './logic/dates';
+import { getCurrentMonthString, getTodayString, parseDateString } from './logic/dates';
 import { Home } from './screens/Home';
 import { Transactions } from './screens/Transactions';
 import { AddTransaction } from './screens/AddTransaction';
@@ -14,8 +14,39 @@ import { Home as HomeIcon, ListOrdered, Plus, PieChart, Wallet, Settings as Sett
 
 type ScreenType = 'home' | 'transactions' | 'add' | 'budgets' | 'reports' | 'settings';
 
+function loadDataWithRecurringTransactions(): AppData {
+  const data = loadAppData();
+  const today = getTodayString();
+  const existingIds = new Set(data.transactions.map((transaction) => transaction.id));
+  const generated: Transaction[] = [];
+  for (const source of data.transactions) {
+    if (!source.repeatMonthly) continue;
+    const { year, month, day } = parseDateString(source.date);
+    let offset = 1;
+    while (offset <= 120) {
+      const monthDate = new Date(year, month - 1 + offset, 1);
+      const lastDay = new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 0).getDate();
+      const occurrenceDate = monthDate.getFullYear() + '-' + String(monthDate.getMonth() + 1).padStart(2, '0') + '-' + String(Math.min(day, lastDay)).padStart(2, '0');
+      if (occurrenceDate > today) break;
+      const id = source.id + '-monthly-' + occurrenceDate;
+      if (!existingIds.has(id)) {
+        generated.push({ ...source, id, date: occurrenceDate, repeatMonthly: false });
+        existingIds.add(id);
+      }
+      offset += 1;
+    }
+  }
+  if (generated.length) {
+    const updated = { ...data, transactions: [...generated, ...data.transactions] };
+    saveAppData(updated);
+    return updated;
+  }
+  return data;
+}
+
 export default function App() {
-  const [appData, setAppData] = useState<AppData>(() => loadAppData());
+  const [appData, setAppData] = useState<AppData>(() => loadDataWithRecurringTransactions());
+  const [storageError, setStorageError] = useState<string>('');
   const [currentScreen, setCurrentScreen] = useState<ScreenType>('home');
   const [editTxId, setEditTxId] = useState<string | undefined>(undefined);
   const [currentMonth, setCurrentMonth] = useState<string>(getCurrentMonthString());
@@ -37,7 +68,8 @@ export default function App() {
   const updateAndPersist = (updater: (prev: AppData) => AppData) => {
     setAppData((prev) => {
       const next = updater(prev);
-      saveAppData(next);
+      if (!saveAppData(next)) setStorageError('Could not save changes on this device. Check available storage and try again.');
+      else setStorageError('');
       return next;
     });
   };
@@ -121,9 +153,9 @@ export default function App() {
         <div className="max-w-md mx-auto flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <div className="w-8 h-8 rounded-xl bg-[var(--color-primary)] text-white flex items-center justify-center font-black text-sm shadow-xs">
-              F
+              M
             </div>
-            <h1 className="text-base font-black tracking-tight text-[var(--color-text-main)]">Finora Expense</h1>
+            <h1 className="text-base font-black tracking-tight text-[var(--color-text-main)]">Money Tracker</h1>
           </div>
           <div className="flex items-center space-x-2">
             <button
@@ -142,6 +174,7 @@ export default function App() {
 
       {/* Main Content Area with Bottom Padding */}
       <main className="flex-1 max-w-md w-full mx-auto p-4 pb-28">
+        {storageError && <div role="alert" className="mb-3 rounded-xl border border-[var(--color-expense)]/40 bg-[var(--color-expense-bg)] p-3 text-xs font-semibold text-[var(--color-expense)]">{storageError}</div>}
         {currentScreen === 'home' && (
           <Home
             transactions={appData.transactions}
@@ -271,7 +304,6 @@ export default function App() {
             className={`flex flex-col items-center py-1 px-3 rounded-xl transition ${
               currentScreen === 'reports' || currentScreen === 'settings' ? (currentScreen === 'reports' ? 'text-[var(--color-primary)] font-bold' : 'text-[var(--color-text-muted)]') : 'text-[var(--color-text-muted)]'
             }`}
-            onClickCapture={() => setCurrentScreen('reports')}
           >
             <PieChart className="w-5 h-5 mb-0.5" />
             <span className="text-[10px]">Reports</span>
