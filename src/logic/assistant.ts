@@ -1,0 +1,196 @@
+import { Transaction } from '../utils/storage';
+
+export type AssistantIntent = 'expense' | 'income' | 'balance' | 'budget' | 'top-category';
+export type AssistantPeriod = 'today' | 'yesterday' | 'this-week' | 'last-week' | 'this-month' | 'last-month' | 'all-time';
+
+export interface AssistantContext {
+  intent: AssistantIntent;
+  period: AssistantPeriod;
+}
+
+interface DateRange {
+  start: string;
+  end: string;
+  label: string;
+}
+
+const toDateString = (date: Date): string => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return year + '-' + month + '-' + day;
+};
+
+const shiftDays = (date: Date, amount: number): Date => {
+  const next = new Date(date);
+  next.setDate(next.getDate() + amount);
+  return next;
+};
+
+const getRange = (period: AssistantPeriod, now = new Date()): DateRange => {
+  const today = toDateString(now);
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  if (period === 'all-time') return { start: '0000-01-01', end: '9999-12-31', label: 'all time' };
+  if (period === 'today') return { start: today, end: today, label: 'today' };
+  if (period === 'yesterday') {
+    const yesterday = toDateString(shiftDays(now, -1));
+    return { start: yesterday, end: yesterday, label: 'yesterday' };
+  }
+  if (period === 'this-week' || period === 'last-week') {
+    const mondayOffset = (now.getDay() + 6) % 7;
+    const thisMonday = shiftDays(now, -mondayOffset);
+    const start = period === 'this-week' ? thisMonday : shiftDays(thisMonday, -7);
+    const end = period === 'this-week' ? shiftDays(thisMonday, 6) : shiftDays(thisMonday, -1);
+    return {
+      start: toDateString(start),
+      end: toDateString(end),
+      label: period === 'this-week' ? 'this week' : 'last week',
+    };
+  }
+  if (period === 'last-month') {
+    const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const end = new Date(now.getFullYear(), now.getMonth(), 0);
+    return { start: toDateString(start), end: toDateString(end), label: 'last month' };
+  }
+  return { start: toDateString(monthStart), end: toDateString(monthEnd), label: 'this month' };
+};
+
+const detectPeriod = (value: string): AssistantPeriod | null => {
+  if (/\b(all time|overall|ever|total history|since start|ekun|aajparyant|suruvatipasun)\b/.test(value)) return 'all-time';
+  if (/\b(yesterday|kal|kalcha|kalchi|kalche|beete din|guzra kal)\b/.test(value)) return 'yesterday';
+  if (/\b(today|aaj|aajcha|aajchi|aajche|आज)\b/.test(value)) return 'today';
+  if (/(last week|previous week|pichle hafte|pichhle hafte|magchya athavdyat|gelya athavdyat| मागील आठवडा)/.test(value)) return 'last-week';
+  if (/(this week|current week|is hafte|ya athavdyat|ya athavdyacha|या आठवड्यात)/.test(value)) return 'this-week';
+  if (/(last month|previous month|pichle mahine|pichhle mahine|magchya mahinyat|gelya mahinyat|मागील महीने)/.test(value)) return 'last-month';
+  if (/(this month|current month|is mahine|ya mahinyat|ya mahinyacha|या महीने)/.test(value)) return 'this-month';
+  return null;
+};
+
+const detectIntent = (value: string): AssistantIntent | null => {
+  if (/(budget|बजट|बजेट)/.test(value)) return 'budget';
+  if (/(income|earning|earned|salary|aamdani|utpann|utpanna|kamai|कमाई|आय|उत्पन्न)/.test(value)) return 'income';
+  if (/(balance|remaining|leftover|saving|savings|shillak|shillak|urlele|bachat|शेष|बैलेंस|बचत)/.test(value)) return 'balance';
+  if (/(category|categories|highest|most|maximum|top|where.*spend|where.*spent|jasta|jast|sarvat|kuthe|kontya|konatya|sabse|zyada|adhik|ज्यादा|सबसे|श्रेणी)/.test(value)) return 'top-category';
+  if (/(expense|expenses|spent|spend|spending|kharch|kharcha|kharchaa|kharach|कितना खर्च|खर्च|व्यय)/.test(value)) return 'expense';
+  return null;
+};
+
+const formatMoney = (paise: number, currency: string): string =>
+  currency + (paise / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+
+const sum = (items: Transaction[]): { income: number; expense: number } =>
+  items.reduce((totals, item) => {
+    if (item.type === 'income') totals.income += item.amountPaise;
+    else totals.expense += item.amountPaise;
+    return totals;
+  }, { income: 0, expense: 0 });
+
+export function answerMoneyQuestion(
+  question: string,
+  transactions: Transaction[],
+  budgets: Record<string, number>,
+  currency: string,
+  language: 'en' | 'hi',
+  previousContext?: AssistantContext | null,
+): { answer: string; context: AssistantContext | null } {
+  const normalized = question.toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{N}\s-]/gu, ' ').replace(/\s+/g, ' ').trim();
+  const detectedIntent = detectIntent(normalized);
+  const detectedPeriod = detectPeriod(normalized);
+  const greeting = /^(hi|hello|hey|namaste|namaskar|नमस्ते|हेलो)(\s|$)/.test(normalized);
+
+  if (greeting && !detectedIntent) {
+    return {
+      answer: language === 'hi'
+        ? 'नमस्ते! आप खर्च, आय, बैलेंस, बजट या किसी अवधि के बारे में पूछ सकते हैं।'
+        : 'Hello! Ask me about expenses, income, balance, budgets, or a time period.',
+      context: previousContext ?? null,
+    };
+  }
+
+  const intent = detectedIntent ?? (detectedPeriod ? previousContext?.intent : null);
+  const period = detectedPeriod ?? (detectedIntent ? previousContext?.period : previousContext?.period) ?? 'this-month';
+
+  if (!intent) {
+    return {
+      answer: language === 'hi'
+        ? 'मैं आपके Money Tracker डेटा से जवाब देता हूँ। खर्च, आय, बैलेंस, बजट या “पिछले महीने?” जैसे follow-up सवाल पूछें।'
+        : 'I answer using your Money Tracker data. Ask about expenses, income, balance, budgets, or follow-ups like “and last month?”.',
+      context: previousContext ?? null,
+    };
+  }
+
+  const context: AssistantContext = { intent, period };
+  if (intent === 'budget') {
+    const range = getRange('this-month');
+    const monthExpenses = transactions.filter((item) => item.type === 'expense' && item.date >= range.start && item.date <= range.end);
+    const spentByCategory = new Map<string, number>();
+    monthExpenses.forEach((item) => spentByCategory.set(item.category, (spentByCategory.get(item.category) ?? 0) + item.amountPaise));
+    const configured = Object.entries(budgets);
+    if (!configured.length) {
+      return { answer: language === 'hi' ? 'अभी कोई बजट सेट नहीं है।' : 'No category budgets are set yet.', context };
+    }
+    const over = configured.filter(([category, limit]) => (spentByCategory.get(category) ?? 0) > limit);
+    const near = configured.filter(([category, limit]) => {
+      const spent = spentByCategory.get(category) ?? 0;
+      return spent <= limit && limit > 0 && spent >= limit * 0.8;
+    });
+    const detail = configured.map(([category, limit]) => {
+      const spent = spentByCategory.get(category) ?? 0;
+      return category + ': ' + formatMoney(spent, currency) + ' / ' + formatMoney(limit, currency);
+    }).join('; ');
+    const answer = language === 'hi'
+      ? (over.length ? 'इस महीने बजट से ऊपर: ' + over.map(([name]) => name).join(', ') + '. ' : 'कोई श्रेणी बजट से ऊपर नहीं है. ') +
+        (near.length ? '80% से अधिक उपयोग: ' + near.map(([name]) => name).join(', ') + '. ' : '') + 'विवरण: ' + detail
+      : (over.length ? 'Over budget this month: ' + over.map(([name]) => name).join(', ') + '. ' : 'No category is over budget this month. ') +
+        (near.length ? 'Near limit (80%+): ' + near.map(([name]) => name).join(', ') + '. ' : '') + 'Details: ' + detail;
+    return { answer, context };
+  }
+
+  const range = getRange(period);
+  const selected = transactions.filter((item) => item.date >= range.start && item.date <= range.end);
+  const totals = sum(selected);
+  const periodLabel = language === 'hi'
+    ? ({ today: 'आज', yesterday: 'कल', 'this-week': 'इस सप्ताह', 'last-week': 'पिछले सप्ताह', 'this-month': 'इस महीने', 'last-month': 'पिछले महीने', 'all-time': 'अब तक' } as Record<AssistantPeriod, string>)[period]
+    : range.label;
+
+  if (intent === 'expense') {
+    return {
+      answer: language === 'hi'
+        ? periodLabel + ' आपका कुल खर्च ' + formatMoney(totals.expense, currency) + ' है।'
+        : 'Your total expenses for ' + periodLabel + ' are ' + formatMoney(totals.expense, currency) + '.',
+      context,
+    };
+  }
+  if (intent === 'income') {
+    return {
+      answer: language === 'hi'
+        ? periodLabel + ' आपकी कुल आय ' + formatMoney(totals.income, currency) + ' है।'
+        : 'Your total income for ' + periodLabel + ' is ' + formatMoney(totals.income, currency) + '.',
+      context,
+    };
+  }
+  if (intent === 'balance') {
+    const net = totals.income - totals.expense;
+    return {
+      answer: language === 'hi'
+        ? periodLabel + ' आपकी आय और खर्च का अंतर ' + formatMoney(net, currency) + ' है।'
+        : 'Your income minus expenses for ' + periodLabel + ' is ' + formatMoney(net, currency) + '.',
+      context,
+    };
+  }
+
+  const categoryTotals = new Map<string, number>();
+  selected.filter((item) => item.type === 'expense').forEach((item) => {
+    categoryTotals.set(item.category, (categoryTotals.get(item.category) ?? 0) + item.amountPaise);
+  });
+  const ranked = Array.from(categoryTotals.entries()).sort((a, b) => b[1] - a[1]);
+  return {
+    answer: ranked.length
+      ? (language === 'hi'
+        ? periodLabel + ' सबसे ज्यादा खर्च ' + ranked[0][0] + ' में हुआ: ' + formatMoney(ranked[0][1], currency) + '।'
+        : 'Your highest spending category for ' + periodLabel + ' is ' + ranked[0][0] + ' (' + formatMoney(ranked[0][1], currency) + ').')
+      : (language === 'hi' ? periodLabel + ' कोई खर्च दर्ज नहीं है।' : 'No expenses are recorded for ' + periodLabel + '.'),
+    context,
+  };
+}
