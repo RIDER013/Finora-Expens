@@ -132,6 +132,9 @@ export default function App() {
           delete budgets[oldName];
         }
       }
+      for (const category of Object.keys(budgets)) {
+        if (!expenseCats.includes(category)) delete budgets[category];
+      }
       return {
         ...prev,
         transactions: prev.transactions.map((transaction) => renamed.has(transaction.category)
