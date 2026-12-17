@@ -5,7 +5,7 @@ import React, { useState, useRef } from 'react';
 import { AppData, UserSettings } from '../utils/storage';
 import { exportBackupJson, validateAndRestoreJson } from '../utils/backup';
 import { APP_CONFIG } from '../config';
-import { Moon, Sun, Monitor, DollarSign, Hash, Tag, Download, Upload, Trash2, Shield, Info, CheckCircle2, AlertTriangle, X, Plus } from 'lucide-react';
+import { Moon, Sun, Monitor, DollarSign, Hash, Tag, Download, Upload, Trash2, Shield, Info, CheckCircle2, AlertTriangle, X, Plus, Edit2, Check } from 'lucide-react';
 
 interface SettingsProps {
   appData: AppData;
@@ -30,6 +30,8 @@ export const Settings: React.FC<SettingsProps> = ({
   const [incomeCategories, setIncomeCategories] = useState<string[]>(appData.incomeCategories);
   const [newCatName, setNewCatName] = useState('');
   const [newCatType, setNewCatType] = useState<'expense' | 'income'>('expense');
+  const [editingCategory, setEditingCategory] = useState<{ name: string; type: 'expense' | 'income' } | null>(null);
+  const [editingName, setEditingName] = useState('');
 
   const [confirmModal, setConfirmModal] = useState<'clear' | 'restore' | null>(null);
   const [restoreJsonString, setRestoreJsonString] = useState<string>('');
@@ -63,6 +65,28 @@ export const Settings: React.FC<SettingsProps> = ({
       onUpdateCategories(expenseCategories, updated);
     }
     setNewCatName('');
+  };
+
+  const handleSaveCategoryEdit = (type: 'expense' | 'income') => {
+    if (!editingCategory || editingCategory.type !== type) return;
+    const oldName = editingCategory.name;
+    const newName = editingName.trim();
+    const current = type === 'expense' ? expenseCategories : incomeCategories;
+    if (!newName || (newName !== oldName && current.some((name) => name.toLowerCase() === newName.toLowerCase()))) {
+      setFeedback({ type: 'error', message: 'Enter a unique category name.' });
+      return;
+    }
+    const updated = current.map((name) => name === oldName ? newName : name);
+    if (type === 'expense') {
+      setExpenseCategories(updated);
+      onUpdateCategories(updated, incomeCategories);
+    } else {
+      setIncomeCategories(updated);
+      onUpdateCategories(expenseCategories, updated);
+    }
+    setEditingCategory(null);
+    setEditingName('');
+    setFeedback({ type: 'success', message: 'Category updated.' });
   };
 
   const handleDeleteCategory = (cat: string, type: 'expense' | 'income') => {
@@ -226,7 +250,14 @@ export const Settings: React.FC<SettingsProps> = ({
                   key={cat}
                   className="inline-flex items-center space-x-1 bg-[var(--color-border-subtle)] border border-[var(--color-border)] text-[var(--color-text-main)] text-xs px-2.5 py-1 rounded-full"
                 >
-                  <span>{cat}</span>
+                  {editingCategory?.name === cat && editingCategory.type === 'expense' ? (
+                    <input aria-label="Rename expense category" value={editingName} onChange={(e) => setEditingName(e.target.value)} className="w-28 bg-transparent border-b border-[var(--color-primary)] outline-none" onKeyDown={(e) => { if (e.key === 'Enter') handleSaveCategoryEdit('expense'); if (e.key === 'Escape') setEditingCategory(null); }} />
+                  ) : <span>{cat}</span>}
+                  {editingCategory?.name === cat && editingCategory.type === 'expense' ? (
+                    <button type="button" onClick={() => handleSaveCategoryEdit('expense')} className="text-[var(--color-income)]" aria-label="Save category"><Check className="w-3 h-3" /></button>
+                  ) : (
+                    <button type="button" onClick={() => { setEditingCategory({ name: cat, type: 'expense' }); setEditingName(cat); }} className="text-[var(--color-primary)]" aria-label="Edit category"><Edit2 className="w-3 h-3" /></button>
+                  )}
                   {!APP_CONFIG.defaultExpenseCategories.includes(cat) && (
                     <button
                       type="button"
@@ -250,7 +281,14 @@ export const Settings: React.FC<SettingsProps> = ({
                   key={cat}
                   className="inline-flex items-center space-x-1 bg-[var(--color-border-subtle)] border border-[var(--color-border)] text-[var(--color-text-main)] text-xs px-2.5 py-1 rounded-full"
                 >
-                  <span>{cat}</span>
+                  {editingCategory?.name === cat && editingCategory.type === 'income' ? (
+                    <input aria-label="Rename income category" value={editingName} onChange={(e) => setEditingName(e.target.value)} className="w-28 bg-transparent border-b border-[var(--color-primary)] outline-none" onKeyDown={(e) => { if (e.key === 'Enter') handleSaveCategoryEdit('income'); if (e.key === 'Escape') setEditingCategory(null); }} />
+                  ) : <span>{cat}</span>}
+                  {editingCategory?.name === cat && editingCategory.type === 'income' ? (
+                    <button type="button" onClick={() => handleSaveCategoryEdit('income')} className="text-[var(--color-income)]" aria-label="Save category"><Check className="w-3 h-3" /></button>
+                  ) : (
+                    <button type="button" onClick={() => { setEditingCategory({ name: cat, type: 'income' }); setEditingName(cat); }} className="text-[var(--color-primary)]" aria-label="Edit category"><Edit2 className="w-3 h-3" /></button>
+                  )}
                   {!APP_CONFIG.defaultIncomeCategories.includes(cat) && (
                     <button
                       type="button"
