@@ -3,7 +3,7 @@
      */
     import React from 'react';
     import { Transaction } from '../utils/storage';
-    import { calculateMonthTotals, calculateCategoryBreakdown } from '../logic/totals';
+    import { calculateMonthTotals, calculateCategoryBreakdown, calculateOverallTotals } from '../logic/totals';
     import { formatMonthName, getPreviousMonth, getNextMonth } from '../logic/dates';
     import { formatCurrency } from '../logic/money';
     import { ChevronLeft, ChevronRight, TrendingUp, TrendingDown, Wallet, ArrowUpRight, ArrowDownRight, Plus, FileText, PieChart } from 'lucide-react';
@@ -26,6 +26,7 @@
       numberFormat,
     }) => {
       const totals = calculateMonthTotals(transactions, currentMonth);
+      const overallTotals = calculateOverallTotals(transactions);
       const expenseBreakdown = calculateCategoryBreakdown(transactions, currentMonth, 'expense');
       
       const monthTransactions = transactions
@@ -101,6 +102,15 @@
             </div>
           </div>
     
+          <div className="bg-[var(--color-surface-card)] p-4 rounded-[var(--radius-card)] border border-[var(--color-border)] shadow-[var(--shadow-sm)] flex items-center justify-between">
+            <div>
+              <p className="text-xs text-[var(--color-text-muted)] font-semibold">Overall Balance (All Time)</p>
+              <p className="text-lg font-bold text-[var(--color-text-main)]">{formatCurrency(overallTotals.balancePaise, currency, numberFormat)}</p>
+              <p className="text-[10px] text-[var(--color-text-muted)]">Across {overallTotals.transactionCount} recorded transactions</p>
+            </div>
+            <Wallet className="w-5 h-5 text-[var(--color-primary)]" />
+          </div>
+
           {/* Savings Rate Card */}
           <div className="bg-gradient-to-r from-[var(--color-primary)] to-teal-800 text-white p-4 rounded-[var(--radius-card)] shadow-[var(--shadow-md)] flex items-center justify-between">
             <div>
