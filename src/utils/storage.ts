@@ -18,6 +18,7 @@ export interface UserSettings {
   currency: string;
   numberFormat: 'indian' | 'international';
   theme: 'light' | 'dark' | 'system';
+  language?: 'en' | 'hi';
 }
 
 export interface AppData {
@@ -93,6 +94,7 @@ export function loadAppData(): AppData {
           ? parsed.settings.numberFormat : APP_CONFIG.defaultNumberFormat,
         theme: ['light', 'dark', 'system'].includes(parsed.settings?.theme)
           ? parsed.settings.theme : APP_CONFIG.defaultTheme,
+        language: parsed.settings?.language === 'hi' ? 'hi' : 'en',
       },
     };
   } catch (err) {
@@ -132,6 +134,7 @@ export function getDefaultAppData(): AppData {
       currency: APP_CONFIG.defaultCurrency,
       numberFormat: APP_CONFIG.defaultNumberFormat,
       theme: APP_CONFIG.defaultTheme,
+      language: 'en',
     },
   };
 }
