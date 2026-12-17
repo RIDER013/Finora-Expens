@@ -1,5 +1,5 @@
 /**
- * Money Tracker main application component.
+ * R Tracking Your Money main application component.
  */
 import React, { useState, useEffect } from 'react';
 import { loadAppData, saveAppData, AppData, Transaction, UserSettings } from './utils/storage';
