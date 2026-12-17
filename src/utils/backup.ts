@@ -21,7 +21,7 @@ export async function exportBackupJson(): Promise<{ success: boolean; message: s
         directory: Directory.Cache,
       });
       await Share.share({
-        title: 'Money Tracker Backup JSON',
+        title: 'R Tracking Your Money Backup JSON',
         url: savedFile.uri,
         dialogTitle: 'Share JSON Backup',
       });
