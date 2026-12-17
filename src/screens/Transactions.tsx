@@ -32,11 +32,22 @@ export const Transactions: React.FC<TransactionsProps> = ({
 
   const allCategories = Array.from(new Set([...expenseCategories, ...incomeCategories]));
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const numericQuery = normalizedQuery.replace(/[₹,\s]/g, '');
+  const queryAmountPaise = /^\d+(\.\d{1,2})?$/.test(numericQuery)
+    ? Math.round(Number(numericQuery) * 100)
+    : null;
+
   const filtered = transactions.filter((t) => {
-    const matchesSearch =
-      t.note.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      t.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      t.method.toLowerCase().includes(searchQuery.toLowerCase());
+    const searchableDate = t.date.toLowerCase();
+    const matchesText =
+      t.note.toLowerCase().includes(normalizedQuery) ||
+      t.category.toLowerCase().includes(normalizedQuery) ||
+      t.method.toLowerCase().includes(normalizedQuery) ||
+      searchableDate.includes(normalizedQuery) ||
+      searchableDate.split('-').reverse().join('/').includes(normalizedQuery);
+    const matchesAmount = queryAmountPaise !== null && t.amountPaise === queryAmountPaise;
+    const matchesSearch = !normalizedQuery || matchesText || matchesAmount;
     const matchesType = typeFilter === 'all' || t.type === typeFilter;
     const matchesCategory = categoryFilter === 'all' || t.category === categoryFilter;
     return matchesSearch && matchesType && matchesCategory;
@@ -62,7 +73,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
         <Search className="absolute left-3.5 top-3.5 w-4 h-4 text-[var(--color-text-muted)]" />
         <input
           type="text"
-          placeholder="Search by note, category or method..."
+          placeholder="Search note, category, method, date or amount..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="w-full bg-[var(--color-surface-card)] border border-[var(--color-border)] rounded-[var(--radius-btn)] pl-10 pr-4 py-3 text-sm text-[var(--color-text-main)] placeholder-[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
