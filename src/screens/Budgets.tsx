@@ -38,6 +38,7 @@ export const Budgets: React.FC<BudgetsProps> = ({
   const totalBudgetPaise = Object.values(budgets).reduce((a, b) => a + b, 0);
   const totalSpentPaise = progressItems.reduce((a, b) => a + b.spentPaise, 0);
   const totalPercentage = totalBudgetPaise > 0 ? Math.round((totalSpentPaise / totalBudgetPaise) * 100) : 0;
+  const alertItems = progressItems.filter((item) => item.status === 'warning' || item.status === 'exceeded');
 
   const handleOpenEdit = (category: string) => {
     setEditingCategory(category);
@@ -115,6 +116,12 @@ export const Budgets: React.FC<BudgetsProps> = ({
         </div>
       </div>
 
+      {alertItems.length > 0 && (
+        <div role="status" className="rounded-[var(--radius-card)] border border-[var(--color-warning)]/40 bg-[var(--color-warning-bg)] p-4 space-y-2">
+          <div className="flex items-center gap-2 font-bold text-sm text-[var(--color-text-main)]"><AlertTriangle className="w-4 h-4 text-[var(--color-warning)]" /> Budget alerts</div>
+          {alertItems.map((item) => <p key={item.category} className="text-xs text-[var(--color-text-main)]">{item.category}: {item.status === 'exceeded' ? 'budget exceeded' : '80% or more used'} ({item.percentage}%).</p>)}
+        </div>
+      )}
       {/* Category Budgets List */}
       <div className="space-y-4">
         <h3 className="font-bold text-[var(--color-text-main)] px-1">Category Budgets</h3>
