@@ -25,6 +25,7 @@ export const Settings: React.FC<SettingsProps> = ({
   const [currency, setCurrency] = useState(appData.settings.currency);
   const [numberFormat, setNumberFormat] = useState(appData.settings.numberFormat);
   const [theme, setTheme] = useState(appData.settings.theme);
+  const [language, setLanguage] = useState<'en' | 'hi'>(appData.settings.language ?? 'en');
 
   const [expenseCategories, setExpenseCategories] = useState<string[]>(appData.expenseCategories);
   const [incomeCategories, setIncomeCategories] = useState<string[]>(appData.incomeCategories);
@@ -39,11 +40,12 @@ export const Settings: React.FC<SettingsProps> = ({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleSettingChange = (newTheme: any, newCurr: any, newFormat: any) => {
+  const handleSettingChange = (newTheme: any, newCurr: any, newFormat: any, newLanguage: 'en' | 'hi' = language) => {
     const updated: UserSettings = {
       theme: newTheme,
       currency: newCurr,
       numberFormat: newFormat,
+      language: newLanguage,
     };
     onUpdateSettings(updated);
   };
@@ -208,6 +210,16 @@ export const Settings: React.FC<SettingsProps> = ({
           >
             <option value="indian">Indian (12,34,567.00)</option>
             <option value="international">International (1,234,567.00)</option>
+          </select>
+        </div>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-2 text-xs font-medium text-[var(--color-text-main)]">
+            <span className="text-[var(--color-primary)]">文</span>
+            <span>App Language</span>
+          </div>
+          <select value={language} onChange={(e) => { const next = e.target.value as 'en' | 'hi'; setLanguage(next); handleSettingChange(theme, currency, numberFormat, next); }} className="bg-[var(--color-border-subtle)] border border-[var(--color-border)] text-[var(--color-text-main)] text-xs rounded-[var(--radius-btn)] p-2 focus:outline-none">
+            <option value="en">English</option>
+            <option value="hi">हिन्दी (Hindi)</option>
           </select>
         </div>
       </div>
