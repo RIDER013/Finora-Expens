@@ -12,7 +12,7 @@ export async function exportBackupJson(): Promise<{ success: boolean; message: s
   try {
     const data = loadAppData();
     const jsonStr = JSON.stringify(data, null, 2);
-    const fileName = `Finora_Backup_${getTodayString()}.json`;
+    const fileName = `MoneyTracker_Backup_${getTodayString()}.json`;
 
     if (Capacitor.isNativePlatform()) {
       const savedFile = await Filesystem.writeFile({
@@ -21,7 +21,7 @@ export async function exportBackupJson(): Promise<{ success: boolean; message: s
         directory: Directory.Cache,
       });
       await Share.share({
-        title: 'Finora Backup JSON',
+        title: 'Money Tracker Backup JSON',
         url: savedFile.uri,
         dialogTitle: 'Share JSON Backup',
       });
@@ -53,25 +53,30 @@ export function validateAndRestoreJson(jsonString: string): { success: boolean; 
       return { success: false, message: 'Invalid backup file' };
     }
 
-    if (!parsed || typeof parsed !== 'object') {
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       return { success: false, message: 'Invalid JSON format' };
     }
-    if (!Array.isArray(parsed.transactions) || !parsed.budgets || typeof parsed.budgets !== 'object' || Array.isArray(parsed.budgets)) {
+    if (!Array.isArray(parsed.transactions) || parsed.transactions.length > 100000 || !parsed.budgets || typeof parsed.budgets !== 'object' || Array.isArray(parsed.budgets)) {
       return { success: false, message: 'Invalid backup structure (missing transactions or budgets)' };
     }
 
     const validatedTransactions = parsed.transactions.map(validateTransaction);
-    const transactions = validatedTransactions.filter((item): item is NonNullable<typeof item> => item !== null);
+    const uniqueIds = new Set<string>();
+    const transactions = validatedTransactions.filter((item): item is NonNullable<typeof item> => {
+      if (!item || uniqueIds.has(item.id)) return false;
+      uniqueIds.add(item.id);
+      return true;
+    });
     const skipped = parsed.transactions.length - transactions.length;
 
     const budgets = Object.fromEntries(
-      Object.entries(parsed.budgets).filter(([, value]) => typeof value === 'number' && Number.isFinite(value) && value >= 0)
+      Object.entries(parsed.budgets).filter(([key, value]) => typeof key === 'string' && key.trim().length > 0 && key.length <= 60 && typeof value === 'number' && Number.isSafeInteger(value) && value >= 0)
     );
     const expenseCategories = Array.isArray(parsed.expenseCategories) && parsed.expenseCategories.length > 0
-      ? parsed.expenseCategories.filter((item: unknown) => typeof item === 'string' && item.trim().length > 0)
+      ? Array.from(new Set(parsed.expenseCategories.filter((item: unknown) => typeof item === 'string' && item.trim().length > 0 && item.length <= 60).map((item: string) => item.trim())))
       : [...APP_CONFIG.defaultExpenseCategories];
     const incomeCategories = Array.isArray(parsed.incomeCategories) && parsed.incomeCategories.length > 0
-      ? parsed.incomeCategories.filter((item: unknown) => typeof item === 'string' && item.trim().length > 0)
+      ? Array.from(new Set(parsed.incomeCategories.filter((item: unknown) => typeof item === 'string' && item.trim().length > 0 && item.length <= 60).map((item: string) => item.trim())))
       : [...APP_CONFIG.defaultIncomeCategories];
 
     const restoredData: AppData = {
@@ -89,6 +94,10 @@ export function validateAndRestoreJson(jsonString: string): { success: boolean; 
           ? parsed.settings.theme : APP_CONFIG.defaultTheme,
       },
     };
+
+    if (typeof parsed.settings !== 'object' || parsed.settings === null || Array.isArray(parsed.settings)) {
+      return { success: false, message: 'Backup settings are missing or invalid.' };
+    }
 
     const saved = saveAppData(restoredData);
     if (!saved) return { success: false, message: 'Failed to write restored data to storage' };
