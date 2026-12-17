@@ -22,35 +22,73 @@ export interface UserSettings {
 export interface AppData {
   version: number;
   transactions: Transaction[];
-  budgets: { [category: string]: number }; // category -> paise limit
+  budgets: { [category: string]: number };
   expenseCategories: string[];
   incomeCategories: string[];
   settings: UserSettings;
 }
 
 const STORAGE_KEY = 'finora_expense_data_v1';
+const VALID_METHODS = ['Cash', 'UPI', 'Card', 'Bank'] as const;
+
+export function validateTransaction(value: unknown): Transaction | null {
+  if (!value || typeof value !== 'object') return null;
+  const item = value as Record<string, unknown>;
+  const method = item.method === undefined ? 'Cash' : item.method;
+  const note = item.note === undefined ? '' : item.note;
+
+  if (typeof item.id !== 'string' || item.id.trim().length === 0) return null;
+  if (item.type !== 'expense' && item.type !== 'income') return null;
+  if (typeof item.amountPaise !== 'number' || !Number.isFinite(item.amountPaise) || !Number.isInteger(item.amountPaise) || item.amountPaise <= 0) return null;
+  if (typeof item.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(item.date)) return null;
+  if (typeof item.category !== 'string' || item.category.trim().length === 0) return null;
+  if (typeof method !== 'string' || !(VALID_METHODS as readonly string[]).includes(method)) return null;
+  if (typeof note !== 'string') return null;
+
+  return {
+    id: item.id,
+    type: item.type,
+    amountPaise: item.amountPaise,
+    date: item.date,
+    category: item.category,
+    method: method as Transaction['method'],
+    note,
+  };
+}
 
 export function loadAppData(): AppData {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return getDefaultAppData();
-    }
+    if (!raw) return getDefaultAppData();
     const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') {
-      return getDefaultAppData();
-    }
-    // Ensure all required fields exist
+    if (!parsed || typeof parsed !== 'object') return getDefaultAppData();
+
+    const validTransactions = Array.isArray(parsed.transactions)
+      ? parsed.transactions.map(validateTransaction).filter((item: Transaction | null): item is Transaction => item !== null)
+      : [];
+    const validBudgets = parsed.budgets && typeof parsed.budgets === 'object' && !Array.isArray(parsed.budgets)
+      ? Object.fromEntries(Object.entries(parsed.budgets).filter(([, value]) => typeof value === 'number' && Number.isFinite(value) && value >= 0))
+      : getDefaultBudgets();
+    const expenseCategories = Array.isArray(parsed.expenseCategories) && parsed.expenseCategories.length > 0
+      ? parsed.expenseCategories.filter((item: unknown) => typeof item === 'string' && item.trim().length > 0)
+      : [...APP_CONFIG.defaultExpenseCategories];
+    const incomeCategories = Array.isArray(parsed.incomeCategories) && parsed.incomeCategories.length > 0
+      ? parsed.incomeCategories.filter((item: unknown) => typeof item === 'string' && item.trim().length > 0)
+      : [...APP_CONFIG.defaultIncomeCategories];
+
     return {
-      version: parsed.version || 1,
-      transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
-      budgets: parsed.budgets && typeof parsed.budgets === 'object' ? parsed.budgets : getDefaultBudgets(),
-      expenseCategories: Array.isArray(parsed.expenseCategories) ? parsed.expenseCategories : [...APP_CONFIG.defaultExpenseCategories],
-      incomeCategories: Array.isArray(parsed.incomeCategories) ? parsed.incomeCategories : [...APP_CONFIG.defaultIncomeCategories],
+      version: typeof parsed.version === 'number' ? parsed.version : 1,
+      transactions: validTransactions,
+      budgets: validBudgets,
+      expenseCategories: expenseCategories.length ? expenseCategories : [...APP_CONFIG.defaultExpenseCategories],
+      incomeCategories: incomeCategories.length ? incomeCategories : [...APP_CONFIG.defaultIncomeCategories],
       settings: {
-        currency: parsed.settings?.currency || APP_CONFIG.defaultCurrency,
-        numberFormat: (parsed.settings?.numberFormat === 'international' ? 'international' : 'indian') as 'indian' | 'international',
-        theme: (['light', 'dark', 'system'].includes(parsed.settings?.theme) ? parsed.settings.theme : APP_CONFIG.defaultTheme) as 'light' | 'dark' | 'system',
+        currency: typeof parsed.settings?.currency === 'string' && parsed.settings.currency.trim().length > 0 && parsed.settings.currency.length <= 5
+          ? parsed.settings.currency : APP_CONFIG.defaultCurrency,
+        numberFormat: parsed.settings?.numberFormat === 'international' || parsed.settings?.numberFormat === 'indian'
+          ? parsed.settings.numberFormat : APP_CONFIG.defaultNumberFormat,
+        theme: ['light', 'dark', 'system'].includes(parsed.settings?.theme)
+          ? parsed.settings.theme : APP_CONFIG.defaultTheme,
       },
     };
   } catch (err) {
@@ -71,11 +109,11 @@ export function saveAppData(data: AppData): boolean {
 
 export function getDefaultBudgets(): { [category: string]: number } {
   return {
-    Food: 500000, // 5,000
-    Transport: 200000, // 2,000
-    Bills: 300000, // 3,000
-    Shopping: 400000, // 4,000
-    Health: 200000, // 2,000
+    Food: 500000,
+    Transport: 200000,
+    Bills: 300000,
+    Shopping: 400000,
+    Health: 200000,
   };
 }
 
