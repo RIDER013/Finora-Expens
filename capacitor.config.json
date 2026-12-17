@@ -1,6 +1,5 @@
 {
-  "appId": "com.yourname.finoraexpense",
+  "appId": "com.rider.finoraexpense",
   "appName": "Finora Expense",
-  "webDir": "dist",
-  "bundledWebRuntime": false
+  "webDir": "dist"
 }
