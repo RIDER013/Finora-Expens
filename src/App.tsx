@@ -10,7 +10,6 @@ import { AddTransaction } from './screens/AddTransaction';
 import { Budgets } from './screens/Budgets';
 import { Reports } from './screens/Reports';
 import { Settings } from './screens/Settings';
-import { FloatingAssistant } from './components/FloatingAssistant';
 import { Home as HomeIcon, ListOrdered, Plus, PieChart, Wallet, Settings as SettingsIcon } from 'lucide-react';
 
 type ScreenType = 'home' | 'transactions' | 'add' | 'budgets' | 'reports' | 'settings';
@@ -334,7 +333,6 @@ export default function App() {
           </button>
         </div>
       </nav>
-      <FloatingAssistant transactions={appData.transactions} currency={currency} language={appData.settings.language ?? 'en'} />
     </div>
   );
 }

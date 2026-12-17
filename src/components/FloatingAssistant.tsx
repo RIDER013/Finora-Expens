@@ -79,9 +79,11 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({ transactio
           <p className="px-3 pb-2 text-[9px] text-[var(--color-text-muted)]">{isHindi ? 'सीमित ऑफलाइन सहायता • पूर्ण AI मॉडल अभी उपलब्ध नहीं' : 'Basic offline help • Full AI model not yet connected'}</p>
         </section>
       )}
-      <button onClick={() => setOpen((value) => !value)} aria-label={open ? 'Close RIDER Assistant' : 'Open RIDER Assistant'} className="fixed bottom-24 right-4 z-[61] flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-primary)] text-white shadow-xl ring-4 ring-[var(--color-surface)] transition-transform hover:scale-105 active:scale-95">
-        {open ? <X className="h-6 w-6" /> : <span className="relative"><Bot className="h-7 w-7" /><Sparkles className="absolute -right-2 -top-2 h-3.5 w-3.5" /></span>}
-      </button>
+      {!open && (
+        <button onClick={() => setOpen(true)} aria-label="Open RIDER Assistant" className="fixed bottom-24 right-4 z-[61] flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-primary)] text-white shadow-xl ring-4 ring-[var(--color-surface)] transition-transform hover:scale-105 active:scale-95">
+          <span className="relative"><Bot className="h-7 w-7" /><Sparkles className="absolute -right-2 -top-2 h-3.5 w-3.5" /></span>
+        </button>
+      )}
     </>
   );
 };
