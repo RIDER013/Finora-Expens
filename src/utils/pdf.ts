@@ -35,7 +35,7 @@ export async function exportMonthPdf(transactions: Transaction[], monthStr: stri
 
     doc.setFontSize(22);
     doc.setTextColor(15, 118, 110);
-    doc.text('Finora Expense Report', 14, y);
+    doc.text('R Tracking Your Money Report', 14, y);
 
     y += 10;
     doc.setFontSize(14);
@@ -132,7 +132,7 @@ export async function exportMonthPdf(transactions: Transaction[], monthStr: stri
     }
 
     const pdfOutput = doc.output('datauristring');
-    const fileName = `Finora_Expense_${monthStr}.pdf`;
+    const fileName = `R_Tracking_Your_Money_${monthStr}.pdf`;
 
     if (Capacitor.isNativePlatform()) {
       const base64Data = pdfOutput.split(',')[1];
@@ -142,7 +142,7 @@ export async function exportMonthPdf(transactions: Transaction[], monthStr: stri
         directory: Directory.Cache,
       });
       await Share.share({
-        title: 'Finora Expense Report',
+        title: 'R Tracking Your Money Report',
         url: savedFile.uri,
         dialogTitle: 'Share PDF Report',
       });
