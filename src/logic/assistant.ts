@@ -58,12 +58,12 @@ const getRange = (period: AssistantPeriod, now = new Date()): DateRange => {
 
 const detectPeriod = (value: string): AssistantPeriod | null => {
   if (/\b(all time|overall|ever|total history|since start|ekun|aajparyant|suruvatipasun)\b/.test(value)) return 'all-time';
-  if (/\b(yesterday|kal|kalcha|kalchi|kalche|beete din|guzra kal)\b/.test(value)) return 'yesterday';
+  if (/\b(yesterday|kal|kalcha|kalchi|kalche|beete din|guzra kal|कल)\b/.test(value)) return 'yesterday';
   if (/\b(today|aaj|aajcha|aajchi|aajche|आज)\b/.test(value)) return 'today';
-  if (/(last week|previous week|pichle hafte|pichhle hafte|magchya athavdyat|gelya athavdyat| मागील आठवडा)/.test(value)) return 'last-week';
-  if (/(this week|current week|is hafte|ya athavdyat|ya athavdyacha|या आठवड्यात)/.test(value)) return 'this-week';
-  if (/(last month|previous month|pichle mahine|pichhle mahine|magchya mahinyat|gelya mahinyat|मागील महीने)/.test(value)) return 'last-month';
-  if (/(this month|current month|is mahine|ya mahinyat|ya mahinyacha|या महीने)/.test(value)) return 'this-month';
+  if (/(last week|previous week|pichle hafte|pichhle hafte|magchya athavdyat|gelya athavdyat|पिछले सप्ताह|पिछले हफ्ते|मागील आठवडा)/.test(value)) return 'last-week';
+  if (/(this week|current week|is hafte|ya athavdyat|ya athavdyacha|इस सप्ताह|इस हफ्ते|या आठवड्यात)/.test(value)) return 'this-week';
+  if (/(last month|previous month|pichle mahine|pichhle mahine|magchya mahinyat|gelya mahinyat|पिछले महीने|पिछले माह|मागील महीने)/.test(value)) return 'last-month';
+  if (/(this month|current month|is mahine|ya mahinyat|ya mahinyacha|इस महीने|इस माह|या महीने)/.test(value)) return 'this-month';
   return null;
 };
 
