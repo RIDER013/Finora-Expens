@@ -1,4 +1,4 @@
-name: Android APK Build
+name: R Tracking Your Money Android APK
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build-android:
-    name: Build Finora Expense Android APK (SDK 36)
+    name: Build R Tracking Your Money Android APK (SDK 36)
     runs-on: ubuntu-latest
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
@@ -27,6 +27,9 @@ jobs:
 
       - name: Install dependencies
         run: npm install
+
+      - name: TypeScript check
+        run: npx tsc --noEmit
 
       - name: Build web application
         run: npm run build
@@ -118,7 +121,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Finora-Expense-debug-APK
+          name: R-Tracking-Your-Money-debug-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
