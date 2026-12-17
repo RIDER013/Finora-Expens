@@ -159,6 +159,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
                           <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--color-border-subtle)] text-[var(--color-text-muted)]">
                             {t.method}
                           </span>
+                          {t.repeatMonthly && <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary)]">Monthly</span>}
                         </div>
                         {t.note && <p className="text-xs text-[var(--color-text-muted)] truncate mt-0.5">{t.note}</p>}
                       </div>
