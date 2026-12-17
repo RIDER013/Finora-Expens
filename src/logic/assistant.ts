@@ -123,8 +123,8 @@ export function answerMoneyQuestion(
   if (!intent) {
     return {
       answer: language === 'hi'
-        ? 'मैं आपके R Tracking Your Money डेटा से जवाब देता हूँ। खर्च, आय, बैलेंस, बजट या “पिछले महीने?” जैसे follow-up सवाल पूछें।'
-        : 'I answer using your R Tracking Your Money data. Ask about expenses, income, balance, budgets, or follow-ups like “and last month?”.',
+        ? 'खर्च, आय, बैलेंस या बजट के बारे में पूछें।'
+        : 'Ask about expenses, income, balance, or budgets.',
       context: previousContext ?? null,
     };
   }

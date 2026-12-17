@@ -53,7 +53,7 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({
           <header className="flex shrink-0 items-center justify-between bg-[var(--color-primary)] p-3 text-white">
             <div className="flex items-center gap-2">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20"><Bot className="h-5 w-5" /></span>
-              <div><p className="text-sm font-bold">Assistant</p><p className="text-[10px] opacity-80">{isHindi ? 'R Tracking Your Money सहायक' : 'R Tracking Your Money assistant'}</p></div>
+              <div><p className="text-sm font-bold">Rider Assistant</p><p className="text-[10px] opacity-80">{isHindi ? 'Rider सहायक' : 'Rider Assistant'}</p></div>
             </div>
             <div className="flex items-center gap-1">
               <button type="button" onClick={() => setConfirmClear(true)} disabled={chatMessages.length === 0 && !message.trim()} aria-label={isHindi ? 'चैट साफ़ करें' : 'Clear chat'} title={isHindi ? 'चैट साफ़ करें' : 'Clear chat'} className="rounded-full p-2 hover:bg-white/15 disabled:opacity-40"><Trash2 className="h-4 w-4" /></button>
@@ -62,7 +62,7 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({
           </header>
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
             <div className="max-w-[90%] rounded-2xl rounded-tl-sm bg-[var(--color-border-subtle)] p-3 text-xs leading-relaxed">
-              {isHindi ? 'नमस्ते! अपने R Tracking Your Money डेटा के बारे में हिंदी या Roman Marathi में पूछें।' : 'Hi! Ask about your R Tracking Your Money data in English, Hindi, or Roman Marathi.'}
+              {isHindi ? 'नमस्ते! अपने खर्च या बजट के बारे में पूछें।' : 'Hi! Ask me about your expenses or budget.'}
             </div>
             {chatMessages.map((item, index) => (
               <div key={index} className={item.role === 'user' ? 'ml-auto max-w-[90%] rounded-2xl rounded-tr-sm bg-[var(--color-primary)] p-3 text-xs leading-relaxed text-white' : 'max-w-[90%] rounded-2xl rounded-tl-sm bg-[var(--color-border-subtle)] p-3 text-xs leading-relaxed'}>{item.text}</div>
@@ -79,12 +79,12 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({
             <input value={message} onChange={(event) => setMessage(event.target.value)} placeholder={isHindi ? 'अपना संदेश लिखें...' : 'Type a message...'} className="min-w-0 flex-1 rounded-xl border border-[var(--color-border)] bg-[var(--color-border-subtle)] px-3 py-3 text-sm text-[var(--color-text-main)] outline-none focus:border-[var(--color-primary)]" />
             <button type="submit" disabled={!message.trim()} aria-label="Send message" className="rounded-xl bg-[var(--color-primary)] p-3 text-white disabled:opacity-40"><Send className="h-4 w-4" /></button>
           </form>
-          <p className="shrink-0 px-3 pb-2 text-[9px] text-[var(--color-text-muted)]">{isHindi ? 'स्थानीय स्मार्ट नियम • केवल ऐप डेटा • कोई बाहरी AI API नहीं' : 'Local smart engine • App data only • No external AI API'}</p>
+          <p className="shrink-0 px-3 pb-2 text-[9px] text-[var(--color-text-muted)]">{isHindi ? 'लोकल स्मार्ट इंजन • ऐप डेटा' : 'Local smart engine • App data'}</p>
           {confirmClear && (
             <div className="absolute inset-0 z-20 flex items-end bg-black/45 p-3" role="presentation">
               <div className="w-full rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="clear-chat-title">
                 <h2 id="clear-chat-title" className="text-sm font-bold text-[var(--color-text-main)]">{isHindi ? 'चैट हिस्ट्री साफ़ करें?' : 'Clear chat history?'}</h2>
-                <p className="mt-2 text-xs text-[var(--color-text-muted)]">{isHindi ? 'आपके लेन-देन और बजट सुरक्षित रहेंगे।' : 'Your transactions and budgets will stay safe.'}</p>
+                <p className="mt-2 text-xs text-[var(--color-text-muted)]">{isHindi ? 'आपके लेन-देन सुरक्षित रहेंगे।' : 'Your transactions will stay safe.'}</p>
                 <div className="mt-4 flex justify-end gap-2">
                   <button type="button" onClick={() => setConfirmClear(false)} className="rounded-xl border border-[var(--color-border)] px-4 py-2 text-xs font-semibold text-[var(--color-text-main)]">{isHindi ? 'रद्द करें' : 'Cancel'}</button>
                   <button type="button" onClick={clearChat} className="rounded-xl bg-[var(--color-expense)] px-4 py-2 text-xs font-semibold text-white">{isHindi ? 'साफ़ करें' : 'Clear chat'}</button>
