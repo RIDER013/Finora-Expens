@@ -71,13 +71,13 @@ export function loadAppData(): AppData {
       ? parsed.transactions.map(validateTransaction).filter((item: Transaction | null): item is Transaction => item !== null)
       : [];
     const validBudgets = parsed.budgets && typeof parsed.budgets === 'object' && !Array.isArray(parsed.budgets)
-      ? Object.fromEntries(Object.entries(parsed.budgets).filter(([, value]) => typeof value === 'number' && Number.isFinite(value) && value >= 0))
+      ? Object.fromEntries(Object.entries(parsed.budgets).filter(([, value]) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0))
       : getDefaultBudgets();
     const expenseCategories = Array.isArray(parsed.expenseCategories) && parsed.expenseCategories.length > 0
-      ? parsed.expenseCategories.filter((item: unknown) => typeof item === 'string' && item.trim().length > 0)
+      ? Array.from(new Set(parsed.expenseCategories.filter((item: unknown) => typeof item === 'string' && item.trim().length > 0 && item.length <= 60).map((item: string) => item.trim())))
       : [...APP_CONFIG.defaultExpenseCategories];
     const incomeCategories = Array.isArray(parsed.incomeCategories) && parsed.incomeCategories.length > 0
-      ? parsed.incomeCategories.filter((item: unknown) => typeof item === 'string' && item.trim().length > 0)
+      ? Array.from(new Set(parsed.incomeCategories.filter((item: unknown) => typeof item === 'string' && item.trim().length > 0 && item.length <= 60).map((item: string) => item.trim())))
       : [...APP_CONFIG.defaultIncomeCategories];
 
     return {
