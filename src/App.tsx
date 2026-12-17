@@ -1,5 +1,5 @@
 /**
- * Finora Expense Main App Component
+ * Money Tracker main application component.
  */
 import React, { useState, useEffect } from 'react';
 import { loadAppData, saveAppData, AppData, Transaction, UserSettings } from './utils/storage';
@@ -38,8 +38,7 @@ function loadDataWithRecurringTransactions(): AppData {
   }
   if (generated.length) {
     const updated = { ...data, transactions: [...generated, ...data.transactions] };
-    saveAppData(updated);
-    return updated;
+    return saveAppData(updated) ? updated : data;
   }
   return data;
 }
@@ -68,8 +67,11 @@ export default function App() {
   const updateAndPersist = (updater: (prev: AppData) => AppData) => {
     setAppData((prev) => {
       const next = updater(prev);
-      if (!saveAppData(next)) setStorageError('Could not save changes on this device. Check available storage and try again.');
-      else setStorageError('');
+      if (!saveAppData(next)) {
+        setStorageError('Could not save changes on this device. Check available storage and try again.');
+        return prev;
+      }
+      setStorageError('');
       return next;
     });
   };
