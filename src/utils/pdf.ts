@@ -9,6 +9,14 @@ import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 
+function pdfText(value: string): string {
+  return value.replace(/[^\u0000-\u00FF]/g, '?');
+}
+
+function pdfCurrency(value: string): string {
+  return value === '₹' || /[^\x00-\x7F]/.test(value) ? 'Rs. ' : value;
+}
+
 export async function exportMonthPdf(transactions: Transaction[], monthStr: string, currency = '₹'): Promise<{ success: boolean; message: string }> {
   try {
     // Lazy load jspdf
@@ -16,24 +24,25 @@ export async function exportMonthPdf(transactions: Transaction[], monthStr: stri
     const jsPDF = jspdfModule.default || jspdfModule.jsPDF;
 
     const doc = new jsPDF();
+    const safeCurrency = pdfCurrency(currency);
     const totals = calculateMonthTotals(transactions, monthStr);
     const expenseBreakdown = calculateCategoryBreakdown(transactions, monthStr, 'expense');
-    const monthTx = transactions.filter((t) => t.date.startsWith(monthStr));
+    const monthTx = transactions
+      .filter((t) => t.date.startsWith(monthStr))
+      .sort((a, b) => a.date.localeCompare(b.date));
 
     let y = 20;
 
-    // Header
     doc.setFontSize(22);
-    doc.setTextColor(15, 118, 110); // Teal primary
+    doc.setTextColor(15, 118, 110);
     doc.text('Finora Expense Report', 14, y);
-    
+
     y += 10;
     doc.setFontSize(14);
     doc.setTextColor(100, 116, 139);
     doc.text(`Month: ${formatMonthName(monthStr)}`, 14, y);
 
     y += 12;
-    // Summary Box
     doc.setDrawColor(226, 232, 240);
     doc.setFillColor(248, 250, 252);
     doc.roundedRect(14, y, 182, 24, 3, 3, 'FD');
@@ -45,18 +54,16 @@ export async function exportMonthPdf(transactions: Transaction[], monthStr: stri
     doc.text('Balance', 150, y + 8);
 
     doc.setFontSize(12);
-    doc.setTextColor(16, 185, 129); // Income green
-    doc.text(formatCurrency(totals.totalIncomePaise, currency), 20, y + 17);
+    doc.setTextColor(16, 185, 129);
+    doc.text(formatCurrency(totals.totalIncomePaise, safeCurrency), 20, y + 17);
 
-    doc.setTextColor(239, 68, 68); // Expense red
-    doc.text(formatCurrency(totals.totalExpensePaise, currency), 85, y + 17);
+    doc.setTextColor(239, 68, 68);
+    doc.text(formatCurrency(totals.totalExpensePaise, safeCurrency), 85, y + 17);
 
     doc.setTextColor(15, 23, 42);
-    doc.text(formatCurrency(totals.balancePaise, currency), 150, y + 17);
+    doc.text(formatCurrency(totals.balancePaise, safeCurrency), 150, y + 17);
 
     y += 34;
-
-    // Category Breakdown Section
     doc.setFontSize(14);
     doc.setTextColor(15, 23, 42);
     doc.text('Expense Breakdown by Category', 14, y);
@@ -79,15 +86,13 @@ export async function exportMonthPdf(transactions: Transaction[], monthStr: stri
       }
       doc.setFontSize(10);
       doc.setTextColor(15, 23, 42);
-      doc.text(item.category, 14, y);
-      doc.text(formatCurrency(item.amountPaise, currency), 100, y);
+      doc.text(pdfText(item.category), 14, y);
+      doc.text(formatCurrency(item.amountPaise, safeCurrency), 100, y);
       doc.text(`${item.percentage}%`, 160, y);
       y += 8;
     }
 
     y += 10;
-
-    // Transactions List Section
     if (y > 250) {
       doc.addPage();
       y = 20;
@@ -117,10 +122,10 @@ export async function exportMonthPdf(transactions: Transaction[], monthStr: stri
       doc.setTextColor(15, 23, 42);
       doc.text(t.date, 14, y);
       const noteText = t.note ? `${t.category} - ${t.note}` : t.category;
-      doc.text(noteText.substring(0, 35), 50, y);
-      doc.text(t.method, 130, y);
-      
-      const amtStr = `${t.type === 'income' ? '+' : '-'}${formatCurrency(t.amountPaise, currency)}`;
+      doc.text(pdfText(noteText.substring(0, 35)), 50, y);
+      doc.text(pdfText(t.method), 130, y);
+
+      const amtStr = `${t.type === 'income' ? '+' : '-'}${formatCurrency(t.amountPaise, safeCurrency)}`;
       doc.setTextColor(t.type === 'income' ? 16 : 239, t.type === 'income' ? 185 : 68, t.type === 'income' ? 129 : 68);
       doc.text(amtStr, 165, y);
       y += 8;
@@ -130,7 +135,6 @@ export async function exportMonthPdf(transactions: Transaction[], monthStr: stri
     const fileName = `Finora_Expense_${monthStr}.pdf`;
 
     if (Capacitor.isNativePlatform()) {
-      // Native Android save & share
       const base64Data = pdfOutput.split(',')[1];
       const savedFile = await Filesystem.writeFile({
         path: fileName,
@@ -144,7 +148,6 @@ export async function exportMonthPdf(transactions: Transaction[], monthStr: stri
       });
       return { success: true, message: 'PDF shared successfully' };
     } else {
-      // Web download
       const link = document.createElement('a');
       link.href = pdfOutput;
       link.download = fileName;
