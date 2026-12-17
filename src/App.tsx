@@ -181,21 +181,15 @@ export default function App() {
       <header className="sticky top-0 z-30 bg-[var(--color-surface)]/90 backdrop-blur-md border-b border-[var(--color-border)] px-4 py-3 safe-area-top">
         <div className="max-w-md mx-auto flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 rounded-xl bg-[var(--color-primary)] text-white flex items-center justify-center font-black text-sm shadow-xs">
-              M
-            </div>
             <h1 className="text-base font-black tracking-tight text-[var(--color-text-main)]">Money Tracker</h1>
           </div>
           <div className="flex items-center space-x-2">
             <button
-              onClick={() => {
-                setEditTxId(undefined);
-                setCurrentScreen('add');
-              }}
-              className="bg-[var(--color-primary)] text-white text-xs font-bold px-3.5 py-2 rounded-full shadow-xs hover:bg-[var(--color-primary-hover)] transition flex items-center space-x-1"
+              onClick={() => setCurrentScreen('settings')}
+              className="p-2 text-[var(--color-text-main)] hover:bg-[var(--color-border-subtle)] rounded-full transition"
+              aria-label="Settings"
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Add</span>
+              <SettingsIcon className="w-5 h-5" />
             </button>
           </div>
         </div>
@@ -331,21 +325,11 @@ export default function App() {
           <button
             onClick={() => setCurrentScreen('reports')}
             className={`flex flex-col items-center py-1 px-3 rounded-xl transition ${
-              currentScreen === 'reports' || currentScreen === 'settings' ? (currentScreen === 'reports' ? 'text-[var(--color-primary)] font-bold' : 'text-[var(--color-text-muted)]') : 'text-[var(--color-text-muted)]'
+              currentScreen === 'reports' ? 'text-[var(--color-primary)] font-bold' : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-main)]'
             }`}
           >
             <PieChart className="w-5 h-5 mb-0.5" />
             <span className="text-[10px]">Reports</span>
-          </button>
-
-          <button
-            onClick={() => setCurrentScreen('settings')}
-            className={`flex flex-col items-center py-1 px-3 rounded-xl transition ${
-              currentScreen === 'settings' ? 'text-[var(--color-primary)] font-bold' : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-main)]'
-            }`}
-          >
-            <SettingsIcon className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px]">Settings</span>
           </button>
         </div>
       </nav>

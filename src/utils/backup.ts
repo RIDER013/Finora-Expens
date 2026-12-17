@@ -62,22 +62,22 @@ export function validateAndRestoreJson(jsonString: string): { success: boolean; 
 
     const validatedTransactions = parsed.transactions.map(validateTransaction);
     const uniqueIds = new Set<string>();
-    const transactions = validatedTransactions.filter((item): item is NonNullable<typeof item> => {
-      if (!item || uniqueIds.has(item.id)) return false;
-      uniqueIds.add(item.id);
+    const transactions = validatedTransactions.filter((item: unknown): item is NonNullable<typeof item> => {
+      if (!item || typeof item !== 'object' || !('id' in item) || typeof (item as any).id !== 'string' || uniqueIds.has((item as any).id)) return false;
+      uniqueIds.add((item as any).id);
       return true;
-    });
+    }) as any[];
     const skipped = parsed.transactions.length - transactions.length;
 
     const budgets = Object.fromEntries(
       Object.entries(parsed.budgets).filter(([key, value]) => typeof key === 'string' && key.trim().length > 0 && key.length <= 60 && typeof value === 'number' && Number.isSafeInteger(value) && value >= 0)
-    );
-    const expenseCategories = Array.isArray(parsed.expenseCategories) && parsed.expenseCategories.length > 0
+    ) as { [category: string]: number };
+    const expenseCategories = (Array.isArray(parsed.expenseCategories) && parsed.expenseCategories.length > 0
       ? Array.from(new Set(parsed.expenseCategories.filter((item: unknown) => typeof item === 'string' && item.trim().length > 0 && item.length <= 60).map((item: string) => item.trim())))
-      : [...APP_CONFIG.defaultExpenseCategories];
-    const incomeCategories = Array.isArray(parsed.incomeCategories) && parsed.incomeCategories.length > 0
+      : [...APP_CONFIG.defaultExpenseCategories]) as string[];
+    const incomeCategories = (Array.isArray(parsed.incomeCategories) && parsed.incomeCategories.length > 0
       ? Array.from(new Set(parsed.incomeCategories.filter((item: unknown) => typeof item === 'string' && item.trim().length > 0 && item.length <= 60).map((item: string) => item.trim())))
-      : [...APP_CONFIG.defaultIncomeCategories];
+      : [...APP_CONFIG.defaultIncomeCategories]) as string[];
 
     const restoredData: AppData = {
       version: typeof parsed.version === 'number' ? parsed.version : 1,

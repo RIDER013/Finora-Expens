@@ -168,9 +168,9 @@ export const Settings: React.FC<SettingsProps> = ({
             }}
             className="bg-[var(--color-border-subtle)] border border-[var(--color-border)] text-[var(--color-text-main)] text-xs rounded-[var(--radius-btn)] p-2 focus:outline-none"
           >
-            <option value="system">System</option>
-            <option value="light">Light</option>
+            <option value="light">Day (Light)</option>
             <option value="dark">Dark</option>
+            <option value="system">System</option>
           </select>
         </div>
 

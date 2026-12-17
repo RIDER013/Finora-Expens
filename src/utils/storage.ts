@@ -29,7 +29,7 @@ export interface AppData {
   settings: UserSettings;
 }
 
-const STORAGE_KEY = 'finora_expense_data_v1';
+const STORAGE_KEY = 'finora_expense_data_v2';
 const VALID_METHODS = ['Cash', 'UPI', 'Card', 'Bank'] as const;
 
 export function validateTransaction(value: unknown): Transaction | null {
@@ -70,15 +70,15 @@ export function loadAppData(): AppData {
     const validTransactions = Array.isArray(parsed.transactions)
       ? parsed.transactions.map(validateTransaction).filter((item: Transaction | null): item is Transaction => item !== null)
       : [];
-    const validBudgets = parsed.budgets && typeof parsed.budgets === 'object' && !Array.isArray(parsed.budgets)
+    const validBudgets = (parsed.budgets && typeof parsed.budgets === 'object' && !Array.isArray(parsed.budgets)
       ? Object.fromEntries(Object.entries(parsed.budgets).filter(([, value]) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0))
-      : getDefaultBudgets();
-    const expenseCategories = Array.isArray(parsed.expenseCategories) && parsed.expenseCategories.length > 0
+      : getDefaultBudgets()) as { [category: string]: number };
+    const expenseCategories = (Array.isArray(parsed.expenseCategories) && parsed.expenseCategories.length > 0
       ? Array.from(new Set(parsed.expenseCategories.filter((item: unknown) => typeof item === 'string' && item.trim().length > 0 && item.length <= 60).map((item: string) => item.trim())))
-      : [...APP_CONFIG.defaultExpenseCategories];
-    const incomeCategories = Array.isArray(parsed.incomeCategories) && parsed.incomeCategories.length > 0
+      : [...APP_CONFIG.defaultExpenseCategories]) as string[];
+    const incomeCategories = (Array.isArray(parsed.incomeCategories) && parsed.incomeCategories.length > 0
       ? Array.from(new Set(parsed.incomeCategories.filter((item: unknown) => typeof item === 'string' && item.trim().length > 0 && item.length <= 60).map((item: string) => item.trim())))
-      : [...APP_CONFIG.defaultIncomeCategories];
+      : [...APP_CONFIG.defaultIncomeCategories]) as string[];
 
     return {
       version: typeof parsed.version === 'number' ? parsed.version : 1,
