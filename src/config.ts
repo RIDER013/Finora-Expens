@@ -1,5 +1,5 @@
 export const APP_CONFIG = {
-  appName: "Money Tracker",
+  appName: "R Tracking Your Money",
   version: "1.0.0",
   defaultCurrency: "₹",
   defaultNumberFormat: "indian" as "indian" | "international",
