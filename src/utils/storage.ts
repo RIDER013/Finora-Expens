@@ -11,6 +11,7 @@ export interface Transaction {
   date: string; // "YYYY-MM-DD"
   note: string;
   method: 'Cash' | 'UPI' | 'Card' | 'Bank';
+  repeatMonthly?: boolean;
 }
 
 export interface UserSettings {
@@ -45,6 +46,8 @@ export function validateTransaction(value: unknown): Transaction | null {
   if (typeof method !== 'string' || !(VALID_METHODS as readonly string[]).includes(method)) return null;
   if (typeof note !== 'string') return null;
 
+  if (item.repeatMonthly !== undefined && typeof item.repeatMonthly !== 'boolean') return null;
+
   return {
     id: item.id,
     type: item.type,
@@ -53,6 +56,7 @@ export function validateTransaction(value: unknown): Transaction | null {
     category: item.category,
     method: method as Transaction['method'],
     note,
+    repeatMonthly: item.repeatMonthly === true,
   };
 }
 
