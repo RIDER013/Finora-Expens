@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Bot, Send, X, Sparkles, Trash2 } from 'lucide-react';
 import { Transaction } from '../utils/storage';
+import { answerMoneyQuestion, AssistantContext } from '../logic/assistant';
 
 interface FloatingAssistantProps {
   transactions: Transaction[];
@@ -18,74 +19,9 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({ transactio
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [lastContext, setLastContext] = useState<AssistantContext | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const isHindi = language === 'hi';
-
-  const currentMonthTransactions = useMemo(() => {
-    const now = new Date();
-    return transactions.filter((item) => {
-      const date = new Date(item.date + 'T00:00:00');
-      return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
-    });
-  }, [transactions]);
-
-  const totals = useMemo(() => currentMonthTransactions.reduce((result, item) => {
-    if (item.type === 'expense') result.expense += item.amountPaise;
-    else result.income += item.amountPaise;
-    return result;
-  }, { expense: 0, income: 0 }), [currentMonthTransactions]);
-
-  const money = (paise: number) => currency + (paise / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
-  const categorySpend = useMemo(() => currentMonthTransactions
-    .filter((item) => item.type === 'expense')
-    .reduce((acc, item) => {
-      acc[item.category] = (acc[item.category] || 0) + item.amountPaise;
-      return acc;
-    }, {} as Record<string, number>), [currentMonthTransactions]);
-  const topCategory = Object.entries(categorySpend).sort((a, b) => b[1] - a[1])[0];
-  const budgetSummary = Object.entries(budgets).map(([category, limit]) => ({
-    category, spent: categorySpend[category] || 0, limit,
-  }));
-
-  const getAnswer = (question: string): string => {
-    const text = question.trim().toLowerCase();
-    if (/(expense|expenses|spent|spending|kharch|खर्च)/i.test(text)) {
-      return isHindi
-        ? 'इस महीने आपका कुल खर्च ' + money(totals.expense) + ' है।'
-        : 'Your total expenses this month are ' + money(totals.expense) + '.';
-    }
-    if (/(income|earning|earned|आय|कमाई)/i.test(text)) {
-      return isHindi
-        ? 'इस महीने आपकी कुल आय ' + money(totals.income) + ' है।'
-        : 'Your total income this month is ' + money(totals.income) + '.';
-    }
-    if (/(balance|शेष|बैलेंस)/i.test(text)) {
-      return isHindi
-        ? 'इस महीने आपकी आय और खर्च का अंतर ' + money(totals.income - totals.expense) + ' है।'
-        : 'Your income minus expenses this month is ' + money(totals.income - totals.expense) + '.';
-    }
-    if (/(category|highest|most|ज्यादा|श्रेणी)/i.test(text)) {
-      return topCategory
-        ? (isHindi
-          ? 'इस महीने सबसे ज्यादा खर्च ' + topCategory[0] + ' में हुआ: ' + money(topCategory[1]) + '।'
-          : 'Your highest spending category this month is ' + topCategory[0] + ': ' + money(topCategory[1]) + '.')
-        : (isHindi ? 'इस महीने अभी कोई खर्च दर्ज नहीं है।' : 'No expenses are recorded for this month yet.');
-    }
-    if (/(budget|बजट)/i.test(text)) {
-      const over = budgetSummary.filter((item) => item.spent > item.limit);
-      return budgetSummary.length
-        ? (isHindi
-          ? (over.length ? 'बजट से ऊपर की श्रेणियां: ' + over.map((item) => item.category).join(', ') + '।' : 'अभी कोई श्रेणी अपने बजट से ऊपर नहीं है।')
-          : (over.length ? 'Categories over budget: ' + over.map((item) => item.category).join(', ') + '.' : 'No category is over its budget right now.'))
-        : (isHindi ? 'अभी कोई बजट सेट नहीं है।' : 'No category budgets are set yet.');
-    }
-    if (/(hello|hi|hey|नमस्ते|हेलो)/i.test(text)) {
-      return isHindi ? 'नमस्ते! मैं आपके Money Tracker डेटा के बारे में मदद कर सकता हूँ।' : 'Hello! I can help with your Money Tracker data.';
-    }
-    return isHindi
-      ? 'मैं केवल Money Tracker के उपलब्ध डेटा के बारे में जवाब दे सकता हूँ: खर्च, आय, बैलेंस, खर्च की श्रेणी और बजट।'
-      : 'I can only answer using Money Tracker data: expenses, income, balance, spending categories and budgets.';
-  };
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -97,6 +33,7 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({ transactio
       : 'Clear the entire chat history? Your transactions and budgets will stay safe.');
     if (confirmed) {
       setChatMessages([]);
+      setLastContext(null);
       setMessage('');
     }
   };
@@ -104,18 +41,19 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({ transactio
   const sendQuestion = (question: string) => {
     const trimmed = question.trim();
     if (!trimmed) return;
-    const answer = getAnswer(trimmed);
+    const result = answerMoneyQuestion(trimmed, transactions, budgets, currency, language, lastContext);
+    setLastContext(result.context);
     setChatMessages((previous) => [
       ...previous,
       { role: 'user', text: trimmed },
-      { role: 'assistant', text: answer },
+      { role: 'assistant', text: result.answer },
     ]);
     setMessage('');
   };
 
   const suggestions = isHindi
-    ? ['इस महीने का खर्च कितना है?', 'इस महीने की आय कितनी है?', 'सबसे ज्यादा खर्च किस श्रेणी में है?', 'मेरा बजट कैसा है?']
-    : ['How much did I spend this month?', 'What is my income this month?', 'Which category did I spend most on?', 'How is my budget doing?'];
+    ? ['इस महीने का खर्च कितना है?', 'इस हफ्ते का खर्च कितना है?', 'पिछले महीने की आय कितनी थी?', 'सबसे ज्यादा खर्च किस श्रेणी में है?', 'मेरा बजट कैसा है?']
+    : ['How much did I spend this month?', 'How much did I spend this week?', 'What was my income last month?', 'Which category did I spend most on?', 'How is my budget doing?'];
 
   return (
     <>
@@ -133,7 +71,7 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({ transactio
           </header>
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
             <div className="max-w-[90%] rounded-2xl rounded-tl-sm bg-[var(--color-border-subtle)] p-3 text-xs leading-relaxed">
-              {isHindi ? 'नमस्ते! अपने Money Tracker डेटा के बारे में पूछें।' : 'Hi! Ask me about your Money Tracker data.'}
+              {isHindi ? 'नमस्ते! अपने Money Tracker डेटा के बारे में हिंदी या Roman Marathi में पूछें।' : 'Hi! Ask about your Money Tracker data in English, Hindi, or Roman Marathi.'}
             </div>
             {chatMessages.map((item, index) => (
               <div key={index} className={item.role === 'user' ? 'ml-auto max-w-[90%] rounded-2xl rounded-tr-sm bg-[var(--color-primary)] p-3 text-xs leading-relaxed text-white' : 'max-w-[90%] rounded-2xl rounded-tl-sm bg-[var(--color-border-subtle)] p-3 text-xs leading-relaxed'}>
@@ -154,7 +92,7 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({ transactio
             <input value={message} onChange={(event) => setMessage(event.target.value)} placeholder={isHindi ? 'अपना संदेश लिखें...' : 'Type a message...'} className="min-w-0 flex-1 rounded-xl border border-[var(--color-border)] bg-[var(--color-border-subtle)] px-3 py-3 text-sm text-[var(--color-text-main)] outline-none focus:border-[var(--color-primary)]" />
             <button type="submit" disabled={!message.trim()} aria-label="Send message" className="rounded-xl bg-[var(--color-primary)] p-3 text-white disabled:opacity-40"><Send className="h-4 w-4" /></button>
           </form>
-          <p className="shrink-0 px-3 pb-2 text-[9px] text-[var(--color-text-muted)]">{isHindi ? 'केवल ऐप डेटा • कोई बाहरी AI API नहीं' : 'App data only • No external AI API'}</p>
+          <p className="shrink-0 px-3 pb-2 text-[9px] text-[var(--color-text-muted)]">{isHindi ? 'स्थानीय स्मार्ट नियम • केवल ऐप डेटा • कोई बाहरी AI API नहीं' : 'Local smart engine • App data only • No external AI API'}</p>
         </section>
       )}
       {!open && (
