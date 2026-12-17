@@ -117,11 +117,31 @@ export default function App() {
   };
 
   const handleUpdateCategories = (expenseCats: string[], incomeCats: string[]) => {
-    updateAndPersist((prev) => ({
-      ...prev,
-      expenseCategories: expenseCats,
-      incomeCategories: incomeCats,
-    }));
+    updateAndPersist((prev) => {
+      const oldExpense = prev.expenseCategories.find((name) => !expenseCats.includes(name));
+      const newExpense = expenseCats.find((name) => !prev.expenseCategories.includes(name));
+      const oldIncome = prev.incomeCategories.find((name) => !incomeCats.includes(name));
+      const newIncome = incomeCats.find((name) => !prev.incomeCategories.includes(name));
+      const renamed = new Map<string, string>();
+      if (oldExpense && newExpense) renamed.set(oldExpense, newExpense);
+      if (oldIncome && newIncome) renamed.set(oldIncome, newIncome);
+      const budgets = { ...prev.budgets };
+      for (const [oldName, newName] of renamed) {
+        if (Object.prototype.hasOwnProperty.call(budgets, oldName)) {
+          budgets[newName] = budgets[oldName];
+          delete budgets[oldName];
+        }
+      }
+      return {
+        ...prev,
+        transactions: prev.transactions.map((transaction) => renamed.has(transaction.category)
+          ? { ...transaction, category: renamed.get(transaction.category)! }
+          : transaction),
+        budgets,
+        expenseCategories: expenseCats,
+        incomeCategories: incomeCats,
+      };
+    });
   };
 
   const handleClearAllData = () => {
@@ -139,8 +159,12 @@ export default function App() {
   };
 
   const handleRestoreData = (data: AppData) => {
-    setAppData(data);
-    saveAppData(data);
+    if (saveAppData(data)) {
+      setAppData(data);
+      setStorageError('');
+    } else {
+      setStorageError('Restore failed because device storage could not save the backup.');
+    }
   };
 
   const currency = appData.settings.currency || '₹';
