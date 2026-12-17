@@ -40,6 +40,7 @@ export const AddTransaction: React.FC<AddTransactionProps> = ({
   );
   const [note, setNote] = useState<string>(existingTx ? existingTx.note : '');
   const [errorMsg, setErrorMsg] = useState<string>('');
+  const [repeatMonthly, setRepeatMonthly] = useState<boolean>(existingTx?.repeatMonthly === true);
 
   const currentCategories = type === 'expense' ? expenseCategories : incomeCategories;
 
@@ -84,6 +85,7 @@ export const AddTransaction: React.FC<AddTransactionProps> = ({
       date,
       note: note.trim(),
       method,
+      repeatMonthly,
     };
 
     onSaveTransaction(transaction);
@@ -229,6 +231,10 @@ export const AddTransaction: React.FC<AddTransactionProps> = ({
           />
         </div>
 
+        <label className="flex items-center gap-3 bg-[var(--color-surface-card)] border border-[var(--color-border)] rounded-[var(--radius-card)] p-4 text-sm text-[var(--color-text-main)]">
+          <input type="checkbox" checked={repeatMonthly} onChange={(e) => setRepeatMonthly(e.target.checked)} className="w-4 h-4 accent-[var(--color-primary)]" />
+          <span><strong>Repeat monthly</strong><span className="block text-xs text-[var(--color-text-muted)]">Automatically add this transaction each month when the app is opened.</span></span>
+        </label>
         {/* Save Button */}
         <button
           type="submit"
