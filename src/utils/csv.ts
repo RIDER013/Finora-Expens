@@ -32,7 +32,7 @@ export async function exportTransactionsCsv(transactions: Transaction[], monthSt
       ].join(','));
     }
     const csv = '\uFEFF' + rows.join('\n') + '\n';
-    const fileName = `Finora_Transactions_${monthStr || 'all'}.csv`;
+    const fileName = `R_Tracking_Your_Money_Transactions_${monthStr || 'all'}.csv`;
 
     if (Capacitor.isNativePlatform()) {
       const savedFile = await Filesystem.writeFile({
@@ -41,7 +41,7 @@ export async function exportTransactionsCsv(transactions: Transaction[], monthSt
         directory: Directory.Cache,
       });
       await Share.share({
-        title: 'Finora Transactions CSV',
+        title: 'R Tracking Your Money Transactions CSV',
         url: savedFile.uri,
         dialogTitle: 'Share CSV Export',
       });
