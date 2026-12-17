@@ -6,12 +6,14 @@ interface FloatingAssistantProps {
   transactions: Transaction[];
   currency: string;
   language: 'en' | 'hi';
+  budgets: { [category: string]: number };
 }
 
-export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({ transactions, currency, language }) => {
+export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({ transactions, currency, language, budgets }) => {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [reply, setReply] = useState('');
+  const [sentQuestion, setSentQuestion] = useState('');
   const isHindi = language === 'hi';
 
   const totals = useMemo(() => {
@@ -28,31 +30,47 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({ transactio
     }, { expense: 0, income: 0 });
   }, [transactions]);
 
-  const money = (paise: number) => currency + (paise / 100).toLocaleString(isHindi ? 'en-IN' : 'en-IN', { maximumFractionDigits: 2 });
+  const money = (paise: number) => currency + (paise / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  const currentMonthTransactions = useMemo(() => {
+    const now = new Date();
+    return transactions.filter((item) => {
+      const date = new Date(item.date + 'T00:00:00');
+      return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
+    });
+  }, [transactions]);
+  const categorySpend = useMemo(() => currentMonthTransactions
+    .filter((item) => item.type === 'expense')
+    .reduce((acc, item) => ({ ...acc, [item.category]: (acc[item.category] || 0) + item.amountPaise }), {} as Record<string, number>), [currentMonthTransactions]);
+  const topCategory = Object.entries(categorySpend).sort((a, b) => b[1] - a[1])[0];
+  const budgetSummary = Object.entries(budgets).map(([category, limit]) => ({ category, spent: categorySpend[category] || 0, limit }));
 
-  const sendMessage = () => {
-    const text = message.trim().toLowerCase();
+  const sendQuestion = (question: string) => {
+    const text = question.trim().toLowerCase();
     if (!text) return;
+    setSentQuestion(question);
     if (/(expense|expenses|spent|spending|kharch|खर्च)/i.test(text)) {
-      setReply(isHindi
-        ? 'इस महीने आपका कुल खर्च ' + money(totals.expense) + ' है।'
-        : 'Your total expenses this month are ' + money(totals.expense) + '.');
+      setReply(isHindi ? 'इस महीने आपका कुल खर्च ' + money(totals.expense) + ' है।' : 'Your total expenses this month are ' + money(totals.expense) + '.');
     } else if (/(income|earning|earned|आय|कमाई)/i.test(text)) {
-      setReply(isHindi
-        ? 'इस महीने आपकी कुल आय ' + money(totals.income) + ' है।'
-        : 'Your total income this month is ' + money(totals.income) + '.');
+      setReply(isHindi ? 'इस महीने आपकी कुल आय ' + money(totals.income) + ' है।' : 'Your total income this month is ' + money(totals.income) + '.');
     } else if (/(balance|शेष|बैलेंस)/i.test(text)) {
-      setReply(isHindi
-        ? 'इस महीने आपकी आय और खर्च का अंतर ' + money(totals.income - totals.expense) + ' है।'
-        : 'Your income minus expenses this month is ' + money(totals.income - totals.expense) + '.');
+      setReply(isHindi ? 'इस महीने आपकी आय और खर्च का अंतर ' + money(totals.income - totals.expense) + ' है।' : 'Your income minus expenses this month is ' + money(totals.income - totals.expense) + '.');
+    } else if (/(category|highest|most|ज्यादा|श्रेणी)/i.test(text)) {
+      setReply(topCategory
+        ? (isHindi ? 'इस महीने सबसे ज्यादा खर्च ' + topCategory[0] + ' में हुआ: ' + money(topCategory[1]) + '।' : 'Your highest spending category this month is ' + topCategory[0] + ': ' + money(topCategory[1]) + '.')
+        : (isHindi ? 'इस महीने अभी कोई खर्च दर्ज नहीं है।' : 'No expenses are recorded for this month yet.'));
+    } else if (/(budget|बजट)/i.test(text)) {
+      const over = budgetSummary.filter((item) => item.spent > item.limit);
+      setReply(budgetSummary.length
+        ? (isHindi ? (over.length ? 'बजट से ऊपर की श्रेणियां: ' + over.map((item) => item.category).join(', ') + '।' : 'अभी कोई श्रेणी अपने बजट से ऊपर नहीं है।')
+          : (over.length ? 'Categories over budget: ' + over.map((item) => item.category).join(', ') + '.' : 'No category is over its budget right now.'))
+        : (isHindi ? 'अभी कोई बजट सेट नहीं है।' : 'No category budgets are set yet.'));
     } else if (/(hello|hi|hey|नमस्ते|हेलो)/i.test(text)) {
-      setReply(isHindi ? 'नमस्ते! मैं आपके खर्च और आय की जानकारी दिखा सकता हूँ।' : 'Hello! I can help you check your income and expenses.');
+      setReply(isHindi ? 'नमस्ते! नीचे दिए गए सवालों में से चुनें।' : 'Hello! Choose one of the suggested questions below.');
     } else {
       setReply(isHindi
-        ? 'अभी मैं खर्च, आय और इस महीने के बैलेंस की जानकारी दे सकता हूँ। बाकी कामों के लिए AI मॉडल अभी जोड़ा नहीं गया है।'
-        : 'For now, I can show your expenses, income and this month’s balance. The full on-device AI model is not connected yet.');
+        ? 'मैं अभी खर्च, आय, बैलेंस, सबसे ज्यादा खर्च वाली श्रेणी और बजट की जानकारी दे सकता हूँ।'
+        : 'I can answer questions about expenses, income, balance, highest spending category and budget status.');
     }
-    setMessage('');
   };
 
   return (
@@ -70,13 +88,21 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({ transactio
             <div className="max-w-[90%] rounded-2xl rounded-tl-sm bg-[var(--color-border-subtle)] p-3 text-xs leading-relaxed">
               {isHindi ? 'नमस्ते! आप अपने इस महीने के खर्च, आय या बैलेंस के बारे में पूछ सकते हैं।' : 'Hi! Ask me about this month’s expenses, income or balance.'}
             </div>
-            {reply && <div className="ml-auto max-w-[90%] rounded-2xl rounded-tr-sm bg-[var(--color-primary)] p-3 text-xs leading-relaxed text-white">{reply}</div>}
+            {sentQuestion && <div className="ml-auto max-w-[90%] rounded-2xl rounded-tr-sm bg-[var(--color-primary)] p-3 text-xs leading-relaxed text-white">{sentQuestion}</div>}
+            {reply && <div className="max-w-[90%] rounded-2xl rounded-tl-sm bg-[var(--color-border-subtle)] p-3 text-xs leading-relaxed">{reply}</div>}
+            {!sentQuestion && <div className="space-y-2 pt-1">
+              <p className="text-[10px] font-semibold text-[var(--color-text-muted)]">{isHindi ? 'सुझाए गए सवाल' : 'RECOMMENDED QUESTIONS'}</p>
+              {(isHindi
+                ? ['इस महीने का खर्च कितना है?', 'इस महीने की आय कितनी है?', 'सबसे ज्यादा खर्च किस श्रेणी में है?', 'मेरा बजट कैसा है?']
+                : ['How much did I spend this month?', 'What is my income this month?', 'Which category did I spend most on?', 'How is my budget doing?']
+              ).map((question) => <button key={question} type="button" onClick={() => sendQuestion(question)} className="block w-full rounded-xl border border-[var(--color-border)] px-3 py-2 text-left text-[11px] text-[var(--color-text-main)] hover:border-[var(--color-primary)]">{question}</button>)}
+            </div>}
           </div>
-          <form onSubmit={(event) => { event.preventDefault(); sendMessage(); }} className="flex gap-2 border-t border-[var(--color-border)] p-3">
+          <form onSubmit={(event) => { event.preventDefault(); sendQuestion(message); }} className="flex gap-2 border-t border-[var(--color-border)] p-3">
             <input value={message} onChange={(event) => setMessage(event.target.value)} placeholder={isHindi ? 'अपना संदेश लिखें...' : 'Type a message...'} className="min-w-0 flex-1 rounded-xl border border-[var(--color-border)] bg-[var(--color-border-subtle)] px-3 py-2 text-xs text-[var(--color-text-main)] outline-none focus:border-[var(--color-primary)]" />
             <button type="submit" disabled={!message.trim()} aria-label="Send message" className="rounded-xl bg-[var(--color-primary)] p-2 text-white disabled:opacity-40"><Send className="h-4 w-4" /></button>
           </form>
-          <p className="px-3 pb-2 text-[9px] text-[var(--color-text-muted)]">{isHindi ? 'सीमित ऑफलाइन सहायता • पूर्ण AI मॉडल अभी उपलब्ध नहीं' : 'Basic offline help • Full AI model not yet connected'}</p>
+          <p className="px-3 pb-2 text-[9px] text-[var(--color-text-muted)]">{isHindi ? 'ऐप डेटा पर आधारित जवाब • AI मॉडल अभी कनेक्ट नहीं है' : 'Answers use your app data • AI model not connected yet'}</p>
         </section>
       )}
       {!open && (
