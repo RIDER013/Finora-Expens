@@ -27,10 +27,12 @@ export const Reports: React.FC<ReportsProps> = ({
 }) => {
   const [loadingAction, setLoadingAction] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [breakdownType, setBreakdownType] = useState<'expense' | 'income'>('expense');
 
   const totals = calculateMonthTotals(transactions, currentMonth);
   const expenseBreakdown = calculateCategoryBreakdown(transactions, currentMonth, 'expense');
   const top3 = expenseBreakdown.slice(0, 3);
+  const selectedBreakdown = calculateCategoryBreakdown(transactions, currentMonth, breakdownType);
 
   // 6-month past trends for bar chart
   const past6Months = getPastMonths(6, currentMonth);
@@ -218,13 +220,13 @@ export const Reports: React.FC<ReportsProps> = ({
 
       {/* Complete Category Breakdown */}
       <div className="bg-[var(--color-surface-card)] p-5 rounded-[var(--radius-card)] shadow-[var(--shadow-sm)] border border-[var(--color-border)] space-y-4">
-        <h3 className="font-bold text-[var(--color-text-main)]">Full Category Breakdown</h3>
+        <div className="flex items-center justify-between gap-2"><h3 className="font-bold text-[var(--color-text-main)]">Full Category Breakdown</h3><select aria-label="Breakdown transaction type" value={breakdownType} onChange={(e) => setBreakdownType(e.target.value as 'expense' | 'income')} className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-card)] p-2 text-xs text-[var(--color-text-main)]"><option value="expense">Expenses</option><option value="income">Income</option></select></div>
 
-        {expenseBreakdown.length === 0 ? (
-          <p className="text-xs text-[var(--color-text-muted)] py-4 text-center">No expenses recorded.</p>
+        {selectedBreakdown.length === 0 ? (
+          <p className="text-xs text-[var(--color-text-muted)] py-4 text-center">No records for this type in the selected month.</p>
         ) : (
           <div className="space-y-3">
-            {expenseBreakdown.map((item) => (
+            {selectedBreakdown.map((item) => (
               <div key={item.category} className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-[var(--color-text-main)]">{item.category}</span>
