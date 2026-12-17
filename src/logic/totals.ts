@@ -63,3 +63,19 @@ export function calculateCategoryBreakdown(transactions: Transaction[], monthStr
   list.sort((a, b) => b.amountPaise - a.amountPaise);
   return list;
 }
+
+
+export function calculateOverallTotals(transactions: Transaction[]) {
+  let totalIncomePaise = 0;
+  let totalExpensePaise = 0;
+  for (const transaction of transactions) {
+    if (transaction.type === 'income') totalIncomePaise += transaction.amountPaise;
+    else totalExpensePaise += transaction.amountPaise;
+  }
+  return {
+    totalIncomePaise,
+    totalExpensePaise,
+    balancePaise: totalIncomePaise - totalExpensePaise,
+    transactionCount: transactions.length,
+  };
+}
