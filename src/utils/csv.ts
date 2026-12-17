@@ -6,17 +6,32 @@ import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 
+function csvField(value: string | number): string {
+  let text = String(value);
+  if (/^[=+\-@]/.test(text)) text = `'${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
 export async function exportTransactionsCsv(transactions: Transaction[], monthStr?: string): Promise<{ success: boolean; message: string }> {
   try {
     const list = monthStr ? transactions.filter((t) => t.date.startsWith(monthStr)) : transactions;
-    
-    let csv = 'ID,Type,Amount (INR),Category,Date,Method,Note\n';
+
+    const rows = [
+      ['ID', 'Type', 'Amount (INR)', 'Category', 'Date', 'Method', 'Note'].map(csvField).join(','),
+    ];
     for (const t of list) {
       const amt = (t.amountPaise / 100).toFixed(2);
-      const safeNote = `"${(t.note || '').replace(/"/g, '""')}"`;
-      csv += `${t.id},${t.type},${amt},${t.category},${t.date},${t.method},${safeNote}\n`;
+      rows.push([
+        csvField(t.id),
+        csvField(t.type),
+        csvField(amt),
+        csvField(t.category),
+        csvField(t.date),
+        csvField(t.method),
+        csvField(t.note || ''),
+      ].join(','));
     }
-
+    const csv = '\uFEFF' + rows.join('\n') + '\n';
     const fileName = `Finora_Transactions_${monthStr || 'all'}.csv`;
 
     if (Capacitor.isNativePlatform()) {
