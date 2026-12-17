@@ -46,7 +46,13 @@ export async function exportBackupJson(): Promise<{ success: boolean; message: s
 
 export function validateAndRestoreJson(jsonString: string): { success: boolean; message: string; data?: AppData } {
   try {
-    const parsed = JSON.parse(jsonString);
+    let parsed: any;
+    try {
+      parsed = JSON.parse(jsonString);
+    } catch {
+      return { success: false, message: 'Invalid backup file' };
+    }
+
     if (!parsed || typeof parsed !== 'object') {
       return { success: false, message: 'Invalid JSON format' };
     }
@@ -94,6 +100,6 @@ export function validateAndRestoreJson(jsonString: string): { success: boolean; 
     };
   } catch (err: any) {
     console.error('Restore error:', err);
-    return { success: false, message: err?.message || 'Failed to parse JSON backup file' };
+    return { success: false, message: err?.message || 'Failed to restore backup' };
   }
 }
