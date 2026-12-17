@@ -1,0 +1,375 @@
+/**
+ * Settings Screen: theme, currency, number format, manage categories, backup/restore JSON, clear data, privacy note
+ */
+import React, { useState, useRef } from 'react';
+import { AppData, UserSettings } from '../utils/storage';
+import { exportBackupJson, validateAndRestoreJson } from '../utils/backup';
+import { APP_CONFIG } from '../config';
+import { Moon, Sun, Monitor, DollarSign, Hash, Tag, Download, Upload, Trash2, Shield, Info, CheckCircle2, AlertTriangle, X, Plus } from 'lucide-react';
+
+interface SettingsProps {
+  appData: AppData;
+  onUpdateSettings: (newSettings: UserSettings) => void;
+  onUpdateCategories: (expenseCats: string[], incomeCats: string[]) => void;
+  onClearAllData: () => void;
+  onRestoreData: (data: AppData) => void;
+}
+
+export const Settings: React.FC<SettingsProps> = ({
+  appData,
+  onUpdateSettings,
+  onUpdateCategories,
+  onClearAllData,
+  onRestoreData,
+}) => {
+  const [currency, setCurrency] = useState(appData.settings.currency);
+  const [numberFormat, setNumberFormat] = useState(appData.settings.numberFormat);
+  const [theme, setTheme] = useState(appData.settings.theme);
+
+  const [expenseCategories, setExpenseCategories] = useState<string[]>(appData.expenseCategories);
+  const [incomeCategories, setIncomeCategories] = useState<string[]>(appData.incomeCategories);
+  const [newCatName, setNewCatName] = useState('');
+  const [newCatType, setNewCatType] = useState<'expense' | 'income'>('expense');
+
+  const [confirmModal, setConfirmModal] = useState<'clear' | 'restore' | null>(null);
+  const [restoreJsonString, setRestoreJsonString] = useState<string>('');
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleSettingChange = (newTheme: any, newCurr: any, newFormat: any) => {
+    const updated: UserSettings = {
+      theme: newTheme,
+      currency: newCurr,
+      numberFormat: newFormat,
+    };
+    onUpdateSettings(updated);
+  };
+
+  const handleAddCategory = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = newCatName.trim();
+    if (!trimmed) return;
+
+    if (newCatType === 'expense') {
+      if (expenseCategories.includes(trimmed)) return;
+      const updated = [...expenseCategories, trimmed];
+      setExpenseCategories(updated);
+      onUpdateCategories(updated, incomeCategories);
+    } else {
+      if (incomeCategories.includes(trimmed)) return;
+      const updated = [...incomeCategories, trimmed];
+      setIncomeCategories(updated);
+      onUpdateCategories(expenseCategories, updated);
+    }
+    setNewCatName('');
+  };
+
+  const handleDeleteCategory = (cat: string, type: 'expense' | 'income') => {
+    if (type === 'expense') {
+      const updated = expenseCategories.filter((c) => c !== cat);
+      setExpenseCategories(updated);
+      onUpdateCategories(updated, incomeCategories);
+    } else {
+      const updated = incomeCategories.filter((c) => c !== cat);
+      setIncomeCategories(updated);
+      onUpdateCategories(expenseCategories, updated);
+    }
+  };
+
+  const handleExportBackup = async () => {
+    setFeedback(null);
+    const res = await exportBackupJson();
+    setFeedback({ type: res.success ? 'success' : 'error', message: res.message });
+  };
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const content = event.target?.result as string;
+      if (content) {
+        setRestoreJsonString(content);
+        setConfirmModal('restore');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const executeRestore = () => {
+    const res = validateAndRestoreJson(restoreJsonString);
+    if (res.success && res.data) {
+      onRestoreData(res.data);
+      setFeedback({ type: 'success', message: 'Data restored successfully!' });
+    } else {
+      setFeedback({ type: 'error', message: res.message });
+    }
+    setConfirmModal(null);
+    setRestoreJsonString('');
+  };
+
+  return (
+    <div className="space-y-6 pb-24 max-w-lg mx-auto">
+      <h2 className="text-xl font-black text-[var(--color-text-main)]">Settings & Preferences</h2>
+
+      {feedback && (
+        <div
+          className={`p-3 rounded-xl text-xs font-semibold flex items-center space-x-2 ${
+            feedback.type === 'success' ? 'bg-[var(--color-income-bg)] text-[var(--color-income)]' : 'bg-[var(--color-expense-bg)] text-[var(--color-expense)]'
+          }`}
+        >
+          {feedback.type === 'success' ? <CheckCircle2 className="w-4 h-4" /> : <AlertTriangle className="w-4 h-4" />}
+          <span>{feedback.message}</span>
+        </div>
+      )}
+
+      {/* Appearance & Formatting */}
+      <div className="bg-[var(--color-surface-card)] p-5 rounded-[var(--radius-card)] border border-[var(--color-border)] shadow-[var(--shadow-sm)] space-y-4">
+        <h3 className="font-bold text-sm text-[var(--color-text-main)]">Preferences</h3>
+
+        {/* Theme */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-2 text-xs font-medium text-[var(--color-text-main)]">
+            <Monitor className="w-4 h-4 text-[var(--color-primary)]" />
+            <span>Theme Mode</span>
+          </div>
+          <select
+            value={theme}
+            onChange={(e: any) => {
+              setTheme(e.target.value);
+              handleSettingChange(e.target.value, currency, numberFormat);
+            }}
+            className="bg-[var(--color-border-subtle)] border border-[var(--color-border)] text-[var(--color-text-main)] text-xs rounded-[var(--radius-btn)] p-2 focus:outline-none"
+          >
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </div>
+
+        {/* Currency Symbol */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-2 text-xs font-medium text-[var(--color-text-main)]">
+            <DollarSign className="w-4 h-4 text-[var(--color-primary)]" />
+            <span>Currency Symbol</span>
+          </div>
+          <input
+            type="text"
+            maxLength={5}
+            value={currency}
+            onChange={(e) => {
+              setCurrency(e.target.value);
+              handleSettingChange(theme, e.target.value, numberFormat);
+            }}
+            className="w-20 bg-[var(--color-border-subtle)] border border-[var(--color-border)] text-center text-xs font-bold rounded-[var(--radius-btn)] p-2 focus:outline-none"
+          />
+        </div>
+
+        {/* Number Format */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-2 text-xs font-medium text-[var(--color-text-main)]">
+            <Hash className="w-4 h-4 text-[var(--color-primary)]" />
+            <span>Number Grouping</span>
+          </div>
+          <select
+            value={numberFormat}
+            onChange={(e: any) => {
+              setNumberFormat(e.target.value);
+              handleSettingChange(theme, currency, e.target.value);
+            }}
+            className="bg-[var(--color-border-subtle)] border border-[var(--color-border)] text-[var(--color-text-main)] text-xs rounded-[var(--radius-btn)] p-2 focus:outline-none"
+          >
+            <option value="indian">Indian (12,34,567.00)</option>
+            <option value="international">International (1,234,567.00)</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Category Management */}
+      <div className="bg-[var(--color-surface-card)] p-5 rounded-[var(--radius-card)] border border-[var(--color-border)] shadow-[var(--shadow-sm)] space-y-4">
+        <h3 className="font-bold text-sm text-[var(--color-text-main)]">Manage Categories</h3>
+
+        <form onSubmit={handleAddCategory} className="flex gap-2">
+          <input
+            type="text"
+            placeholder="New category name..."
+            value={newCatName}
+            onChange={(e) => setNewCatName(e.target.value)}
+            className="flex-1 bg-[var(--color-border-subtle)] border border-[var(--color-border)] rounded-[var(--radius-btn)] px-3 py-2 text-xs text-[var(--color-text-main)] focus:outline-none"
+          />
+          <select
+            value={newCatType}
+            onChange={(e: any) => setNewCatType(e.target.value)}
+            className="bg-[var(--color-border-subtle)] border border-[var(--color-border)] text-xs rounded-[var(--radius-btn)] px-2 py-2 focus:outline-none"
+          >
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+          </select>
+          <button
+            type="submit"
+            className="bg-[var(--color-primary)] text-white px-4 py-2 rounded-[var(--radius-btn)] text-xs font-bold shadow hover:bg-[var(--color-primary-hover)] transition flex items-center space-x-1"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add</span>
+          </button>
+        </form>
+
+        <div className="space-y-3 pt-2">
+          <div>
+            <p className="text-[10px] font-bold uppercase text-[var(--color-text-muted)] mb-1">Expense Categories</p>
+            <div className="flex flex-wrap gap-1.5">
+              {expenseCategories.map((cat) => (
+                <span
+                  key={cat}
+                  className="inline-flex items-center space-x-1 bg-[var(--color-border-subtle)] border border-[var(--color-border)] text-[var(--color-text-main)] text-xs px-2.5 py-1 rounded-full"
+                >
+                  <span>{cat}</span>
+                  {!APP_CONFIG.defaultExpenseCategories.includes(cat) && (
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteCategory(cat, 'expense')}
+                      className="text-[var(--color-expense)] hover:opacity-80 ml-1"
+                      aria-label="Delete category"
+                    >
+                      ×
+                    </button>
+                  )}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <p className="text-[10px] font-bold uppercase text-[var(--color-text-muted)] mb-1">Income Categories</p>
+            <div className="flex flex-wrap gap-1.5">
+              {incomeCategories.map((cat) => (
+                <span
+                  key={cat}
+                  className="inline-flex items-center space-x-1 bg-[var(--color-border-subtle)] border border-[var(--color-border)] text-[var(--color-text-main)] text-xs px-2.5 py-1 rounded-full"
+                >
+                  <span>{cat}</span>
+                  {!APP_CONFIG.defaultIncomeCategories.includes(cat) && (
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteCategory(cat, 'income')}
+                      className="text-[var(--color-expense)] hover:opacity-80 ml-1"
+                      aria-label="Delete category"
+                    >
+                      ×
+                    </button>
+                  )}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Backup & Restore */}
+      <div className="bg-[var(--color-surface-card)] p-5 rounded-[var(--radius-card)] border border-[var(--color-border)] shadow-[var(--shadow-sm)] space-y-3">
+        <h3 className="font-bold text-sm text-[var(--color-text-main)]">Data Backup & Restore</h3>
+        <p className="text-xs text-[var(--color-text-muted)]">Export your complete transaction history and budgets to JSON, or restore from a backup file.</p>
+
+        <div className="grid grid-cols-2 gap-3 pt-1">
+          <button
+            onClick={handleExportBackup}
+            className="flex items-center justify-center space-x-2 bg-[var(--color-border-subtle)] hover:bg-[var(--color-border)] border border-[var(--color-border)] py-3 px-4 rounded-[var(--radius-btn)] font-semibold text-xs text-[var(--color-text-main)] transition"
+          >
+            <Download className="w-4 h-4 text-[var(--color-primary)]" />
+            <span>Export Backup</span>
+          </button>
+
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            className="flex items-center justify-center space-x-2 bg-[var(--color-border-subtle)] hover:bg-[var(--color-border)] border border-[var(--color-border)] py-3 px-4 rounded-[var(--radius-btn)] font-semibold text-xs text-[var(--color-text-main)] transition"
+          >
+            <Upload className="w-4 h-4 text-[var(--color-primary)]" />
+            <span>Restore JSON</span>
+          </button>
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleFileSelect}
+            accept=".json"
+            className="hidden"
+          />
+        </div>
+      </div>
+
+      {/* Danger Zone */}
+      <div className="bg-[var(--color-surface-card)] p-5 rounded-[var(--radius-card)] border border-[var(--color-border)] shadow-[var(--shadow-sm)] space-y-3">
+        <h3 className="font-bold text-sm text-[var(--color-expense)]">Danger Zone</h3>
+        <p className="text-xs text-[var(--color-text-muted)]">Permanently erase all transactions, categories, and settings from device storage.</p>
+        <button
+          onClick={() => setConfirmModal('clear')}
+          className="w-full py-3 bg-[var(--color-expense-bg)] text-[var(--color-expense)] font-bold text-xs rounded-[var(--radius-btn)] border border-[var(--color-expense)]/30 hover:opacity-90 transition flex items-center justify-center space-x-2"
+        >
+          <Trash2 className="w-4 h-4" />
+          <span>Clear All Data</span>
+        </button>
+      </div>
+
+      {/* About & Privacy Note */}
+      <div className="bg-[var(--color-surface-card)] p-5 rounded-[var(--radius-card)] border border-[var(--color-border)] shadow-[var(--shadow-sm)] space-y-3">
+        <div className="flex items-center space-x-2 text-[var(--color-primary)]">
+          <Shield className="w-5 h-5" />
+          <h3 className="font-bold text-sm text-[var(--color-text-main)]">Privacy & About</h3>
+        </div>
+        <p className="text-xs text-[var(--color-text-muted)] leading-relaxed">
+          <strong>Finora Expense v1.0.0</strong> operates 100% locally on your device. No permissions required, no cloud syncing, and zero telemetry. All your financial data stays strictly on your device.
+        </p>
+      </div>
+
+      {/* Confirmation Modals */}
+      {confirmModal && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-[var(--color-surface)] w-full sm:max-w-md rounded-t-[2rem] sm:rounded-[var(--radius-card)] p-6 space-y-4 shadow-2xl border border-[var(--color-border)] animate-in fade-in slide-in-from-bottom duration-200">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2 text-[var(--color-expense)]">
+                <AlertTriangle className="w-6 h-6" />
+                <h3 className="text-lg font-bold text-[var(--color-text-main)]">
+                  {confirmModal === 'clear' ? 'Clear All Data?' : 'Restore Backup?'}
+                </h3>
+              </div>
+              <button
+                onClick={() => setConfirmModal(null)}
+                className="p-2 text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded-full"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <p className="text-sm text-[var(--color-text-muted)]">
+              {confirmModal === 'clear'
+                ? 'This will permanently delete all your transactions and budgets. This action cannot be undone.'
+                : 'This will replace your current data with the backup file contents. Are you sure you want to proceed?'}
+            </p>
+            <div className="flex space-x-3 pt-2">
+              <button
+                onClick={() => setConfirmModal(null)}
+                className="flex-1 py-3 px-4 rounded-[var(--radius-btn)] border border-[var(--color-border)] font-semibold text-sm text-[var(--color-text-main)] hover:bg-[var(--color-border-subtle)] transition"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  if (confirmModal === 'clear') {
+                    onClearAllData();
+                  } else {
+                    executeRestore();
+                  }
+                  setConfirmModal(null);
+                }}
+                className="flex-1 py-3 px-4 rounded-[var(--radius-btn)] bg-[var(--color-expense)] text-white font-semibold text-sm shadow hover:opacity-90 transition"
+              >
+                {confirmModal === 'clear' ? 'Clear All' : 'Confirm Restore'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

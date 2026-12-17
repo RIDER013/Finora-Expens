@@ -1,0 +1,233 @@
+/**
+ * Transactions Screen: search, filter by category/type, list grouped by date, edit/delete with in-app confirmation sheet
+ */
+import React, { useState } from 'react';
+import { Transaction } from '../utils/storage';
+import { formatCurrency } from '../logic/money';
+import { Search, Filter, Trash2, Edit2, ArrowUpRight, ArrowDownRight, Calendar, AlertTriangle, X } from 'lucide-react';
+
+interface TransactionsProps {
+  transactions: Transaction[];
+  onDeleteTransaction: (id: string) => void;
+  onEditTransaction: (id: string) => void;
+  expenseCategories: string[];
+  incomeCategories: string[];
+  currency: string;
+  numberFormat: 'indian' | 'international';
+}
+
+export const Transactions: React.FC<TransactionsProps> = ({
+  transactions,
+  onDeleteTransaction,
+  onEditTransaction,
+  expenseCategories,
+  incomeCategories,
+  currency,
+  numberFormat,
+}) => {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [typeFilter, setTypeFilter] = useState<'all' | 'expense' | 'income'>('all');
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
+
+  const allCategories = Array.from(new Set([...expenseCategories, ...incomeCategories]));
+
+  const filtered = transactions.filter((t) => {
+    const matchesSearch =
+      t.note.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      t.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      t.method.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesType = typeFilter === 'all' || t.type === typeFilter;
+    const matchesCategory = categoryFilter === 'all' || t.category === categoryFilter;
+    return matchesSearch && matchesType && matchesCategory;
+  });
+
+  filtered.sort((a, b) => b.date.localeCompare(a.date));
+
+  // Group by date
+  const grouped: { [date: string]: Transaction[] } = {};
+  for (const t of filtered) {
+    if (!grouped[t.date]) {
+      grouped[t.date] = [];
+    }
+    grouped[t.date].push(t);
+  }
+
+  const sortedDates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+
+  return (
+    <div className="space-y-4 pb-24">
+      {/* Search Bar */}
+      <div className="relative">
+        <Search className="absolute left-3.5 top-3.5 w-4 h-4 text-[var(--color-text-muted)]" />
+        <input
+          type="text"
+          placeholder="Search by note, category or method..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="w-full bg-[var(--color-surface-card)] border border-[var(--color-border)] rounded-[var(--radius-btn)] pl-10 pr-4 py-3 text-sm text-[var(--color-text-main)] placeholder-[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+        />
+      </div>
+
+      {/* Filters Bar */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+        <button
+          onClick={() => setTypeFilter('all')}
+          className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+            typeFilter === 'all' ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface-card)] text-[var(--color-text-muted)] border border-[var(--color-border)]'
+          }`}
+        >
+          All Types
+        </button>
+        <button
+          onClick={() => setTypeFilter('expense')}
+          className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+            typeFilter === 'expense' ? 'bg-[var(--color-expense)] text-white' : 'bg-[var(--color-surface-card)] text-[var(--color-text-muted)] border border-[var(--color-border)]'
+          }`}
+        >
+          Expenses
+        </button>
+        <button
+          onClick={() => setTypeFilter('income')}
+          className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+            typeFilter === 'income' ? 'bg-[var(--color-income)] text-white' : 'bg-[var(--color-surface-card)] text-[var(--color-text-muted)] border border-[var(--color-border)]'
+          }`}
+        >
+          Income
+        </button>
+
+        <div className="h-5 w-[1px] bg-[var(--color-border)] mx-1" />
+
+        <select
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+          aria-label="Filter by category"
+          className="bg-[var(--color-surface-card)] border border-[var(--color-border)] text-[var(--color-text-main)] text-xs rounded-full px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-[var(--color-primary)]"
+        >
+          <option value="all">All Categories</option>
+          {allCategories.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Transactions List */}
+      {sortedDates.length === 0 ? (
+        <div className="bg-[var(--color-surface-card)] p-12 rounded-[var(--radius-card)] text-center border border-[var(--color-border)] space-y-2">
+          <Calendar className="w-10 h-10 text-[var(--color-text-muted)] mx-auto" />
+          <h3 className="font-bold text-[var(--color-text-main)]">No transactions found</h3>
+          <p className="text-xs text-[var(--color-text-muted)]">Try adjusting your search or filters.</p>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {sortedDates.map((date) => (
+            <div key={date} className="space-y-2">
+              <div className="flex items-center justify-between text-xs font-semibold text-[var(--color-text-muted)] px-1">
+                <span>{date}</span>
+                <span>{grouped[date].length} transaction{grouped[date].length > 1 ? 's' : ''}</span>
+              </div>
+              <div className="space-y-2">
+                {grouped[date].map((t) => (
+                  <div
+                    key={t.id}
+                    className="bg-[var(--color-surface-card)] p-4 rounded-[var(--radius-card)] shadow-[var(--shadow-sm)] border border-[var(--color-border)] flex items-center justify-between gap-3"
+                  >
+                    <div className="flex items-center space-x-3 min-w-0">
+                      <div
+                        className={`w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center ${
+                          t.type === 'income' ? 'bg-[var(--color-income-bg)] text-[var(--color-income)]' : 'bg-[var(--color-expense-bg)] text-[var(--color-expense)]'
+                        }`}
+                      >
+                        {t.type === 'income' ? <ArrowDownRight className="w-5 h-5" /> : <ArrowUpRight className="w-5 h-5" />}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center space-x-2">
+                          <h4 className="text-sm font-bold text-[var(--color-text-main)] truncate">{t.category}</h4>
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--color-border-subtle)] text-[var(--color-text-muted)]">
+                            {t.method}
+                          </span>
+                        </div>
+                        {t.note && <p className="text-xs text-[var(--color-text-muted)] truncate mt-0.5">{t.note}</p>}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center space-x-3 flex-shrink-0">
+                      <div className="text-right">
+                        <span
+                          className={`text-sm font-bold ${
+                            t.type === 'income' ? 'text-[var(--color-income)]' : 'text-[var(--color-expense)]'
+                          }`}
+                        >
+                          {t.type === 'income' ? '+' : '-'}{formatCurrency(t.amountPaise, currency, numberFormat)}
+                        </span>
+                      </div>
+                      <div className="flex items-center space-x-1 border-l border-[var(--color-border)] pl-2">
+                        <button
+                          onClick={() => onEditTransaction(t.id)}
+                          className="p-1.5 text-[var(--color-text-muted)] hover:text-[var(--color-primary)] transition rounded-lg"
+                          aria-label="Edit transaction"
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => setDeleteTargetId(t.id)}
+                          className="p-1.5 text-[var(--color-text-muted)] hover:text-[var(--color-expense)] transition rounded-lg"
+                          aria-label="Delete transaction"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* In-app Confirmation Sheet for Delete */}
+      {deleteTargetId && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-[var(--color-surface)] w-full sm:max-w-md rounded-t-[2rem] sm:rounded-[var(--radius-card)] p-6 space-y-4 shadow-2xl border border-[var(--color-border)] animate-in fade-in slide-in-from-bottom duration-200">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2 text-[var(--color-expense)]">
+                <AlertTriangle className="w-6 h-6" />
+                <h3 className="text-lg font-bold text-[var(--color-text-main)]">Delete Transaction</h3>
+              </div>
+              <button
+                onClick={() => setDeleteTargetId(null)}
+                className="p-2 text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded-full"
+                aria-label="Close"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <p className="text-sm text-[var(--color-text-muted)]">
+              Are you sure you want to delete this transaction? This action cannot be undone.
+            </p>
+            <div className="flex space-x-3 pt-2">
+              <button
+                onClick={() => setDeleteTargetId(null)}
+                className="flex-1 py-3 px-4 rounded-[var(--radius-btn)] border border-[var(--color-border)] font-semibold text-sm text-[var(--color-text-main)] hover:bg-[var(--color-border-subtle)] transition"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  onDeleteTransaction(deleteTargetId);
+                  setDeleteTargetId(null);
+                }}
+                className="flex-1 py-3 px-4 rounded-[var(--radius-btn)] bg-[var(--color-expense)] text-white font-semibold text-sm shadow hover:opacity-90 transition"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

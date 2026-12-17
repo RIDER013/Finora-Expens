@@ -1,0 +1,78 @@
+/**
+ * Date utility functions. Dates are plain "YYYY-MM-DD" strings.
+ * Never use new Date("YYYY-MM-DD") to avoid timezone shift.
+ */
+
+export function getTodayString(): string {
+  const d = new Date();
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export function getCurrentMonthString(): string {
+  const d = new Date();
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  return `${year}-${month}`;
+}
+
+export function parseDateString(dateStr: string): { year: number; month: number; day: number } {
+  const parts = dateStr.split('-');
+  return {
+    year: parseInt(parts[0] || '2026', 10),
+    month: parseInt(parts[1] || '1', 10),
+    day: parseInt(parts[2] || '1', 10),
+  };
+}
+
+export function parseMonthString(monthStr: string): { year: number; month: number } {
+  const parts = monthStr.split('-');
+  return {
+    year: parseInt(parts[0] || '2026', 10),
+    month: parseInt(parts[1] || '1', 10),
+  };
+}
+
+export function formatMonthName(monthStr: string): string {
+  const { year, month } = parseMonthString(monthStr);
+  const date = new Date(year, month - 1, 1);
+  return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+}
+
+export function getPreviousMonth(monthStr: string): string {
+  const { year, month } = parseMonthString(monthStr);
+  let newYear = year;
+  let newMonth = month - 1;
+  if (newMonth < 1) {
+    newMonth = 12;
+    newYear -= 1;
+  }
+  return `${newYear}-${String(newMonth).padStart(2, '0')}`;
+}
+
+export function getNextMonth(monthStr: string): string {
+  const { year, month } = parseMonthString(monthStr);
+  let newYear = year;
+  let newMonth = month + 1;
+  if (newMonth > 12) {
+    newMonth = 1;
+    newYear += 1;
+  }
+  return `${newYear}-${String(newMonth).padStart(2, '0')}`;
+}
+
+export function isDateInMonth(dateStr: string, monthStr: string): boolean {
+  return dateStr.startsWith(monthStr);
+}
+
+export function getPastMonths(count: number, currentMonthStr: string): string[] {
+  const months: string[] = [];
+  let curr = currentMonthStr;
+  for (let i = 0; i < count; i++) {
+    months.unshift(curr);
+    curr = getPreviousMonth(curr);
+  }
+  return months;
+}

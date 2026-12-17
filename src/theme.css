@@ -1,0 +1,86 @@
+/* Finora Expense Theme Tokens */
+:root {
+  --color-primary: #0f766e;
+  --color-primary-hover: #115e59;
+  --color-primary-light: #ccfbf1;
+  --color-primary-text: #0f766e;
+  
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-card: #ffffff;
+  --color-border: #e2e8f0;
+  --color-border-subtle: #f1f5f9;
+  
+  --color-text-main: #0f172a;
+  --color-text-muted: #64748b;
+  --color-text-inverse: #ffffff;
+
+  --color-expense: #ef4444;
+  --color-expense-bg: #fee2e2;
+  --color-income: #10b981;
+  --color-income-bg: #d1fae5;
+
+  --color-warning: #f59e0b;
+  --color-warning-bg: #fef3c7;
+  --color-exceeded: #ef4444;
+  --color-exceeded-bg: #fee2e2;
+
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+  --radius-card: 1rem;
+  --radius-btn: 0.75rem;
+}
+
+[data-theme="dark"] {
+  --color-primary: #14b8a6;
+  --color-primary-hover: #2dd4bf;
+  --color-primary-light: #042f2e;
+  --color-primary-text: #2dd4bf;
+
+  --color-bg: #090d16;
+  --color-surface: #111827;
+  --color-surface-card: #1f2937;
+  --color-border: #374151;
+  --color-border-subtle: #1f2937;
+
+  --color-text-main: #f9fafb;
+  --color-text-muted: #9ca3af;
+  --color-text-inverse: #111827;
+
+  --color-expense: #f87171;
+  --color-expense-bg: rgba(248, 113, 113, 0.15);
+  --color-income: #34d399;
+  --color-income-bg: rgba(52, 211, 153, 0.15);
+
+  --color-warning: #fbbf24;
+  --color-warning-bg: rgba(251, 191, 36, 0.15);
+  --color-exceeded: #f87171;
+  --color-exceeded-bg: rgba(248, 113, 113, 0.15);
+
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text-main);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  margin: 0;
+  padding: 0;
+}
+
+/* Minimum 44px tap targets for mobile usability */
+button, input, select, textarea, a {
+  min-height: 44px;
+}
+
+/* Safe areas */
+.safe-area-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}

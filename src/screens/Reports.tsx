@@ -1,0 +1,251 @@
+/**
+ * Reports Screen: totals, category breakdown, 6-month bar chart (SVG), top 3 categories, Export PDF & CSV buttons
+ */
+import React, { useState } from 'react';
+import { Transaction } from '../utils/storage';
+import { calculateMonthTotals, calculateCategoryBreakdown } from '../logic/totals';
+import { formatMonthName, getPreviousMonth, getNextMonth, getPastMonths } from '../logic/dates';
+import { formatCurrency } from '../logic/money';
+import { exportMonthPdf } from '../utils/pdf';
+import { exportTransactionsCsv } from '../utils/csv';
+import { ChevronLeft, ChevronRight, FileText, Download, BarChart2, Award, ArrowUpRight, CheckCircle2, AlertCircle } from 'lucide-react';
+
+interface ReportsProps {
+  transactions: Transaction[];
+  currentMonth: string;
+  onMonthChange: (month: string) => void;
+  currency: string;
+  numberFormat: 'indian' | 'international';
+}
+
+export const Reports: React.FC<ReportsProps> = ({
+  transactions,
+  currentMonth,
+  onMonthChange,
+  currency,
+  numberFormat,
+}) => {
+  const [loadingAction, setLoadingAction] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
+  const totals = calculateMonthTotals(transactions, currentMonth);
+  const expenseBreakdown = calculateCategoryBreakdown(transactions, currentMonth, 'expense');
+  const top3 = expenseBreakdown.slice(0, 3);
+
+  // 6-month past trends for bar chart
+  const past6Months = getPastMonths(6, currentMonth);
+  const monthlyData = past6Months.map((m) => {
+    const t = calculateMonthTotals(transactions, m);
+    return {
+      monthStr: m,
+      label: formatMonthName(m).split(' ')[0], // e.g. "December" -> "December" or short
+      income: t.totalIncomePaise,
+      expense: t.totalExpensePaise,
+    };
+  });
+
+  const maxVal = Math.max(...monthlyData.map((d) => Math.max(d.income, d.expense)), 100000);
+
+  const handlePdfExport = async () => {
+    setLoadingAction('pdf');
+    setFeedback(null);
+    const res = await exportMonthPdf(transactions, currentMonth, currency);
+    setFeedback({ type: res.success ? 'success' : 'error', message: res.message });
+    setLoadingAction(null);
+  };
+
+  const handleCsvExport = async () => {
+    setLoadingAction('csv');
+    setFeedback(null);
+    const res = await exportTransactionsCsv(transactions, currentMonth);
+    setFeedback({ type: res.success ? 'success' : 'error', message: res.message });
+    setLoadingAction(null);
+  };
+
+  return (
+    <div className="space-y-6 pb-24">
+      {/* Month Selector Bar */}
+      <div className="flex items-center justify-between bg-[var(--color-surface-card)] p-4 rounded-[var(--radius-card)] shadow-[var(--shadow-sm)] border border-[var(--color-border)]">
+        <button
+          onClick={() => onMonthChange(getPreviousMonth(currentMonth))}
+          className="p-2 rounded-full hover:bg-[var(--color-border-subtle)] text-[var(--color-text-main)] transition"
+          aria-label="Previous Month"
+        >
+          <ChevronLeft className="w-5 h-5" />
+        </button>
+        <div className="text-center">
+          <span className="text-xs text-[var(--color-text-muted)] uppercase tracking-wider font-semibold">Report Period</span>
+          <h2 className="text-lg font-bold text-[var(--color-text-main)]">{formatMonthName(currentMonth)}</h2>
+        </div>
+        <button
+          onClick={() => onMonthChange(getNextMonth(currentMonth))}
+          className="p-2 rounded-full hover:bg-[var(--color-border-subtle)] text-[var(--color-text-main)] transition"
+          aria-label="Next Month"
+        >
+          <ChevronRight className="w-5 h-5" />
+        </button>
+      </div>
+
+      {/* Export Action Buttons */}
+      <div className="grid grid-cols-2 gap-3">
+        <button
+          onClick={handlePdfExport}
+          disabled={loadingAction === 'pdf'}
+          className="flex items-center justify-center space-x-2 bg-[var(--color-surface-card)] hover:bg-[var(--color-border-subtle)] border border-[var(--color-border)] p-3.5 rounded-[var(--radius-btn)] font-bold text-sm text-[var(--color-text-main)] shadow-xs transition"
+        >
+          <FileText className="w-4 h-4 text-[var(--color-primary)]" />
+          <span>{loadingAction === 'pdf' ? 'Generating PDF...' : 'Export PDF'}</span>
+        </button>
+
+        <button
+          onClick={handleCsvExport}
+          disabled={loadingAction === 'csv'}
+          className="flex items-center justify-center space-x-2 bg-[var(--color-surface-card)] hover:bg-[var(--color-border-subtle)] border border-[var(--color-border)] p-3.5 rounded-[var(--radius-btn)] font-bold text-sm text-[var(--color-text-main)] shadow-xs transition"
+        >
+          <Download className="w-4 h-4 text-[var(--color-primary)]" />
+          <span>{loadingAction === 'csv' ? 'Exporting CSV...' : 'Export CSV'}</span>
+        </button>
+      </div>
+
+      {feedback && (
+        <div
+          className={`p-3 rounded-xl text-xs font-semibold flex items-center space-x-2 ${
+            feedback.type === 'success' ? 'bg-[var(--color-income-bg)] text-[var(--color-income)]' : 'bg-[var(--color-expense-bg)] text-[var(--color-expense)]'
+          }`}
+        >
+          {feedback.type === 'success' ? <CheckCircle2 className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
+          <span>{feedback.message}</span>
+        </div>
+      )}
+
+      {/* 6-Month Bar Chart (SVG) */}
+      <div className="bg-[var(--color-surface-card)] p-5 rounded-[var(--radius-card)] shadow-[var(--shadow-sm)] border border-[var(--color-border)] space-y-4">
+        <div className="flex items-center space-x-2">
+          <BarChart2 className="w-5 h-5 text-[var(--color-primary)]" />
+          <h3 className="font-bold text-[var(--color-text-main)]">6-Month Income vs Expense Trend</h3>
+        </div>
+
+        <div className="flex items-center justify-end space-x-4 text-xs">
+          <div className="flex items-center space-x-1.5">
+            <span className="w-3 h-3 rounded-full bg-[var(--color-income)]" />
+            <span className="text-[var(--color-text-muted)]">Income</span>
+          </div>
+          <div className="flex items-center space-x-1.5">
+            <span className="w-3 h-3 rounded-full bg-[var(--color-expense)]" />
+            <span className="text-[var(--color-text-muted)]">Expense</span>
+          </div>
+        </div>
+
+        <div className="h-48 w-full pt-4">
+          <svg className="w-full h-full overflow-visible" viewBox="0 0 360 160">
+            {monthlyData.map((d, i) => {
+              const x = i * 60 + 20;
+              const incomeHeight = (d.income / maxVal) * 110;
+              const expenseHeight = (d.expense / maxVal) * 110;
+              const yIncome = 130 - incomeHeight;
+              const yExpense = 130 - expenseHeight;
+
+              return (
+                <g key={d.monthStr}>
+                  {/* Income bar */}
+                  <rect
+                    x={x}
+                    y={yIncome}
+                    width="18"
+                    height={incomeHeight}
+                    rx="4"
+                    fill="var(--color-income)"
+                    className="transition-all duration-500"
+                  />
+                  {/* Expense bar */}
+                  <rect
+                    x={x + 20}
+                    y={yExpense}
+                    width="18"
+                    height={expenseHeight}
+                    rx="4"
+                    fill="var(--color-expense)"
+                    className="transition-all duration-500"
+                  />
+                  {/* Label */}
+                  <text
+                    x={x + 19}
+                    y="150"
+                    textAnchor="middle"
+                    className="text-[10px] fill-[var(--color-text-muted)]"
+                  >
+                    {d.label.substring(0, 3)}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+      </div>
+
+      {/* Top 3 Spending Categories */}
+      <div className="bg-[var(--color-surface-card)] p-5 rounded-[var(--radius-card)] shadow-[var(--shadow-sm)] border border-[var(--color-border)] space-y-4">
+        <div className="flex items-center space-x-2">
+          <Award className="w-5 h-5 text-[var(--color-primary)]" />
+          <h3 className="font-bold text-[var(--color-text-main)]">Top 3 Spending Categories</h3>
+        </div>
+
+        {top3.length === 0 ? (
+          <p className="text-xs text-[var(--color-text-muted)] py-4 text-center">No expense data for this month.</p>
+        ) : (
+          <div className="space-y-3">
+            {top3.map((item, idx) => (
+              <div key={item.category} className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-border-subtle)]">
+                <div className="flex items-center space-x-3">
+                  <div className="w-8 h-8 rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary)] font-bold text-xs flex items-center justify-center">
+                    #{idx + 1}
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-[var(--color-text-main)]">{item.category}</h4>
+                    <p className="text-xs text-[var(--color-text-muted)]">{item.percentage}% of total expenses</p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <span className="text-sm font-bold text-[var(--color-expense)]">
+                    {formatCurrency(item.amountPaise, currency, numberFormat)}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Complete Category Breakdown */}
+      <div className="bg-[var(--color-surface-card)] p-5 rounded-[var(--radius-card)] shadow-[var(--shadow-sm)] border border-[var(--color-border)] space-y-4">
+        <h3 className="font-bold text-[var(--color-text-main)]">Full Category Breakdown</h3>
+
+        {expenseBreakdown.length === 0 ? (
+          <p className="text-xs text-[var(--color-text-muted)] py-4 text-center">No expenses recorded.</p>
+        ) : (
+          <div className="space-y-3">
+            {expenseBreakdown.map((item) => (
+              <div key={item.category} className="space-y-1">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-[var(--color-text-main)]">{item.category}</span>
+                  <div className="space-x-3">
+                    <span className="text-[var(--color-text-muted)]">{item.percentage}%</span>
+                    <span className="font-bold text-[var(--color-text-main)]">
+                      {formatCurrency(item.amountPaise, currency, numberFormat)}
+                    </span>
+                  </div>
+                </div>
+                <div className="w-full bg-[var(--color-border-subtle)] h-2 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-[var(--color-primary)] transition-all duration-500"
+                    style={{ width: `${item.percentage}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

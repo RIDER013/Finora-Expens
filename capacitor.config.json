@@ -1,0 +1,6 @@
+{
+  "appId": "com.yourname.finoraexpense",
+  "appName": "Finora Expense",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}

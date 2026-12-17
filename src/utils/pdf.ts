@@ -1,0 +1,160 @@
+/**
+ * PDF Export utility using jsPDF with native Capacitor Share or Web download
+ */
+import { Transaction } from './storage';
+import { calculateMonthTotals, calculateCategoryBreakdown } from '../logic/totals';
+import { formatMonthName } from '../logic/dates';
+import { formatCurrency } from '../logic/money';
+import { Capacitor } from '@capacitor/core';
+import { Filesystem, Directory } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
+
+export async function exportMonthPdf(transactions: Transaction[], monthStr: string, currency = '₹'): Promise<{ success: boolean; message: string }> {
+  try {
+    // Lazy load jspdf
+    const jspdfModule = await import('jspdf');
+    const jsPDF = jspdfModule.default || jspdfModule.jsPDF;
+
+    const doc = new jsPDF();
+    const totals = calculateMonthTotals(transactions, monthStr);
+    const expenseBreakdown = calculateCategoryBreakdown(transactions, monthStr, 'expense');
+    const monthTx = transactions.filter((t) => t.date.startsWith(monthStr));
+
+    let y = 20;
+
+    // Header
+    doc.setFontSize(22);
+    doc.setTextColor(15, 118, 110); // Teal primary
+    doc.text('Finora Expense Report', 14, y);
+    
+    y += 10;
+    doc.setFontSize(14);
+    doc.setTextColor(100, 116, 139);
+    doc.text(`Month: ${formatMonthName(monthStr)}`, 14, y);
+
+    y += 12;
+    // Summary Box
+    doc.setDrawColor(226, 232, 240);
+    doc.setFillColor(248, 250, 252);
+    doc.roundedRect(14, y, 182, 24, 3, 3, 'FD');
+
+    doc.setFontSize(10);
+    doc.setTextColor(100, 116, 139);
+    doc.text('Income', 20, y + 8);
+    doc.text('Expense', 85, y + 8);
+    doc.text('Balance', 150, y + 8);
+
+    doc.setFontSize(12);
+    doc.setTextColor(16, 185, 129); // Income green
+    doc.text(formatCurrency(totals.totalIncomePaise, currency), 20, y + 17);
+
+    doc.setTextColor(239, 68, 68); // Expense red
+    doc.text(formatCurrency(totals.totalExpensePaise, currency), 85, y + 17);
+
+    doc.setTextColor(15, 23, 42);
+    doc.text(formatCurrency(totals.balancePaise, currency), 150, y + 17);
+
+    y += 34;
+
+    // Category Breakdown Section
+    doc.setFontSize(14);
+    doc.setTextColor(15, 23, 42);
+    doc.text('Expense Breakdown by Category', 14, y);
+    y += 8;
+
+    doc.setFontSize(10);
+    doc.setTextColor(100, 116, 139);
+    doc.text('Category', 14, y);
+    doc.text('Amount', 100, y);
+    doc.text('Share', 160, y);
+    y += 4;
+    doc.setDrawColor(203, 213, 225);
+    doc.line(14, y, 196, y);
+    y += 6;
+
+    for (const item of expenseBreakdown) {
+      if (y > 270) {
+        doc.addPage();
+        y = 20;
+      }
+      doc.setFontSize(10);
+      doc.setTextColor(15, 23, 42);
+      doc.text(item.category, 14, y);
+      doc.text(formatCurrency(item.amountPaise, currency), 100, y);
+      doc.text(`${item.percentage}%`, 160, y);
+      y += 8;
+    }
+
+    y += 10;
+
+    // Transactions List Section
+    if (y > 250) {
+      doc.addPage();
+      y = 20;
+    }
+
+    doc.setFontSize(14);
+    doc.setTextColor(15, 23, 42);
+    doc.text('Transactions', 14, y);
+    y += 8;
+
+    doc.setFontSize(10);
+    doc.setTextColor(100, 116, 139);
+    doc.text('Date', 14, y);
+    doc.text('Category / Note', 50, y);
+    doc.text('Method', 130, y);
+    doc.text('Amount', 165, y);
+    y += 4;
+    doc.line(14, y, 196, y);
+    y += 6;
+
+    for (const t of monthTx) {
+      if (y > 275) {
+        doc.addPage();
+        y = 20;
+      }
+      doc.setFontSize(9);
+      doc.setTextColor(15, 23, 42);
+      doc.text(t.date, 14, y);
+      const noteText = t.note ? `${t.category} - ${t.note}` : t.category;
+      doc.text(noteText.substring(0, 35), 50, y);
+      doc.text(t.method, 130, y);
+      
+      const amtStr = `${t.type === 'income' ? '+' : '-'}${formatCurrency(t.amountPaise, currency)}`;
+      doc.setTextColor(t.type === 'income' ? 16 : 239, t.type === 'income' ? 185 : 68, t.type === 'income' ? 129 : 68);
+      doc.text(amtStr, 165, y);
+      y += 8;
+    }
+
+    const pdfOutput = doc.output('datauristring');
+    const fileName = `Finora_Expense_${monthStr}.pdf`;
+
+    if (Capacitor.isNativePlatform()) {
+      // Native Android save & share
+      const base64Data = pdfOutput.split(',')[1];
+      const savedFile = await Filesystem.writeFile({
+        path: fileName,
+        data: base64Data,
+        directory: Directory.Cache,
+      });
+      await Share.share({
+        title: 'Finora Expense Report',
+        url: savedFile.uri,
+        dialogTitle: 'Share PDF Report',
+      });
+      return { success: true, message: 'PDF shared successfully' };
+    } else {
+      // Web download
+      const link = document.createElement('a');
+      link.href = pdfOutput;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      return { success: true, message: 'PDF downloaded successfully' };
+    }
+  } catch (err: any) {
+    console.error('PDF export error:', err);
+    return { success: false, message: err?.message || 'Failed to export PDF' };
+  }
+}
