@@ -1,5 +1,5 @@
 export const APP_CONFIG = {
-  appName: "Finora Expense",
+  appName: "Money Tracker",
   version: "1.0.0",
   defaultCurrency: "₹",
   defaultNumberFormat: "indian" as "indian" | "international",
