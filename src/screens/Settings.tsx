@@ -369,7 +369,7 @@ export const Settings: React.FC<SettingsProps> = ({
           <h3 className="font-bold text-sm text-[var(--color-text-main)]">Privacy & About</h3>
         </div>
         <p className="text-xs text-[var(--color-text-muted)] leading-relaxed">
-          <strong>Money Tracker v1.0.0</strong> operates 100% locally on your device. No permissions required, no cloud syncing, and zero telemetry. All your financial data stays strictly on your device.
+          <strong>R Tracking Your Money v1.0.0</strong> operates 100% locally on your device. No permissions required, no cloud syncing, and zero telemetry. All your financial data stays strictly on your device.
         </p>
       </div>
 
