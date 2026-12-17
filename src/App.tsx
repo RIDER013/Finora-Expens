@@ -3,6 +3,7 @@
  */
 import React, { useState, useEffect } from 'react';
 import { loadAppData, saveAppData, AppData, Transaction, UserSettings } from './utils/storage';
+import { APP_CONFIG } from './config';
 import { getCurrentMonthString, getTodayString, parseDateString } from './logic/dates';
 import { Home } from './screens/Home';
 import { Transactions } from './screens/Transactions';
@@ -182,7 +183,7 @@ export default function App() {
       <header className="sticky top-0 z-30 bg-[var(--color-surface)]/90 backdrop-blur-md border-b border-[var(--color-border)] px-4 py-3 safe-area-top">
         <div className="max-w-md mx-auto flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <h1 className="text-base font-black tracking-tight text-[var(--color-text-main)]">Money Tracker</h1>
+            <h1 className="text-base font-black tracking-tight text-[var(--color-text-main)]">{APP_CONFIG.appName}</h1>
           </div>
           <div className="flex items-center space-x-2">
             <button
@@ -334,7 +335,7 @@ export default function App() {
           </button>
         </div>
       </nav>
-      <FloatingAssistant transactions={appData.transactions} currency={currency} language={appData.settings.language ?? 'en'} budgets={appData.budgets} />
+      <FloatingAssistant transactions={appData.transactions} currency={currency} language={appData.settings.language ?? 'en'} budgets={appData.budgets} expenseCategories={appData.expenseCategories} />
     </div>
   );
 }
