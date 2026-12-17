@@ -30,7 +30,8 @@ export interface AppData {
   settings: UserSettings;
 }
 
-const STORAGE_KEY = 'finora_expense_data_v2';
+const STORAGE_KEY = 'r_tracking_your_money_data_v2';
+const LEGACY_STORAGE_KEY = 'finora_expense_data_v2';
 const VALID_METHODS = ['Cash', 'UPI', 'Card', 'Bank'] as const;
 
 export function validateTransaction(value: unknown): Transaction | null {
@@ -63,10 +64,15 @@ export function validateTransaction(value: unknown): Transaction | null {
 
 export function loadAppData(): AppData {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const currentRaw = localStorage.getItem(STORAGE_KEY);
+    const raw = currentRaw ?? localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return getDefaultAppData();
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object') return getDefaultAppData();
+    if (!currentRaw) {
+      try { localStorage.setItem(STORAGE_KEY, raw); }
+      catch (migrationError) { console.warn('Could not migrate previous app data key:', migrationError); }
+    }
 
     const validTransactions = Array.isArray(parsed.transactions)
       ? parsed.transactions.map(validateTransaction).filter((item: Transaction | null): item is Transaction => item !== null)
