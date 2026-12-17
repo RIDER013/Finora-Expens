@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Bot, Send, X, Sparkles } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Bot, Send, X, Sparkles, Trash2 } from 'lucide-react';
 import { Transaction } from '../utils/storage';
 
 interface FloatingAssistantProps {
@@ -18,6 +18,7 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({ transactio
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const isHindi = language === 'hi';
 
   const currentMonthTransactions = useMemo(() => {
@@ -86,6 +87,20 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({ transactio
       : 'I can only answer using Money Tracker data: expenses, income, balance, spending categories and budgets.';
   };
 
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, [chatMessages]);
+
+  const clearChat = () => {
+    const confirmed = window.confirm(isHindi
+      ? 'क्या आप पूरी चैट हिस्ट्री साफ़ करना चाहते हैं? आपके लेन-देन और बजट सुरक्षित रहेंगे।'
+      : 'Clear the entire chat history? Your transactions and budgets will stay safe.');
+    if (confirmed) {
+      setChatMessages([]);
+      setMessage('');
+    }
+  };
+
   const sendQuestion = (question: string) => {
     const trimmed = question.trim();
     if (!trimmed) return;
@@ -111,7 +126,10 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({ transactio
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20"><Bot className="h-5 w-5" /></span>
               <div><p className="text-sm font-bold">RIDER Assistant</p><p className="text-[10px] opacity-80">{isHindi ? 'Money Tracker सहायक' : 'Money Tracker assistant'}</p></div>
             </div>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Close assistant" className="rounded-full p-1 hover:bg-white/15"><X className="h-5 w-5" /></button>
+            <div className="flex items-center gap-1">
+              <button type="button" onClick={clearChat} disabled={chatMessages.length === 0 && !message.trim()} aria-label={isHindi ? 'चैट साफ़ करें' : 'Clear chat'} title={isHindi ? 'चैट साफ़ करें' : 'Clear chat'} className="rounded-full p-2 hover:bg-white/15 disabled:opacity-40"><Trash2 className="h-4 w-4" /></button>
+              <button type="button" onClick={() => setOpen(false)} aria-label="Close assistant" className="rounded-full p-1 hover:bg-white/15"><X className="h-5 w-5" /></button>
+            </div>
           </header>
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
             <div className="max-w-[90%] rounded-2xl rounded-tl-sm bg-[var(--color-border-subtle)] p-3 text-xs leading-relaxed">
@@ -122,6 +140,7 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({ transactio
                 {item.text}
               </div>
             ))}
+            <div ref={messagesEndRef} />
             {chatMessages.length === 0 && (
               <div className="space-y-2 pt-1">
                 <p className="text-[10px] font-semibold text-[var(--color-text-muted)]">{isHindi ? 'सुझाए गए सवाल' : 'RECOMMENDED QUESTIONS'}</p>
