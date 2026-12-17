@@ -17,7 +17,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
 
       - name: Install Dependencies & Build Web Assets
         run: |
@@ -73,7 +72,7 @@ jobs:
               if 'buildTypes {' in gradle_text and 'debug {' in gradle_text:
                   if 'enableV1Signing' not in gradle_text:
                       target = 'debug {'
-                      replacement = 'debug {\n            enableV1Signing true\n            enableV2Signing true'
+                      replacement = 'debug {\\n            enableV1Signing true\\n            enableV2Signing true'
                       gradle_text = gradle_text.replace(target, replacement, 1)
                       with open(app_gradle, 'w') as f:
                           f.write(gradle_text)
