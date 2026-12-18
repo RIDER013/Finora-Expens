@@ -138,7 +138,7 @@ export const Settings: React.FC<SettingsProps> = ({
   };
 
   return (
-    <div className="space-y-6 pb-24 max-w-lg mx-auto">
+    <div className="rider-screen rider-settings space-y-6 pb-24 max-w-lg mx-auto">
       <h2 className="text-xl font-black text-[var(--color-text-main)]">Settings & Preferences</h2>
 
       {feedback && (
