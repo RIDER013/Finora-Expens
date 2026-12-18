@@ -208,6 +208,29 @@ Object.assign(words.mr, {
 });
 
 
+
+Object.assign(words.hi, {
+  'ready to import':'आयात के लिए तैयार','duplicates skipped':'डुप्लिकेट छोड़े गए','invalid rows skipped':'अमान्य पंक्तियां छोड़ी गईं','Imported':'आयात किए गए',
+  'CSV has no transaction rows.':'CSV में लेन-देन की पंक्तियां नहीं हैं।','Required columns: Type, Amount, Category and Date.':'ज़रूरी कॉलम: Type, Amount, Category और Date।',
+  'Could not read this CSV file.':'यह CSV फ़ाइल पढ़ी नहीं जा सकी।','Backup shared successfully':'बैकअप सफलतापूर्वक साझा हुआ','Backup downloaded successfully':'बैकअप डाउनलोड हुआ',
+  'Failed to export backup':'बैकअप निर्यात नहीं हो सका','Invalid backup file':'बैकअप फ़ाइल अमान्य है','Invalid JSON format':'JSON प्रारूप अमान्य है',
+  'Invalid backup structure (missing transactions or budgets)':'बैकअप संरचना अमान्य है (लेन-देन या बजट मौजूद नहीं हैं)','Backup settings are missing or invalid.':'बैकअप सेटिंग्स मौजूद नहीं हैं या अमान्य हैं।',
+  'Failed to write restored data to storage':'पुनर्स्थापित डेटा स्टोरेज में सेव नहीं हो सका','Data restored successfully:':'डेटा सफलतापूर्वक पुनर्स्थापित हुआ:','imported':'आयात किए गए','skipped':'छोड़े गए',
+  'PDF shared successfully':'PDF सफलतापूर्वक साझा हुआ','PDF downloaded successfully':'PDF डाउनलोड हुआ','Failed to export PDF':'PDF निर्यात नहीं हो सका',
+  'CSV shared successfully':'CSV सफलतापूर्वक साझा हुआ','CSV downloaded successfully':'CSV डाउनलोड हुआ','Failed to export CSV':'CSV निर्यात नहीं हो सका',
+});
+Object.assign(words.mr, {
+  'ready to import':'आयातासाठी तयार','duplicates skipped':'डुप्लिकेट वगळले','invalid rows skipped':'अवैध ओळी वगळल्या','Imported':'आयात केले',
+  'CSV has no transaction rows.':'CSV मध्ये व्यवहाराच्या ओळी नाहीत.','Required columns: Type, Amount, Category and Date.':'आवश्यक कॉलम: Type, Amount, Category आणि Date.',
+  'Could not read this CSV file.':'ही CSV फाइल वाचता आली नाही.','Backup shared successfully':'बॅकअप यशस्वीपणे शेअर झाला','Backup downloaded successfully':'बॅकअप डाउनलोड झाला',
+  'Failed to export backup':'बॅकअप निर्यात करता आला नाही','Invalid backup file':'बॅकअप फाइल अवैध आहे','Invalid JSON format':'JSON स्वरूप अवैध आहे',
+  'Invalid backup structure (missing transactions or budgets)':'बॅकअपची रचना अवैध आहे (व्यवहार किंवा बजेट उपलब्ध नाहीत)','Backup settings are missing or invalid.':'बॅकअप सेटिंग्ज उपलब्ध नाहीत किंवा अवैध आहेत.',
+  'Failed to write restored data to storage':'पुनर्संचयित डेटा स्टोरेजमध्ये जतन करता आला नाही','Data restored successfully:':'डेटा यशस्वीपणे पुनर्संचयित झाला:','imported':'आयात केले','skipped':'वगळले',
+  'PDF shared successfully':'PDF यशस्वीपणे शेअर झाला','PDF downloaded successfully':'PDF डाउनलोड झाला','Failed to export PDF':'PDF निर्यात करता आला नाही',
+  'CSV shared successfully':'CSV यशस्वीपणे शेअर झाला','CSV downloaded successfully':'CSV डाउनलोड झाला','Failed to export CSV':'CSV निर्यात करता आला नाही',
+});
+
+
 function translateText(text: string, language: Language): string {
   if (language === 'en') return text;
   const dictionary = words[language];
