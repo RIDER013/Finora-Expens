@@ -27,6 +27,7 @@ export const Settings: React.FC<SettingsProps> = ({
   const [numberFormat, setNumberFormat] = useState(appData.settings.numberFormat);
   const [theme, setTheme] = useState(appData.settings.theme);
   const [language, setLanguage] = useState<'en' | 'hi' | 'mr'>(appData.settings.language ?? 'en');
+  const [userName, setUserName] = useState(appData.settings.userName ?? '');
 
   const [expenseCategories, setExpenseCategories] = useState<string[]>(appData.expenseCategories);
   const [incomeCategories, setIncomeCategories] = useState<string[]>(appData.incomeCategories);
@@ -41,12 +42,13 @@ export const Settings: React.FC<SettingsProps> = ({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleSettingChange = (newTheme: any, newCurr: any, newFormat: any, newLanguage: 'en' | 'hi' | 'mr' = language) => {
+  const handleSettingChange = (newTheme: any, newCurr: any, newFormat: any, newLanguage: 'en' | 'hi' | 'mr' = language, newUserName: string = userName) => {
     const updated: UserSettings = {
       theme: newTheme,
       currency: newCurr,
       numberFormat: newFormat,
       language: newLanguage,
+      userName: newUserName,
     };
     onUpdateSettings(updated);
   };
@@ -170,6 +172,25 @@ export const Settings: React.FC<SettingsProps> = ({
       {/* Appearance & Formatting */}
       <div className="bg-[var(--color-surface-card)] p-5 rounded-[var(--radius-card)] border border-[var(--color-border)] shadow-[var(--shadow-sm)] space-y-4">
         <div className="flex items-center justify-between"><h3 className="font-bold text-sm text-white">Appearance & Preferences</h3><span className="rounded-full bg-cyan-400/10 px-2 py-1 text-[9px] font-bold text-cyan-300">PERSONALIZE</span></div>
+
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-[var(--color-text-main)]">
+            <span className="text-[var(--color-primary)]">👤</span>
+            <span>Your Name</span>
+          </div>
+          <input
+            type="text"
+            maxLength={40}
+            value={userName}
+            placeholder="Enter your name"
+            onChange={(e) => {
+              const nextName = e.target.value.slice(0, 40);
+              setUserName(nextName);
+              handleSettingChange(theme, currency, numberFormat, language, nextName);
+            }}
+            className="w-40 bg-[var(--color-border-subtle)] border border-[var(--color-border)] text-right text-xs rounded-[var(--radius-btn)] p-2 focus:outline-none"
+          />
+        </div>
 
         {/* Theme */}
         <div className="flex items-center justify-between">
