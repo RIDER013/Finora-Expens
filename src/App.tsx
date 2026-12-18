@@ -197,6 +197,7 @@ export default function App() {
             }}
             currency={currency}
             numberFormat={numberFormat}
+            userName={appData.settings.userName ?? ''}
           />
         )}
 
