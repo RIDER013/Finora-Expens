@@ -237,3 +237,35 @@ button { cursor: pointer; }
   .rider-home > div:nth-child(2) > div { padding: .65rem !important; }
   .rider-home > div:nth-child(2) p { font-size: .72rem !important; }
 }
+
+
+/* Reference-layout refinements */
+.rider-main { max-width: 28rem; }
+.rider-screen { width: 100%; }
+.rider-screen h2, .rider-screen h3 { color: #f5f8ff; }
+.rider-screen section, .rider-screen [class*="rounded-2xl"] { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.rider-screen button:not([type="submit"]):focus-visible { outline: 2px solid #20d5ff; outline-offset: 2px; }
+.rider-home .rider-balance-card { min-height: 132px; }
+.rider-history > div:first-child { border-color: rgba(24,190,255,.45); box-shadow: 0 0 22px rgba(0,165,255,.12); }
+.rider-history input, .rider-history select { background: #0b1830 !important; border-color: rgba(55,155,235,.35) !important; color: #f4f7ff !important; }
+.rider-add-transaction input[type="date"] { color-scheme: dark; }
+.rider-budgets section, .rider-reports section, .rider-settings > div:not(:first-child) { box-shadow: 0 8px 24px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.025); }
+.rider-nav { padding-top: 7px; }
+.rider-nav button span { font-size: 10px; }
+.rider-assistant-panel {
+  height: min(88dvh, 760px) !important;
+  max-height: 92dvh !important;
+  border-radius: 26px 26px 0 0 !important;
+  border-color: rgba(26,198,255,.55) !important;
+  background: linear-gradient(180deg,#0c1c38,#050b1b) !important;
+  box-shadow: 0 -15px 55px rgba(0,155,255,.2) !important;
+}
+.rider-assistant-panel > header {
+  background: linear-gradient(100deg,#0c3b69,#075da9) !important;
+}
+.rider-assistant-panel > div:nth-child(2) { background: #07152b !important; }
+.rider-assistant-launcher { box-shadow: 0 0 18px rgba(0,190,255,.35), 0 0 0 4px #081323; }
+@media (max-width: 380px) {
+  .rider-home .rider-balance-card p.text-3xl { font-size: 1.6rem; }
+  .rider-screen { gap: 14px; }
+}
