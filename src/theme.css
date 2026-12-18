@@ -1,22 +1,22 @@
-/* R Tracking Your Money Theme Tokens */
+/* RIDER Track your Mony — premium sky-blue finance theme */
 :root {
-  --color-primary: #0f766e;
-  --color-primary-hover: #115e59;
-  --color-primary-light: #ccfbf1;
-  --color-primary-text: #0f766e;
-  
-  --color-bg: #f8fafc;
+  --color-primary: #0284c7;
+  --color-primary-hover: #0369a1;
+  --color-primary-light: #e0f2fe;
+  --color-primary-text: #075985;
+
+  --color-bg: #f1f5f9;
   --color-surface: #ffffff;
   --color-surface-card: #ffffff;
-  --color-border: #e2e8f0;
+  --color-border: #dbe4ee;
   --color-border-subtle: #f1f5f9;
-  
+
   --color-text-main: #0f172a;
   --color-text-muted: #64748b;
   --color-text-inverse: #ffffff;
 
-  --color-expense: #ef4444;
-  --color-expense-bg: #fee2e2;
+  --color-expense: #f04455;
+  --color-expense-bg: #ffe4e6;
   --color-income: #10b981;
   --color-income-bg: #d1fae5;
 
@@ -25,42 +25,42 @@
   --color-exceeded: #ef4444;
   --color-exceeded-bg: #fee2e2;
 
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
-  --radius-card: 1rem;
-  --radius-btn: 0.75rem;
+  --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.12);
+  --radius-card: 1.15rem;
+  --radius-btn: 0.85rem;
 }
 
 [data-theme="dark"] {
-  --color-primary: #14b8a6;
-  --color-primary-hover: #2dd4bf;
-  --color-primary-light: #042f2e;
-  --color-primary-text: #2dd4bf;
+  --color-primary: #0ea5e9;
+  --color-primary-hover: #38bdf8;
+  --color-primary-light: rgba(14, 165, 233, 0.16);
+  --color-primary-text: #7dd3fc;
 
-  --color-bg: #090d16;
-  --color-surface: #111827;
-  --color-surface-card: #1f2937;
-  --color-border: #374151;
-  --color-border-subtle: #1f2937;
+  --color-bg: #070d19;
+  --color-surface: #0c1628;
+  --color-surface-card: #101e33;
+  --color-border: #20334d;
+  --color-border-subtle: #13243b;
 
-  --color-text-main: #f9fafb;
-  --color-text-muted: #9ca3af;
-  --color-text-inverse: #111827;
+  --color-text-main: #f1f5f9;
+  --color-text-muted: #94a3b8;
+  --color-text-inverse: #07111f;
 
-  --color-expense: #f87171;
-  --color-expense-bg: rgba(248, 113, 113, 0.15);
+  --color-expense: #fb7185;
+  --color-expense-bg: rgba(251, 113, 133, 0.14);
   --color-income: #34d399;
-  --color-income-bg: rgba(52, 211, 153, 0.15);
+  --color-income-bg: rgba(52, 211, 153, 0.14);
 
   --color-warning: #fbbf24;
-  --color-warning-bg: rgba(251, 191, 36, 0.15);
-  --color-exceeded: #f87171;
-  --color-exceeded-bg: rgba(248, 113, 113, 0.15);
+  --color-warning-bg: rgba(251, 191, 36, 0.14);
+  --color-exceeded: #fb7185;
+  --color-exceeded-bg: rgba(251, 113, 133, 0.14);
 
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 4px 18px rgba(0, 0, 0, 0.18);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.24);
+  --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.32);
 }
 
 body {
@@ -72,15 +72,19 @@ body {
   padding: 0;
 }
 
-/* Minimum 44px tap targets for mobile usability */
+/* Mobile-friendly controls */
 button, input, select, textarea, a {
   min-height: 44px;
 }
 
-/* Safe areas */
 .safe-area-top {
   padding-top: env(safe-area-inset-top, 0px);
 }
 .safe-area-bottom {
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Subtle premium surface treatment */
+[data-theme="dark"] main > div > div[class*="bg-\\[var(--color-surface-card)\\]"] {
+  box-shadow: var(--shadow-sm);
 }
