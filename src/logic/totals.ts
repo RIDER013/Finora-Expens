@@ -10,8 +10,8 @@ export interface CategoryBreakdown {
   percentage: number;
 }
 
-export function calculateMonthTotals(transactions: Transaction[], monthStr: string) {
-  const monthTx = transactions.filter((t) => isDateInMonth(t.date, monthStr));
+export function calculateMonthTotals(transactions: Transaction[], monthStr: string, startDay = 1) {
+  const monthTx = transactions.filter((t) => isDateInMonth(t.date, monthStr, startDay));
   let totalIncomePaise = 0;
   let totalExpensePaise = 0;
 
@@ -41,8 +41,8 @@ export function calculateMonthTotals(transactions: Transaction[], monthStr: stri
   };
 }
 
-export function calculateCategoryBreakdown(transactions: Transaction[], monthStr: string, type: 'expense' | 'income' = 'expense'): CategoryBreakdown[] {
-  const monthTx = transactions.filter((t) => isDateInMonth(t.date, monthStr) && t.type === type);
+export function calculateCategoryBreakdown(transactions: Transaction[], monthStr: string, type: 'expense' | 'income' = 'expense', startDay = 1): CategoryBreakdown[] {
+  const monthTx = transactions.filter((t) => isDateInMonth(t.date, monthStr, startDay) && t.type === type);
   const categoryMap: { [cat: string]: number } = {};
   let totalPaise = 0;
 
