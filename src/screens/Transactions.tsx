@@ -9,7 +9,7 @@ import { Search, Filter, Trash2, Edit2, ArrowUpRight, ArrowDownRight, Calendar, 
 
 interface TransactionsProps {
   transactions: Transaction[];
-  onDeleteTransaction: (id: string) => void;
+  onDeleteTransaction: (id: string, deleteFuture?: boolean) => void;
   onEditTransaction: (id: string) => void;
   onAddTransaction: () => void;
   expenseCategories: string[];
@@ -32,6 +32,8 @@ export const Transactions: React.FC<TransactionsProps> = ({
   const [typeFilter, setTypeFilter] = useState<'all' | 'expense' | 'income'>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
+  const deleteTarget = deleteTargetId ? transactions.find((t) => t.id === deleteTargetId) : undefined;
+  const deleteTargetIsRecurring = !!deleteTarget && (!!deleteTarget.recurrenceSourceId || !!deleteTarget.repeatMonthly || !!deleteTarget.recurrenceRule);
 
   const allCategories = Array.from(new Set([...expenseCategories, ...incomeCategories]));
 
@@ -236,7 +238,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
               </button>
             </div>
             <p className="text-sm text-[var(--color-text-muted)]">
-              Are you sure you want to delete this transaction? This action cannot be undone.
+              Choose whether to delete only this occurrence or stop the recurring series. This action cannot be undone.
             </p>
             <div className="flex space-x-3 pt-2">
               <button
@@ -247,13 +249,22 @@ export const Transactions: React.FC<TransactionsProps> = ({
               </button>
               <button
                 onClick={() => {
-                  onDeleteTransaction(deleteTargetId);
+                  onDeleteTransaction(deleteTargetId, false);
                   setDeleteTargetId(null);
                 }}
                 className="flex-1 py-3 px-4 rounded-[var(--radius-btn)] bg-[var(--color-expense)] text-white font-semibold text-sm shadow hover:opacity-90 transition"
               >
-                Delete
+                Delete only this
               </button>
+              {deleteTargetIsRecurring && <button
+                onClick={() => {
+                  onDeleteTransaction(deleteTargetId, true);
+                  setDeleteTargetId(null);
+                }}
+                className="flex-1 py-3 px-3 rounded-[var(--radius-btn)] border border-[var(--color-expense)]/50 text-[var(--color-expense)] font-semibold text-xs hover:bg-[var(--color-expense-bg)] transition"
+              >
+                {deleteTarget?.recurrenceSourceId ? 'This & future' : 'Delete series'}
+              </button>}
             </div>
           </div>
         </div>
