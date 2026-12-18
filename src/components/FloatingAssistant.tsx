@@ -48,7 +48,7 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({
   return (
     <>
       {open && (
-        <section className="relative fixed inset-x-0 bottom-0 z-[60] mx-auto flex h-[55vh] max-h-[75vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-2xl" aria-label="Assistant chat">
+        <section className="relative fixed inset-x-0 bottom-0 z-[60] mx-auto flex h-[62vh] max-h-[82vh] w-full max-w-md flex-col overflow-hidden rounded-t-[2rem] border border-sky-400/30 bg-gradient-to-b from-[#10243d] to-[#081426] shadow-[0_-18px_55px_rgba(2,132,199,.22)]" aria-label="Assistant chat">
           <header className="flex shrink-0 items-center justify-between bg-gradient-to-r from-sky-500 to-blue-600 p-3 text-white shadow-lg">
             <div className="flex items-center gap-2">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20"><Bot className="h-5 w-5" /></span>
@@ -59,7 +59,7 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({
               <button type="button" onClick={() => setOpen(false)} aria-label="Close assistant" className="rounded-full p-1 hover:bg-white/15"><X className="h-5 w-5" /></button>
             </div>
           </header>
-          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
+          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#091629] p-4">
             <div className="max-w-[90%] rounded-2xl rounded-tl-sm bg-[var(--color-border-subtle)] p-3 text-xs leading-relaxed">
               {isHindi ? 'नमस्ते! अपने खर्च या बजट के बारे में पूछें।' : isMarathi ? 'नमस्कार! तुमच्या खर्चाबद्दल किंवा बजेटबद्दल विचारा.' : 'Hi! Ask me about your expenses or budget.'}
             </div>
@@ -74,7 +74,7 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({
               </div>
             )}
           </div>
-          <form onSubmit={(event) => { event.preventDefault(); sendQuestion(message); }} className="flex shrink-0 gap-2 border-t border-[var(--color-border)] p-3">
+          <form onSubmit={(event) => { event.preventDefault(); sendQuestion(message); }} className="flex shrink-0 gap-2 border-t border-sky-400/20 bg-[#0c1b30] p-3">
             <input value={message} onChange={(event) => setMessage(event.target.value)} placeholder={isHindi ? 'अपना संदेश लिखें...' : isMarathi ? 'तुमचा संदेश लिहा...' : 'Type a message...'} className="min-w-0 flex-1 rounded-xl border border-[var(--color-border)] bg-[var(--color-border-subtle)] px-3 py-3 text-sm text-[var(--color-text-main)] outline-none focus:border-[var(--color-primary)]" />
             <button type="submit" disabled={!message.trim()} aria-label="Send message" className="rounded-xl bg-[var(--color-primary)] p-3 text-white disabled:opacity-40"><Send className="h-4 w-4" /></button>
           </form>
