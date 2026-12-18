@@ -287,6 +287,7 @@ export default function App() {
             incomeCategories={appData.incomeCategories}
             currency={currency}
             numberFormat={numberFormat}
+            showRunningBalance={appData.settings.showRunningBalance === true}
           />
         )}
 
