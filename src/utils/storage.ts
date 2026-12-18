@@ -32,6 +32,7 @@ export interface UserSettings {
   language?: 'en' | 'hi' | 'mr';
   userName?: string;
   monthStartDay?: number;
+  lastBackupAt?: string;
 }
 
 export interface AppData {
@@ -131,6 +132,7 @@ export function loadAppData(): AppData {
         language: parsed.settings?.language === 'hi' || parsed.settings?.language === 'mr' ? parsed.settings.language : 'en',
         userName: typeof parsed.settings?.userName === 'string' ? parsed.settings.userName.slice(0, 40) : '',
         monthStartDay: Number.isInteger(parsed.settings?.monthStartDay) && parsed.settings.monthStartDay >= 1 && parsed.settings.monthStartDay <= 28 ? parsed.settings.monthStartDay : 1,
+        lastBackupAt: typeof parsed.settings?.lastBackupAt === 'string' && !Number.isNaN(Date.parse(parsed.settings.lastBackupAt)) ? parsed.settings.lastBackupAt : undefined,
       },
     };
   } catch (err) {
