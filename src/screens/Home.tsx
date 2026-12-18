@@ -48,7 +48,7 @@ export const Home: React.FC<HomeProps> = ({ transactions, currentMonth, onMonthC
           <p className="text-xs font-semibold text-cyan-100">Total Balance</p>
           <div className="flex items-center gap-1 bg-black/20 rounded-full px-2 py-0.5 border border-cyan-400/30">
             <button onClick={() => onMonthChange(getPreviousMonth(currentMonth))} aria-label="Previous month" className="text-cyan-200 hover:text-white p-0.5"><ChevronLeft className="h-3.5 w-3.5"/></button>
-            <span className="text-xs font-bold text-white px-1">{formatMonthName(currentMonth)}</span>
+            <span className="text-xs font-bold text-white px-1">{formatMonthName(currentMonth, language)}</span>
             <button onClick={() => onMonthChange(getNextMonth(currentMonth))} aria-label="Next month" className="text-cyan-200 hover:text-white p-0.5"><ChevronRight className="h-3.5 w-3.5"/></button>
           </div>
         </div>
