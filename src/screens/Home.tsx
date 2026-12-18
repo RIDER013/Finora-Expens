@@ -1,5 +1,6 @@
 import React from 'react';
 import { Transaction } from '../utils/storage';
+import { Localized } from '../utils/i18n';
 import { calculateMonthTotals, calculateCategoryBreakdown } from '../logic/totals';
 import { formatMonthName, getPreviousMonth, getNextMonth, isDateInMonth } from '../logic/dates';
 import { formatCurrency } from '../logic/money';
@@ -15,9 +16,10 @@ interface HomeProps {
   numberFormat: 'indian' | 'international';
   userName?: string;
   monthStartDay?: number;
+  language: 'en' | 'hi' | 'mr';
 }
 
-export const Home: React.FC<HomeProps> = ({ transactions, currentMonth, onMonthChange, onNavigate, currency, numberFormat, userName, monthStartDay = 1 }) => {
+export const Home: React.FC<HomeProps> = ({ transactions, currentMonth, onMonthChange, onNavigate, currency, numberFormat, userName, monthStartDay = 1, language }) => {
   const totals = calculateMonthTotals(transactions, currentMonth, monthStartDay);
   const breakdown = calculateCategoryBreakdown(transactions, currentMonth, 'expense', monthStartDay);
   const recent = transactions.filter((t) => isDateInMonth(t.date, currentMonth, monthStartDay)).sort((a,b) => b.date.localeCompare(a.date)).slice(0,4);
@@ -26,6 +28,7 @@ export const Home: React.FC<HomeProps> = ({ transactions, currentMonth, onMonthC
   let offset = 0;
 
   return (
+    <Localized language={language}>
     <div className="rider-screen rider-home space-y-4 pb-24">
       <header className="rider-home-header rounded-2xl px-4 py-2.5">
         <div className="flex items-center justify-between gap-3">
@@ -86,5 +89,6 @@ export const Home: React.FC<HomeProps> = ({ transactions, currentMonth, onMonthC
         {recent.length===0?<div className="py-6 text-center"><Wallet className="mx-auto mb-2 h-8 w-8 text-sky-400"/><p className="text-xs text-slate-400">No transactions yet</p><button onClick={()=>onNavigate('add')} className="mt-3 rounded-full bg-sky-500 px-4 py-2 text-xs font-bold text-white"><Plus className="mr-1 inline h-3 w-3"/>Add transaction</button></div>:<div className="space-y-2">{recent.map(t=><button key={t.id} onClick={()=>onNavigate('add',t.id)} className="flex w-full items-center justify-between rounded-xl bg-[#101f3c] p-3 text-left"><span className="flex min-w-0 items-center gap-3"><span className={`rounded-full p-2 ${t.type==='income'?'bg-emerald-500/15 text-emerald-400':'bg-rose-500/15 text-rose-400'}`}><CategoryIcon category={t.category} className="h-4 w-4"/></span><span className="min-w-0"><b className="block truncate text-xs text-white">{t.category}</b><small className="text-[10px] text-slate-400">{t.note||t.method} · {t.date}</small></span></span><b className={`shrink-0 text-xs ${t.type==='income'?'text-emerald-400':'text-rose-400'}`}>{t.type==='income'?'+':'−'}{formatCurrency(t.amountPaise,currency,numberFormat)}</b></button>)}</div>}
       </section>
     </div>
+    </Localized>
   );
 };
