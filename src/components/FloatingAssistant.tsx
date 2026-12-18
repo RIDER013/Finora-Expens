@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Bot, Send, X, Sparkles, Trash2, MessageSquare } from 'lucide-react';
 import { Transaction } from '../utils/storage';
-import { answerMoneyQuestion, AssistantContext } from '../logic/assistant';
+import { answerMoneyQuestion, AssistantContext, AssistantPendingAction, parseAssistantCommand } from '../logic/assistant';
 
 interface FloatingAssistantProps {
   transactions: Transaction[];
@@ -11,16 +11,21 @@ interface FloatingAssistantProps {
   expenseCategories: string[];
   open: boolean;
   onClose: () => void;
+  incomeCategories: string[];
+  onAddTransaction: (transaction: Transaction) => void;
+  onSetBudget: (category: string, amountPaise: number) => void;
+  onDeleteLastTransaction: () => boolean;
 }
 interface ChatMessage { role: 'user' | 'assistant'; text: string; }
 
 export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({
-  transactions, currency, language, budgets, expenseCategories, open, onClose,
+  transactions, currency, language, budgets, expenseCategories, incomeCategories, open, onClose, onAddTransaction, onSetBudget, onDeleteLastTransaction,
 }) => {
   const [message, setMessage] = useState('');
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [lastContext, setLastContext] = useState<AssistantContext | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [pendingAction, setPendingAction] = useState<AssistantPendingAction | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const isHindi = language === 'hi';
   const isMarathi = language === 'mr';
@@ -36,10 +41,18 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({
     setLastContext(null);
     setMessage('');
     setConfirmClear(false);
+    setPendingAction(null);
   };
   const sendQuestion = (question: string) => {
     const trimmed = question.trim();
     if (!trimmed) return;
+    const action = parseAssistantCommand(trimmed, expenseCategories, incomeCategories, currency);
+    if (action) {
+      setPendingAction(action);
+      setChatMessages((previous) => [...previous, { role: 'user', text: trimmed }, { role: 'assistant', text: isMarathi ? 'कृती तपासून खाली Confirm करा. तुमच्या परवानगीशिवाय बदल सेव्ह होणार नाही.' : isHindi ? 'कार्रवाई जाँचकर नीचे Confirm करें। आपकी अनुमति के बिना कुछ सेव नहीं होगा।' : 'Review and confirm below. Nothing is saved without your approval.' }]);
+      setMessage('');
+      return;
+    }
     const result = answerMoneyQuestion(trimmed, transactions, budgets, expenseCategories, currency, language, lastContext);
     setLastContext(result.context);
     setChatMessages((previous) => [...previous, { role: 'user', text: trimmed }, { role: 'assistant', text: result.answer }]);
@@ -69,6 +82,22 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({
         {chatMessages.map((item, index) => (
           <div key={index} className={item.role === 'user' ? 'ml-auto max-w-[90%] rounded-2xl rounded-tr-sm bg-[var(--color-primary)] p-3 text-xs leading-relaxed text-white' : 'max-w-[90%] rounded-2xl rounded-tl-sm bg-[var(--color-border-subtle)] p-3 text-xs leading-relaxed'}>{item.text}</div>
         ))}
+        {pendingAction && (
+          <div className="mx-auto w-full rounded-2xl border border-amber-300/40 bg-amber-400/10 p-3">
+            <p className="text-[10px] font-bold uppercase tracking-wide text-amber-200">{isMarathi ? 'कृतीची पुष्टी' : isHindi ? 'कार्रवाई की पुष्टि' : 'Confirm action'}</p>
+            <p className="mt-2 text-xs font-semibold text-white">{pendingAction.description}</p>
+            <div className="mt-3 flex gap-2">
+              <button type="button" onClick={() => { setPendingAction(null); setChatMessages((previous) => [...previous, { role: 'assistant', text: isMarathi ? 'कृती रद्द केली.' : isHindi ? 'कार्रवाई रद्द की गई।' : 'Action cancelled.' }]); }} className="flex-1 rounded-xl border border-slate-500 px-3 py-2 text-xs font-semibold text-slate-200">{isMarathi ? 'रद्द' : isHindi ? 'रद्द करें' : 'Cancel'}</button>
+              <button type="button" onClick={() => {
+                if (pendingAction.type === 'add-transaction') onAddTransaction(pendingAction.transaction);
+                else if (pendingAction.type === 'set-budget') onSetBudget(pendingAction.category, pendingAction.amountPaise);
+                else onDeleteLastTransaction();
+                setChatMessages((previous) => [...previous, { role: 'assistant', text: isMarathi ? 'Confirm केले. कृती अॅपमध्ये लागू केली.' : isHindi ? 'Confirm किया गया। कार्रवाई लागू की गई।' : 'Confirmed. The action was applied.' }]);
+                setPendingAction(null);
+              }} className="flex-1 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-bold text-white">{isMarathi ? 'Confirm करा' : 'Confirm'}</button>
+            </div>
+          </div>
+        )}
         <div ref={messagesEndRef} />
         {chatMessages.length === 0 && (
           <div className="space-y-2 pt-1">
