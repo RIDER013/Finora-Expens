@@ -2,6 +2,7 @@
  * CSV export utility for transactions
  */
 import { Transaction } from './storage';
+import { isDateInMonth } from '../logic/dates';
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
@@ -12,9 +13,11 @@ function csvField(value: string | number): string {
   return `"${text.replace(/"/g, '""')}"`;
 }
 
-export async function exportTransactionsCsv(transactions: Transaction[], monthStr?: string): Promise<{ success: boolean; message: string }> {
+export async function exportTransactionsCsv(transactions: Transaction[], monthStr?: string, rangeStart?: string, rangeEnd?: string, monthStartDay = 1): Promise<{ success: boolean; message: string }> {
   try {
-    const list = monthStr ? transactions.filter((t) => t.date.startsWith(monthStr)) : transactions;
+    const list = rangeStart && rangeEnd
+      ? transactions.filter((t) => t.date >= rangeStart && t.date <= rangeEnd)
+      : monthStr ? transactions.filter((t) => isDateInMonth(t.date, monthStr, monthStartDay)) : transactions;
 
     const rows = [
       ['ID', 'Type', 'Amount (INR)', 'Category', 'Date', 'Method', 'Note'].map(csvField).join(','),
@@ -32,7 +35,8 @@ export async function exportTransactionsCsv(transactions: Transaction[], monthSt
       ].join(','));
     }
     const csv = '\uFEFF' + rows.join('\n') + '\n';
-    const fileName = `R_Tracking_Your_Money_Transactions_${monthStr || 'all'}.csv`;
+    const periodSuffix = rangeStart && rangeEnd ? `${rangeStart}_to_${rangeEnd}` : monthStr || 'all';
+    const fileName = `R_Tracking_Your_Money_Transactions_${periodSuffix}.csv`;
 
     if (Capacitor.isNativePlatform()) {
       const savedFile = await Filesystem.writeFile({
