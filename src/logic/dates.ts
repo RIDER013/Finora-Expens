@@ -40,7 +40,7 @@ export function formatMonthName(monthStr: string, language: 'en' | 'hi' | 'mr' =
   const { year, month } = parseMonthString(monthStr);
   const date = new Date(year, month - 1, 1);
   const locale = language === 'hi' ? 'hi-IN' : language === 'mr' ? 'mr-IN' : 'en-US';
-  return date.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
+  return date.toLocaleDateString(locale, { month: 'long', year: 'numeric', numberingSystem: 'latn' });
 }
 
 export function getPreviousMonth(monthStr: string): string {
