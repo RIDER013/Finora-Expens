@@ -13,6 +13,7 @@ import { Budgets } from './screens/Budgets';
 import { Reports } from './screens/Reports';
 import { Settings } from './screens/Settings';
 import { FloatingAssistant } from './components/FloatingAssistant';
+import { Localized } from './utils/i18n';
 import { Home as HomeIcon, ListOrdered, Plus, PieChart, Wallet, Settings as SettingsIcon } from 'lucide-react';
 
 type ScreenType = 'home' | 'transactions' | 'add' | 'budgets' | 'reports' | 'settings';
@@ -212,6 +213,7 @@ export default function App() {
   const numberFormat = appData.settings.numberFormat || 'indian';
 
   return (
+    <Localized language={appData.settings.language ?? 'en'}>
     <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text-main)] flex flex-col antialiased selection:bg-[var(--color-primary-light)] selection:text-[var(--color-primary-text)]">
       {/* Main Content Area with Bottom Padding */}
       <main className="rider-main flex-1 w-full max-w-md mx-auto px-3 pt-3 pb-28">
@@ -376,5 +378,6 @@ export default function App() {
       </button>
       <FloatingAssistant transactions={appData.transactions} currency={currency} language={appData.settings.language ?? 'en'} budgets={appData.budgets} expenseCategories={appData.expenseCategories} incomeCategories={appData.incomeCategories} monthStartDay={appData.settings.monthStartDay ?? 1} onAddTransaction={handleSaveTransaction} onSetBudget={handleSaveBudget} onDeleteLastTransaction={handleAssistantDeleteLast} open={assistantOpen} onClose={() => setAssistantOpen(false)} />
     </div>
+    </Localized>
   );
 }
