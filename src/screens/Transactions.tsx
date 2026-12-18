@@ -16,6 +16,7 @@ interface TransactionsProps {
   incomeCategories: string[];
   currency: string;
   numberFormat: 'indian' | 'international';
+  showRunningBalance?: boolean;
 }
 
 export const Transactions: React.FC<TransactionsProps> = ({
@@ -59,6 +60,15 @@ export const Transactions: React.FC<TransactionsProps> = ({
   });
 
   filtered.sort((a, b) => b.date.localeCompare(a.date));
+
+  const runningBalanceById = new Map<string, number>();
+  let runningBalance = 0;
+  [...transactions].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id)).forEach((transaction) => {
+    runningBalance += transaction.type === 'income' ? transaction.amountPaise : -transaction.amountPaise;
+    runningBalanceById.set(transaction.id, runningBalance);
+  });
+
+  const selectedCategoryTotal = categoryFilter === 'all' ? null : filtered.reduce((sum, transaction) => sum + (transaction.type === 'income' ? transaction.amountPaise : -transaction.amountPaise), 0);
 
   // Group by date
   const grouped: { [date: string]: Transaction[] } = {};
@@ -144,6 +154,8 @@ export const Transactions: React.FC<TransactionsProps> = ({
         ))}
       </div>
 
+      {categoryFilter !== 'all' && <section className="rounded-xl border border-cyan-400/25 bg-cyan-400/10 px-4 py-3"><p className="text-[10px] font-semibold uppercase tracking-wide text-cyan-200">{categoryFilter} · Filtered net total</p><p className="mt-1 text-lg font-black text-white">{selectedCategoryTotal !== null && selectedCategoryTotal < 0 ? '-' : '+'}{formatCurrency(Math.abs(selectedCategoryTotal || 0), currency, numberFormat)}</p><p className="text-[10px] text-slate-300">Based on {filtered.length} matching record{filtered.length === 1 ? '' : 's'} (income minus expenses).</p></section>}
+
       {/* Transactions List */}
       {sortedDates.length === 0 ? (
         <div className="bg-[var(--color-surface-card)] p-12 rounded-[var(--radius-card)] text-center border border-[var(--color-border)] space-y-2">
@@ -194,6 +206,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
                         >
                           {t.type === 'income' ? '+' : '-'}{formatCurrency(t.amountPaise, currency, numberFormat)}
                         </span>
+                        {showRunningBalance && <p className="mt-1 text-[10px] font-medium text-slate-400">Balance: {formatCurrency(runningBalanceById.get(t.id) || 0, currency, numberFormat)}</p>}
                       </div>
                       <div className="flex items-center space-x-1 border-l border-[var(--color-border)] pl-2">
                         <button
