@@ -4,6 +4,7 @@
 import React, { useState } from 'react';
 import { Transaction } from '../utils/storage';
 import { formatCurrency } from '../logic/money';
+import { CategoryIcon } from '../components/CategoryIcon';
 import { Search, Filter, Trash2, Edit2, ArrowUpRight, ArrowDownRight, Calendar, AlertTriangle, X } from 'lucide-react';
 
 interface TransactionsProps {
@@ -166,7 +167,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
                           t.type === 'income' ? 'bg-[var(--color-income-bg)] text-[var(--color-income)]' : 'bg-[var(--color-expense-bg)] text-[var(--color-expense)]'
                         }`}
                       >
-                        {t.type === 'income' ? <ArrowDownRight className="w-5 h-5" /> : <ArrowUpRight className="w-5 h-5" />}
+                        <CategoryIcon category={t.category} className="w-5 h-5" />
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center space-x-2">
