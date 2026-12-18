@@ -261,6 +261,7 @@ export default function App() {
             currency={currency}
             numberFormat={numberFormat}
             userName={appData.settings.userName ?? ''}
+            monthStartDay={appData.settings.monthStartDay ?? 1}
           />
         )}
 
@@ -305,6 +306,7 @@ export default function App() {
             onMonthChange={setCurrentMonth}
             currency={currency}
             numberFormat={numberFormat}
+            monthStartDay={appData.settings.monthStartDay ?? 1}
           />
         )}
 
@@ -315,6 +317,7 @@ export default function App() {
             onMonthChange={setCurrentMonth}
             currency={currency}
             numberFormat={numberFormat}
+            monthStartDay={appData.settings.monthStartDay ?? 1}
           />
         )}
 
