@@ -71,7 +71,7 @@ export const Reports: React.FC<ReportsProps> = ({
   const handlePdfExport = async () => {
     setLoadingAction('pdf');
     setFeedback(null);
-    const res = await exportMonthPdf(transactions, currentMonth, currency);
+    const res = await exportMonthPdf(transactions, currentMonth, currency, customRange ? rangeStart : undefined, customRange ? rangeEnd : undefined, monthStartDay);
     setFeedback({ type: res.success ? 'success' : 'error', message: res.message });
     setLoadingAction(null);
   };
@@ -79,7 +79,7 @@ export const Reports: React.FC<ReportsProps> = ({
   const handleCsvExport = async () => {
     setLoadingAction('csv');
     setFeedback(null);
-    const res = await exportTransactionsCsv(transactions, currentMonth);
+    const res = await exportTransactionsCsv(transactions, currentMonth, customRange ? rangeStart : undefined, customRange ? rangeEnd : undefined, monthStartDay);
     setFeedback({ type: res.success ? 'success' : 'error', message: res.message });
     setLoadingAction(null);
   };
