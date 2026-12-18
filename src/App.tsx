@@ -180,7 +180,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text-main)] flex flex-col antialiased selection:bg-[var(--color-primary-light)] selection:text-[var(--color-primary-text)]">
       {/* Top Header Bar */}
-      <header className="sticky top-0 z-30 bg-[#07111f]/95 text-white border-b border-sky-500/20 px-4 py-3 safe-area-top backdrop-blur-xl shadow-lg shadow-sky-950/20">
+      <header className="rider-header sticky top-0 z-30 bg-[#07111f]/95 text-white border-b border-sky-500/20 px-4 py-3 safe-area-top backdrop-blur-xl shadow-lg shadow-sky-950/20">
         <div className="max-w-md mx-auto flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <h1 className="text-base font-black tracking-tight"><span className="text-sky-400">RIDER</span><span className="text-white"> Track your Mony</span><span className="ml-2 rounded-full border border-sky-400/30 bg-sky-400/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-widest text-sky-300">Finance</span></h1>
@@ -280,7 +280,7 @@ export default function App() {
       </main>
 
       {/* Bottom Navigation Bar */}
-      <nav aria-label="Bottom Navigation" className="fixed bottom-0 left-0 right-0 z-40 border-t border-sky-400/20 bg-[#081323]/95 py-2 px-3 shadow-[0_-10px_30px_rgba(2,132,199,0.10)] backdrop-blur-xl safe-area-bottom">
+      <nav aria-label="Bottom Navigation" className="rider-nav fixed bottom-0 left-0 right-0 z-40 border-t border-sky-400/20 bg-[#081323]/95 py-2 px-3 shadow-[0_-10px_30px_rgba(2,132,199,0.10)] backdrop-blur-xl safe-area-bottom">
         <div className="max-w-md mx-auto flex items-center justify-around relative">
           <button
             onClick={() => setCurrentScreen('home')}
