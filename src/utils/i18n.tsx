@@ -139,15 +139,7 @@ function translateText(text: string, language: Language): string {
   let result = text;
   const entries = Object.entries(dictionary).sort((a, b) => b[0].length - a[0].length);
   for (const [source, target] of entries) {
-    const escaped = source.replace(/[.*+?^${}()|[\]\\]/g, '\\function translateText(text: string, language: Language): string {
-  if (language === 'en') return text;
-  const dictionary = words[language];
-  const trimmed = text.trim();
-  if (!trimmed) return text;
-  const translated = dictionary[trimmed];
-  if (translated) return text.replace(trimmed, translated);
-  return text;
-}');
+    const escaped = source.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&');
     const pattern = new RegExp('(^|[^A-Za-z])(' + escaped + ')(?=$|[^A-Za-z])', 'g');
     result = result.replace(pattern, (_match, prefix) => prefix + target);
   }
