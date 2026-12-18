@@ -53,20 +53,79 @@ const detectPeriod = (value: string): AssistantPeriod | null => {
   if (hasWholeWord(value, ['today', 'aaj', 'aajcha', 'aajchi', 'aajche', 'आज'])) return 'today';
   if (hasWholeWord(value, ['last week', 'previous week', 'pichle hafte', 'pichhle hafte', 'magchya athavdyat', 'gelya athavdyat', 'पिछले सप्ताह', 'पिछले हफ्ते', 'मागील आठवडा'])) return 'last-week';
   if (hasWholeWord(value, ['this week', 'current week', 'is hafte', 'ya athavdyat', 'ya athavdyacha', 'इस सप्ताह', 'इस हफ्ते', 'या आठवड्यात'])) return 'this-week';
-  if (hasWholeWord(value, ['last month', 'previous month', 'pichle mahine', 'pichhle mahine', 'magchya mahinyat', 'gelya mahinyat', 'पिछले महीने', 'पिछले माह', 'मागील महीने'])) return 'last-month';
+  if (hasWholeWord(value, ['last month', 'previous month', 'pichle mahine', 'pichhle mahine', 'magchya mahinyat', 'gelya mahinyat', 'पिछले महीने', 'पिछले माह', 'मागील महीने', 'मागील महिन्यात'])) return 'last-month';
   if (hasWholeWord(value, ['this month', 'current month', 'is mahine', 'ya mahinyat', 'ya mahinyacha', 'इस महीने', 'इस माह', 'या महिन्यात', 'या महीने'])) return 'this-month';
   return null;
 };
 const detectIntent = (value: string): AssistantIntent | null => {
   if (hasWholeWord(value, ['budget', 'बजट', 'बजेट'])) return 'budget';
   if (hasWholeWord(value, ['income', 'earning', 'earned', 'salary', 'aamdani', 'utpann', 'utpanna', 'kamai', 'कमाई', 'आय', 'उत्पन्न'])) return 'income';
-  if (hasWholeWord(value, ['balance', 'remaining', 'leftover', 'saving', 'savings', 'shillak', 'urlele', 'bachat', 'शेष', 'बैलेंस', 'बचत'])) return 'balance';
+  if (hasWholeWord(value, ['balance', 'remaining', 'leftover', 'saving', 'savings', 'shillak', 'urlele', 'bachat', 'शेष', 'बैलेंस', 'बचत', 'शिल्लक'])) return 'balance';
   if (hasWholeWord(value, ['category', 'categories', 'highest', 'most', 'maximum', 'top', 'jasta', 'jast', 'sarvat', 'kuthe', 'kontya', 'konatya', 'sabse', 'zyada', 'adhik', 'ज्यादा', 'सबसे', 'श्रेणी'])) return 'top-category';
   if (hasWholeWord(value, ['expense', 'expenses', 'spent', 'spend', 'spending', 'kharch', 'kharcha', 'kharchaa', 'kharach', 'खर्च', 'व्यय'])) return 'expense';
   return null;
 };
 const hasUnsupportedAction = (value: string): boolean =>
   hasWholeWord(value, ['add', 'delete', 'remove', 'set', 'create', 'jodo', 'jod', 'add kara', 'जोड़ो', 'जोड़ो', 'हटाओ', 'हटाना', 'बनाओ', 'सेट']);
+
+export type AssistantPendingAction =
+  | { type: 'add-transaction'; transaction: Transaction; description: string }
+  | { type: 'set-budget'; category: string; amountPaise: number; description: string }
+  | { type: 'delete-last'; description: string };
+
+const normalizeForCommand = (value: string): string =>
+  value.toLocaleLowerCase().replace(/[’']/g, '').replace(/[^\\p{L}\\p{M}\\p{N}\\s.-]/gu, ' ').replace(/\\s+/g, ' ').trim();
+
+export function parseAssistantCommand(
+  input: string,
+  expenseCategories: string[],
+  incomeCategories: string[],
+  currency = '₹',
+  now: Date = new Date(),
+): AssistantPendingAction | null {
+  const value = normalizeForCommand(input);
+  if (/^(delete|remove)\\s+(the\\s+)?last\\s+transaction$|^(शेवटचा व्यवहार डिलीट करा|शेवटचा व्यवहार हटवा|आखिरी लेनदेन हटाओ)$/iu.test(value)) {
+    return { type: 'delete-last', description: 'Delete the most recent transaction' };
+  }
+
+  const budgetMatch = value.match(/^(?:set\\s+budget|budget\\s+set|बजेट\\s+सेट|बजेट\\s+ठेवा)\\s+(.+?)\\s+(\\d+(?:\\.\\d{1,2})?)$/iu);
+  if (budgetMatch) {
+    const category = expenseCategories.find((item) => item.toLocaleLowerCase() === budgetMatch[1].trim().toLocaleLowerCase());
+    const amount = Number(budgetMatch[2]);
+    if (!category || !Number.isFinite(amount) || amount <= 0 || amount > 100000000) return null;
+    return { type: 'set-budget', category, amountPaise: Math.round(amount * 100), description: 'Set ' + category + ' budget to ' + currency + amount.toLocaleString('en-IN') };
+  }
+
+  const amountMatch = value.match(/^(?:(income|expense|add|जमा|उत्पन्न|खर्च|जोडा|नोट करा)\\s+)?(\\d+(?:\\.\\d{1,2})?)\\s+(.+)$/iu);
+  if (!amountMatch) return null;
+  const command = (amountMatch[1] || '').toLocaleLowerCase();
+  const amount = Number(amountMatch[2]);
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000) return null;
+  let tail = amountMatch[3].trim();
+  let date = toDateString(now);
+  if (/(?:\\s|^)(?:kal|yesterday|काल|कालचा|कालची|कल)$/iu.test(tail)) {
+    date = toDateString(shiftDays(now, -1));
+    tail = tail.replace(/(?:\\s|^)(?:kal|yesterday|काल|कालचा|कालची|कल)$/iu, '').trim();
+  }
+  const isIncome = /^(income|जमा|उत्पन्न)$/iu.test(command);
+  const isExpense = /^(expense|add|खर्च|जोडा|नोट करा)$/iu.test(command) || !isIncome;
+  const categories = isIncome ? incomeCategories : expenseCategories;
+  const category = categories.find((item) => item.toLocaleLowerCase() === tail.toLocaleLowerCase());
+  if (!category || (!isIncome && !isExpense)) return null;
+  const amountPaise = Math.round(amount * 100);
+  if (!Number.isSafeInteger(amountPaise) || amountPaise <= 0) return null;
+  const transaction: Transaction = {
+    id: 'assistant-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
+    type: isIncome ? 'income' : 'expense',
+    amountPaise,
+    category,
+    date,
+    note: '',
+    method: 'Cash',
+  };
+  return { type: 'add-transaction', transaction, description: (isIncome ? 'Add income ' : 'Add expense ') + currency + amount.toLocaleString('en-IN') + ' · ' + category + ' · ' + date };
+}
+
 const formatMoney = (paise: number, currency: string): string =>
   currency + (paise / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 const sum = (items: Transaction[]): { income: number; expense: number } =>
@@ -93,6 +152,43 @@ export function answerMoneyQuestion(
   const detectedIntent = detectIntent(normalized);
   const detectedPeriod = detectPeriod(normalized);
   const greeting = hasWholeWord(normalized, ['hi', 'hello', 'hey', 'namaste', 'namaskar', 'नमस्ते', 'हेलो']);
+
+
+  const allSelected = transactions.filter((item) => item.date >= getRange('this-month', now).start && item.date <= getRange('this-month', now).end);
+  const monthExpense = allSelected.filter((item) => item.type === 'expense').reduce((total, item) => total + item.amountPaise, 0);
+  const monthIncome = allSelected.filter((item) => item.type === 'income').reduce((total, item) => total + item.amountPaise, 0);
+  const lastMonthRange = getRange('last-month', now);
+  const lastMonthItems = transactions.filter((item) => item.date >= lastMonthRange.start && item.date <= lastMonthRange.end);
+  const lastMonthExpense = lastMonthItems.filter((item) => item.type === 'expense').reduce((total, item) => total + item.amountPaise, 0);
+  if (hasWholeWord(normalized, ['recurring', 'repeat', 'recurring list', 'पुनरावर्ती', 'नियमित व्यवहार', 'आवर्ती'])) {
+    const series = transactions.filter((item) => !item.recurrenceSourceId && (!!item.recurrenceRule || item.repeatMonthly));
+    const answer = series.length ? series.map((item) => item.category + ' · ' + formatMoney(item.amountPaise, currency) + ' (' + (item.recurrenceRule?.frequency || 'monthly') + ')').join('\\n') : (isMarathi ? 'कोणतेही recurring व्यवहार नाहीत.' : isHindi ? 'कोई recurring लेनदेन नहीं है।' : 'No recurring transactions found.');
+    return { answer: (isMarathi ? 'Recurring व्यवहार:\\n' : isHindi ? 'Recurring लेनदेन:\\n' : 'Recurring transactions:\\n') + answer, context: previousContext ?? null };
+  }
+  if (/(biggest|largest|highest)\\s+(expense|spend)|सर्वात मोठा खर्च|मोठा खर्च/iu.test(normalized)) {
+    const largest = allSelected.filter((item) => item.type === 'expense').sort((a,b) => b.amountPaise-a.amountPaise)[0];
+    return { answer: largest ? (isMarathi ? 'या महिन्यातील सर्वात मोठा खर्च: ' : isHindi ? 'इस महीने का सबसे बड़ा खर्च: ' : 'Biggest expense this month: ') + largest.category + ' · ' + formatMoney(largest.amountPaise, currency) + ' (' + largest.date + ')' : (isMarathi ? 'या महिन्यात खर्च नोंदलेला नाही.' : 'No expenses recorded this month.'), context: previousContext ?? null };
+  }
+  if (/(top\\s*3|three\\s+(top|highest)|शीर्ष\\s*3|टॉप\\s*3|तीन प्रमुख)/iu.test(normalized)) {
+    const totals = new Map<string, number>();
+    allSelected.filter((item) => item.type === 'expense').forEach((item) => totals.set(item.category, (totals.get(item.category) || 0) + item.amountPaise));
+    const ranked = [...totals.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3);
+    return { answer: ranked.length ? ranked.map(([category, amount], index) => (index+1)+'. '+category+' · '+formatMoney(amount,currency)).join('\\n') : (isMarathi ? 'या महिन्यात खर्च नाही.' : 'No expenses this month.'), context: previousContext ?? null };
+  }
+  if (/daily average|average per day|दररोजची सरासरी|रोजची सरासरी/iu.test(normalized)) {
+    const dayCount = Math.max(1, now.getDate());
+    return { answer: (isMarathi ? 'या महिन्यातील दररोजचा सरासरी खर्च: ' : isHindi ? 'इस महीने का दैनिक औसत खर्च: ' : 'Daily average expense this month: ') + formatMoney(Math.round(monthExpense/dayCount), currency), context: previousContext ?? null };
+  }
+  if (/per.day.*budget|budget.*per.day|दररोज.*बजेट|रोज.*शिल्लक/iu.test(normalized)) {
+    const totalBudget = Object.values(budgets).reduce((total, amount) => total + amount, 0);
+    const remaining = Math.max(0, totalBudget - monthExpense);
+    const daysLeft = Math.max(1, new Date(now.getFullYear(), now.getMonth()+1, 0).getDate() - now.getDate() + 1);
+    return { answer: (isMarathi ? 'उरलेल्या बजेटनुसार दररोज वापरता येणारी रक्कम: ' : 'Suggested remaining daily budget: ') + formatMoney(Math.floor(remaining/daysLeft), currency) + ' (' + daysLeft + ' days left).', context: previousContext ?? null };
+  }
+  if (/compare.*last month|last month.*compare|मागील महिन्याशी तुलना|मागील महिन्याची तुलना/iu.test(normalized)) {
+    const delta = monthExpense - lastMonthExpense;
+    return { answer: (isMarathi ? 'या महिन्याचा खर्च: ' : 'This month expense: ') + formatMoney(monthExpense,currency) + ' · ' + (isMarathi ? 'मागील महिना: ' : 'Last month: ') + formatMoney(lastMonthExpense,currency) + ' · ' + (delta > 0 ? (isMarathi ? 'वाढ ' : 'Increase ') : (isMarathi ? 'कमी ' : 'Decrease ')) + formatMoney(Math.abs(delta),currency), context: previousContext ?? null };
+  }
 
   if (hasUnsupportedAction(normalized)) {
     return {
