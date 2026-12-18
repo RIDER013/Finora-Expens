@@ -53,6 +53,22 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Set custom app icon
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+
+          src = Path("public/icon.png")
+          res_dir = Path("android/app/src/main/res")
+          if src.is_file() and res_dir.is_dir():
+              for p in res_dir.glob("mipmap-*/ic_launcher*.png"):
+                  shutil.copy(src, p)
+              print("Replaced default Android launcher icons with custom app icon.")
+          else:
+              print("Source icon or res dir not found.")
+          PY
+
       - name: Enable V1 and V2 debug APK signing
         run: |
           python3 - <<'PY'
