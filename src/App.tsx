@@ -19,6 +19,16 @@ type ScreenType = 'home' | 'transactions' | 'add' | 'budgets' | 'reports' | 'set
 function loadDataWithRecurringTransactions(): AppData {
   const data = loadAppData();
   const today = getTodayString();
+  let migratedLegacyOccurrences = false;
+  data.transactions = data.transactions.map((transaction) => {
+    if (transaction.recurrenceSourceId) return transaction;
+    const legacySource = data.transactions.find((candidate) =>
+      candidate.id !== transaction.id && candidate.repeatMonthly && transaction.id.startsWith(candidate.id + '-monthly-')
+    );
+    if (!legacySource) return transaction;
+    migratedLegacyOccurrences = true;
+    return { ...transaction, recurrenceSourceId: legacySource.id };
+  });
   const existingIds = new Set(data.transactions.map((transaction) => transaction.id));
   const generated: Transaction[] = [];
   const formatDate = (date: Date) => date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
@@ -66,7 +76,7 @@ function loadDataWithRecurringTransactions(): AppData {
       }
     }
   }
-  if (generated.length) {
+  if (generated.length || migratedLegacyOccurrences) {
     const updated = { ...data, transactions: [...generated, ...data.transactions] };
     return saveAppData(updated) ? updated : data;
   }
