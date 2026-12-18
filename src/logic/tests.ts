@@ -78,7 +78,7 @@ export function runFinoraTests(): { success: boolean; results: string[] } {
     'expense,8.2,Food,2026-12-03,Cash,C',
     'expense,1.1,Food,2026-12-04,Cash,D',
     'expense,"1,200.50",Food,2026-12-05,Cash,E',
-  ].join('\\n');
+  ].join('\n');
   const amountImport = importTransactionsCsv(amountCsv, []);
   check('CSV decimal and thousands-formatted amounts import',
     amountImport.transactions.length === 5 &&
