@@ -88,7 +88,7 @@ export default function App() {
   const [storageError, setStorageError] = useState<string>('');
   const [currentScreen, setCurrentScreen] = useState<ScreenType>('home');
   const [editTxId, setEditTxId] = useState<string | undefined>(undefined);
-  const [currentMonth, setCurrentMonth] = useState<string>(getCurrentMonthString());
+  const [currentMonth, setCurrentMonth] = useState<string>(() => getCurrentMonthString(appData.settings.monthStartDay ?? 1));
   const [assistantOpen, setAssistantOpen] = useState<boolean>(false);
 
   // Apply theme to document element
@@ -177,6 +177,7 @@ export default function App() {
 
   // Settings handlers
   const handleUpdateSettings = (newSettings: UserSettings) => {
+    if ((newSettings.monthStartDay ?? 1) !== (appData.settings.monthStartDay ?? 1)) setCurrentMonth(getCurrentMonthString(newSettings.monthStartDay ?? 1));
     updateAndPersist((prev) => ({
       ...prev,
       settings: newSettings,
