@@ -57,7 +57,89 @@ const words: Record<Exclude<Language, 'en'>, Record<string, string>> = {
   },
 };
 
+
+Object.assign(words.hi, {
+  'Track your Mony':'अपना पैसा ट्रैक करें','Hello':'नमस्ते','Settings':'सेटिंग्स','Previous month':'पिछला महीना','Next month':'अगला महीना',
+  'spent':'खर्च हुआ','Showing':'दिखा रहे हैं','transactions':'लेन-देन','Income':'आय','Expenses':'खर्च','Category total':'श्रेणी का कुल',
+  'matching record':'मिलता-जुलता रिकॉर्ड','No transactions found':'कोई लेन-देन नहीं मिला','Try adjusting your search or filters.':'अपनी खोज या फ़िल्टर बदलकर देखें।',
+  'Recurring':'आवर्ती','Balance:':'शेष राशि:','Edit transaction':'लेन-देन संपादित करें','Delete transaction':'लेन-देन हटाएं',
+  'Delete Transaction':'लेन-देन हटाएं','Close':'बंद करें','Keep':'रखें','Delete only this':'केवल इसे हटाएं','This & future':'यह और आगे के लेन-देन',
+  'RIDER • MONEY ACTIVITY':'RIDER • पैसों का हिसाब','Search, filter and manage every transaction.':'हर लेन-देन खोजें, फ़िल्टर करें और प्रबंधित करें।',
+  'Search note, category, method, date or amount...':'नोट, श्रेणी, तरीका, तारीख या राशि खोजें...',
+  'All':'सभी','Today':'आज','Yesterday':'कल','Date':'तारीख','Payment Method':'भुगतान का तरीका','Choose Category':'श्रेणी चुनें',
+  'Enter Amount':'राशि दर्ज करें','Expense':'खर्च','Add note (optional)...':'नोट जोड़ें (वैकल्पिक)...','Repeat transaction':'लेन-देन दोहराएं',
+  'Does not repeat':'दोहराएं नहीं','Daily':'रोज़ाना','Weekly':'साप्ताहिक','Every 2 weeks':'हर 2 सप्ताह','Monthly':'मासिक','Every 2 months':'हर 2 महीने',
+  'Custom interval':'कस्टम अंतराल','Repeat every (1–365 days)':'हर (1–365 दिन) में दोहराएं','Edit Transaction':'लेन-देन संपादित करें',
+  'Please enter an amount.':'कृपया राशि दर्ज करें।','Amount must be greater than 0.':'राशि 0 से अधिक होनी चाहिए।','Amount can have at most 2 decimal places.':'राशि में अधिकतम 2 दशमलव अंक हो सकते हैं।',
+  'Overall Budget':'कुल बजट','used':'इस्तेमाल हुआ','Budget Alerts':'बजट अलर्ट','budget exceeded':'बजट सीमा पार','80% or more used':'80% या अधिक इस्तेमाल हुआ',
+  'Category Budgets':'श्रेणी के बजट','Edit':'संपादित करें','Set':'सेट करें','Exceeded':'सीमा पार','Warning':'चेतावनी','On track':'सही स्थिति में',
+  'Set Budget':'बजट सेट करें','Monthly Budget Amount':'मासिक बजट राशि','Cancel':'रद्द करें','Save Budget':'बजट सहेजें',
+  'RIDER • PERSONALIZE':'RIDER • व्यक्तिगत बनाएं','Settings & Preferences':'सेटिंग्स और प्राथमिकताएं','Make the app work the way you like.':'ऐप को अपनी पसंद के अनुसार बनाएं।',
+  'Personal finance dashboard':'व्यक्तिगत वित्त डैशबोर्ड','LOCAL & PRIVATE':'डिवाइस पर सुरक्षित','Saved transactions':'सहेजे गए लेन-देन','Your categories':'आपकी श्रेणियां',
+  'Month starts on':'महीना शुरू होने का दिन','Show running balance in transaction history':'लेन-देन इतिहास में शेष राशि दिखाएं',
+  'Manage Categories':'श्रेणियां प्रबंधित करें','New category name...':'नई श्रेणी का नाम...','Expense Categories':'खर्च की श्रेणियां','Income Categories':'आय की श्रेणियां',
+  'Rename expense category':'खर्च श्रेणी का नाम बदलें','Rename income category':'आय श्रेणी का नाम बदलें','Save category':'श्रेणी सहेजें','Edit category':'श्रेणी संपादित करें','Delete category':'श्रेणी हटाएं',
+  'Data Backup & Restore':'डेटा बैकअप और पुनर्स्थापना','Export your complete transaction history and budgets to JSON, or restore from a backup file.':'अपने सभी लेन-देन और बजट का JSON बैकअप बनाएं या बैकअप फ़ाइल से पुनर्स्थापित करें।',
+  'Export Backup':'बैकअप निर्यात करें','Restore JSON':'JSON पुनर्स्थापित करें','Import Transactions CSV':'लेन-देन CSV आयात करें','Danger Zone':'खतरे का क्षेत्र',
+  'Permanently erase all transactions, categories, and settings from device storage.':'डिवाइस से सभी लेन-देन, श्रेणियां और सेटिंग्स हमेशा के लिए मिटाएं।',
+  'Clear All Data':'सारा डेटा मिटाएं','Privacy & About':'गोपनीयता और जानकारी','operates 100% locally on your device. No permissions required, no cloud syncing, and zero telemetry. All your financial data stays strictly on your device.':'पूरी तरह आपके डिवाइस पर काम करता है। किसी अनुमति, क्लाउड सिंक या ट्रैकिंग की जरूरत नहीं। आपका वित्तीय डेटा केवल आपके डिवाइस पर रहता है।',
+  'Clear All Data?':'सारा डेटा मिटाएं?','Restore Backup?':'बैकअप पुनर्स्थापित करें?','Import CSV Transactions?':'CSV लेन-देन आयात करें?',
+  'This will permanently delete all your transactions and budgets. This action cannot be undone.':'इससे आपके सभी लेन-देन और बजट हमेशा के लिए हट जाएंगे। इसे वापस नहीं किया जा सकता।',
+  'This will replace your current data with the backup file contents. Are you sure you want to proceed?':'इससे आपका मौजूदा डेटा बैकअप फ़ाइल से बदल जाएगा। क्या आप आगे बढ़ना चाहते हैं?',
+  'Confirm Restore':'पुनर्स्थापना की पुष्टि करें','Import Transactions':'लेन-देन आयात करें','Clear All':'सब मिटाएं',
+  'Budget':'बजट','Reports':'रिपोर्ट','Activity':'गतिविधि','Add':'जोड़ें','Save':'सहेजें','Delete':'हटाएं','Search':'खोजें',
+  'Report date range':'रिपोर्ट की तारीख सीमा','Choose custom dates':'कस्टम तारीखें चुनें','Use monthly cycle':'मासिक अवधि इस्तेमाल करें',
+  'Report Period':'रिपोर्ट अवधि','Export PDF':'PDF निर्यात करें','Export CSV':'CSV निर्यात करें','Generating PDF...':'PDF बनाया जा रहा है...','Exporting CSV...':'CSV निर्यात हो रहा है...',
+  '6-Month Income vs Expense Trend':'6 महीने की आय और खर्च का रुझान','Top 3 Spending Categories':'सबसे अधिक खर्च वाली 3 श्रेणियां',
+  'No expense data for this month.':'इस महीने खर्च का डेटा नहीं है।','Full Category Breakdown':'श्रेणी के अनुसार पूरा विवरण','No records for this type in the selected month.':'चुने हुए महीने में इस प्रकार का कोई रिकॉर्ड नहीं है।',
+  'of total expenses':'कुल खर्च में से','Breakdown transaction type':'लेन-देन का प्रकार','No expenses recorded this month.':'इस महीने कोई खर्च दर्ज नहीं है।',
+  'Backup reminder: It has been 30 days or more since your last backup. Please export a backup.':'बैकअप सूचना: पिछले बैकअप को 30 या अधिक दिन हो गए हैं। कृपया बैकअप निर्यात करें।',
+});
+Object.assign(words.mr, {
+  'Track your Mony':'तुमचे पैसे ट्रॅक करा','Hello':'नमस्कार','Settings':'सेटिंग्ज','Previous month':'मागील महिना','Next month':'पुढील महिना',
+  'spent':'खर्च झाला','Showing':'दाखवत आहे','transactions':'व्यवहार','Income':'उत्पन्न','Expenses':'खर्च','Category total':'श्रेणीची एकूण रक्कम',
+  'matching record':'जुळणारी नोंद','No transactions found':'व्यवहार सापडले नाहीत','Try adjusting your search or filters.':'तुमचा शोध किंवा फिल्टर बदलून पाहा.',
+  'Recurring':'पुनरावर्ती','Balance:':'शिल्लक:','Edit transaction':'व्यवहार संपादित करा','Delete transaction':'व्यवहार हटवा',
+  'Delete Transaction':'व्यवहार हटवा','Close':'बंद करा','Keep':'ठेवा','Delete only this':'फक्त हाच हटवा','This & future':'हा आणि पुढील व्यवहार',
+  'RIDER • MONEY ACTIVITY':'RIDER • पैशांचा व्यवहार','Search, filter and manage every transaction.':'प्रत्येक व्यवहार शोधा, फिल्टर करा आणि व्यवस्थापित करा.',
+  'Search note, category, method, date or amount...':'नोंद, श्रेणी, पद्धत, तारीख किंवा रक्कम शोधा...',
+  'All':'सर्व','Today':'आज','Yesterday':'काल','Date':'तारीख','Payment Method':'पेमेंटची पद्धत','Choose Category':'श्रेणी निवडा',
+  'Enter Amount':'रक्कम भरा','Expense':'खर्च','Add note (optional)...':'नोंद जोडा (ऐच्छिक)...','Repeat transaction':'व्यवहार पुन्हा करा',
+  'Does not repeat':'पुन्हा करू नका','Daily':'दररोज','Weekly':'दर आठवड्याला','Every 2 weeks':'दर 2 आठवड्यांनी','Monthly':'दर महिन्याला','Every 2 months':'दर 2 महिन्यांनी',
+  'Custom interval':'कस्टम अंतर','Repeat every (1–365 days)':'दर (1–365 दिवसांनी) पुन्हा करा','Edit Transaction':'व्यवहार संपादित करा',
+  'Please enter an amount.':'कृपया रक्कम भरा.','Amount must be greater than 0.':'रक्कम 0 पेक्षा जास्त असावी.','Amount can have at most 2 decimal places.':'रक्कमेत जास्तीत जास्त 2 दशांश अंक असू शकतात.',
+  'Overall Budget':'एकूण बजेट','used':'वापरले','Budget Alerts':'बजेट सूचना','budget exceeded':'बजेट मर्यादा ओलांडली','80% or more used':'80% किंवा अधिक वापरले',
+  'Category Budgets':'श्रेणीनुसार बजेट','Edit':'संपादित करा','Set':'सेट करा','Exceeded':'मर्यादा ओलांडली','Warning':'सूचना','On track':'योग्य स्थितीत',
+  'Set Budget':'बजेट सेट करा','Monthly Budget Amount':'मासिक बजेट रक्कम','Cancel':'रद्द करा','Save Budget':'बजेट जतन करा',
+  'RIDER • PERSONALIZE':'RIDER • वैयक्तिक सेटिंग्ज','Settings & Preferences':'सेटिंग्ज आणि प्राधान्ये','Make the app work the way you like.':'ॲप तुमच्या आवडीनुसार वापरा.',
+  'Personal finance dashboard':'वैयक्तिक आर्थिक डॅशबोर्ड','LOCAL & PRIVATE':'डिव्हाइसवर सुरक्षित','Saved transactions':'जतन केलेले व्यवहार','Your categories':'तुमच्या श्रेणी',
+  'Month starts on':'महिना सुरू होण्याचा दिवस','Show running balance in transaction history':'व्यवहार इतिहासात शिल्लक दाखवा',
+  'Manage Categories':'श्रेणी व्यवस्थापन','New category name...':'नवीन श्रेणीचे नाव...','Expense Categories':'खर्चाच्या श्रेणी','Income Categories':'उत्पन्नाच्या श्रेणी',
+  'Rename expense category':'खर्चाच्या श्रेणीचे नाव बदला','Rename income category':'उत्पन्नाच्या श्रेणीचे नाव बदला','Save category':'श्रेणी जतन करा','Edit category':'श्रेणी संपादित करा','Delete category':'श्रेणी हटवा',
+  'Data Backup & Restore':'डेटाचा बॅकअप आणि पुनर्संचयित','Export your complete transaction history and budgets to JSON, or restore from a backup file.':'तुमच्या सर्व व्यवहारांचा आणि बजेटचा JSON बॅकअप घ्या किंवा बॅकअप फाइलमधून पुनर्संचयित करा.',
+  'Export Backup':'बॅकअप निर्यात करा','Restore JSON':'JSON पुनर्संचयित करा','Import Transactions CSV':'CSV व्यवहार आयात करा','Danger Zone':'धोक्याचा विभाग',
+  'Permanently erase all transactions, categories, and settings from device storage.':'डिव्हाइसवरील सर्व व्यवहार, श्रेणी आणि सेटिंग्ज कायमच्या पुसून टाका.',
+  'Clear All Data':'सर्व डेटा पुसून टाका','Privacy & About':'गोपनीयता आणि माहिती','operates 100% locally on your device. No permissions required, no cloud syncing, and zero telemetry. All your financial data stays strictly on your device.':'पूर्णपणे तुमच्या डिव्हाइसवर चालते. कोणत्याही परवानगीची, क्लाउड सिंकची किंवा ट्रॅकिंगची गरज नाही. तुमचा आर्थिक डेटा फक्त तुमच्या डिव्हाइसवर राहतो.',
+  'Clear All Data?':'सर्व डेटा पुसून टाकायचा?','Restore Backup?':'बॅकअप पुनर्संचयित करायचा?','Import CSV Transactions?':'CSV व्यवहार आयात करायचे?',
+  'This will permanently delete all your transactions and budgets. This action cannot be undone.':'यामुळे तुमचे सर्व व्यवहार आणि बजेट कायमचे हटवले जातील. ही कृती पूर्ववत करता येणार नाही.',
+  'This will replace your current data with the backup file contents. Are you sure you want to proceed?':'यामुळे सध्याचा डेटा बॅकअप फाइलमधील डेटाने बदलला जाईल. तुम्हाला पुढे जायचे आहे का?',
+  'Confirm Restore':'पुनर्संचयित करण्याची पुष्टी','Import Transactions':'व्यवहार आयात करा','Clear All':'सर्व पुसून टाका',
+  'Budget':'बजेट','Reports':'अहवाल','Activity':'व्यवहार','Add':'जोडा','Save':'जतन करा','Delete':'हटवा','Search':'शोधा',
+  'Report date range':'अहवालाची तारीख मर्यादा','Choose custom dates':'कस्टम तारखा निवडा','Use monthly cycle':'मासिक कालावधी वापरा',
+  'Report Period':'अहवाल कालावधी','Export PDF':'PDF निर्यात करा','Export CSV':'CSV निर्यात करा','Generating PDF...':'PDF तयार होत आहे...','Exporting CSV...':'CSV निर्यात होत आहे...',
+  '6-Month Income vs Expense Trend':'6 महिन्यांचा उत्पन्न आणि खर्चाचा कल','Top 3 Spending Categories':'सर्वाधिक खर्चाच्या 3 श्रेणी',
+  'No expense data for this month.':'या महिन्याचा खर्च डेटा उपलब्ध नाही.','Full Category Breakdown':'श्रेणीनुसार संपूर्ण तपशील','No records for this type in the selected month.':'निवडलेल्या महिन्यात या प्रकारच्या नोंदी नाहीत.',
+  'of total expenses':'एकूण खर्चापैकी','Breakdown transaction type':'व्यवहाराचा प्रकार','No expenses recorded this month.':'या महिन्यात खर्च नोंदवलेला नाही.',
+  'Backup reminder: It has been 30 days or more since your last backup. Please export a backup.':'बॅकअप सूचना: शेवटच्या बॅकअपला 30 किंवा अधिक दिवस झाले आहेत. कृपया बॅकअप निर्यात करा.',
+});
+
 function translateText(text: string, language: Language): string {
+  if (language === 'en') return text;
+  const dictionary = words[language];
+  let result = text;
+  const entries = Object.entries(dictionary).sort((a, b) => b[0].length - a[0].length);
+  for (const [source, target] of entries) {
+    const escaped = source.replace(/[.*+?^${}()|[\]\\]/g, '\\function translateText(text: string, language: Language): string {
   if (language === 'en') return text;
   const dictionary = words[language];
   const trimmed = text.trim();
@@ -65,6 +147,11 @@ function translateText(text: string, language: Language): string {
   const translated = dictionary[trimmed];
   if (translated) return text.replace(trimmed, translated);
   return text;
+}');
+    const pattern = new RegExp('(^|[^A-Za-z])(' + escaped + ')(?=$|[^A-Za-z])', 'g');
+    result = result.replace(pattern, (_match, prefix) => prefix + target);
+  }
+  return result;
 }
 
 function localizeNode(node: React.ReactNode, language: Language): React.ReactNode {
