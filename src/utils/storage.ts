@@ -31,6 +31,7 @@ export interface UserSettings {
   theme: 'light' | 'dark' | 'system';
   language?: 'en' | 'hi' | 'mr';
   userName?: string;
+  monthStartDay?: number;
 }
 
 export interface AppData {
@@ -129,6 +130,7 @@ export function loadAppData(): AppData {
           ? parsed.settings.theme : APP_CONFIG.defaultTheme,
         language: parsed.settings?.language === 'hi' || parsed.settings?.language === 'mr' ? parsed.settings.language : 'en',
         userName: typeof parsed.settings?.userName === 'string' ? parsed.settings.userName.slice(0, 40) : '',
+        monthStartDay: Number.isInteger(parsed.settings?.monthStartDay) && parsed.settings.monthStartDay >= 1 && parsed.settings.monthStartDay <= 28 ? parsed.settings.monthStartDay : 1,
       },
     };
   } catch (err) {
@@ -170,6 +172,7 @@ export function getDefaultAppData(): AppData {
       theme: APP_CONFIG.defaultTheme,
       language: 'en',
       userName: '',
+      monthStartDay: 1,
     },
   };
 }
