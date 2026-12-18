@@ -179,26 +179,8 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text-main)] flex flex-col antialiased selection:bg-[var(--color-primary-light)] selection:text-[var(--color-primary-text)]">
-      {/* Top Header Bar */}
-      <header className="rider-header sticky top-0 z-30 bg-[#07111f]/95 text-white border-b border-sky-500/20 px-4 py-3 safe-area-top backdrop-blur-xl shadow-lg shadow-sky-950/20">
-        <div className="max-w-md mx-auto flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <h1 className="text-base font-black tracking-tight"><span className="text-sky-400">RIDER</span><span className="text-white"> Track your Mony</span><span className="ml-2 rounded-full border border-sky-400/30 bg-sky-400/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-widest text-sky-300">Finance</span></h1>
-          </div>
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => setCurrentScreen('settings')}
-              className="rounded-xl border border-sky-400/20 bg-sky-400/10 p-2 text-sky-300 transition hover:bg-sky-400/20"
-              aria-label="Settings"
-            >
-              <SettingsIcon className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-      </header>
-
       {/* Main Content Area with Bottom Padding */}
-      <main className="flex-1 max-w-md w-full mx-auto p-4 pb-28">
+      <main className="rider-main flex-1 w-full max-w-md mx-auto px-3 pt-3 pb-28">
         {storageError && <div role="alert" className="mb-3 rounded-xl border border-[var(--color-expense)]/40 bg-[var(--color-expense-bg)] p-3 text-xs font-semibold text-[var(--color-expense)]">{storageError}</div>}
         {currentScreen === 'home' && (
           <Home
