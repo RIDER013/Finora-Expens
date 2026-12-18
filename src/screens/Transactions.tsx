@@ -69,7 +69,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
     runningBalanceById.set(transaction.id, runningBalance);
   });
 
-  const selectedCategoryTotal = categoryFilter === 'all' ? null : filtered.reduce((sum, transaction) => sum + (transaction.type === 'income' ? transaction.amountPaise : -transaction.amountPaise), 0);
+  const selectedCategoryTotals = categoryFilter === 'all' ? null : filtered.reduce((totals, transaction) => { if (transaction.type === 'income') totals.income += transaction.amountPaise; else totals.expense += transaction.amountPaise; return totals; }, { income: 0, expense: 0 });
 
   // Group by date
   const grouped: { [date: string]: Transaction[] } = {};
@@ -155,7 +155,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
         ))}
       </div>
 
-      {categoryFilter !== 'all' && <section className="rounded-xl border border-cyan-400/25 bg-cyan-400/10 px-4 py-3"><p className="text-[10px] font-semibold uppercase tracking-wide text-cyan-200">{categoryFilter} · Filtered net total</p><p className="mt-1 text-lg font-black text-white">{selectedCategoryTotal !== null && selectedCategoryTotal < 0 ? '-' : '+'}{formatCurrency(Math.abs(selectedCategoryTotal || 0), currency, numberFormat)}</p><p className="text-[10px] text-slate-300">Based on {filtered.length} matching record{filtered.length === 1 ? '' : 's'} (income minus expenses).</p></section>}
+      {categoryFilter !== 'all' && selectedCategoryTotals && <section className="rounded-xl border border-cyan-400/25 bg-cyan-400/10 px-4 py-3"><p className="text-[10px] font-semibold uppercase tracking-wide text-cyan-200">{categoryFilter} · Category total</p><div className="mt-2 grid grid-cols-2 gap-3"><div><p className="text-[9px] text-emerald-200">Income</p><p className="text-sm font-black text-emerald-300">{formatCurrency(selectedCategoryTotals.income, currency, numberFormat)}</p></div><div><p className="text-[9px] text-rose-200">Expenses</p><p className="text-sm font-black text-rose-300">{formatCurrency(selectedCategoryTotals.expense, currency, numberFormat)}</p></div></div><p className="mt-1 text-[10px] text-slate-300">{filtered.length} matching record{filtered.length === 1 ? '' : 's'}.</p></section>}
 
       {/* Transactions List */}
       {sortedDates.length === 0 ? (
