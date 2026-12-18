@@ -18,9 +18,10 @@ export interface BudgetProgressItem {
 export function calculateBudgetProgress(
   budgets: { [category: string]: number },
   transactions: Transaction[],
-  monthStr: string
+  monthStr: string,
+  startDay = 1
 ): BudgetProgressItem[] {
-  const monthTx = transactions.filter((t) => isDateInMonth(t.date, monthStr) && t.type === 'expense');
+  const monthTx = transactions.filter((t) => isDateInMonth(t.date, monthStr, startDay) && t.type === 'expense');
   const spentMap: { [cat: string]: number } = {};
   for (const t of monthTx) {
     spentMap[t.category] = (spentMap[t.category] || 0) + t.amountPaise;
