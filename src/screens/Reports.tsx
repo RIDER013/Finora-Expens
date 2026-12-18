@@ -89,6 +89,11 @@ export const Reports: React.FC<ReportsProps> = ({
         </button>
       </div>
 
+      <div className="grid grid-cols-2 gap-3">
+        <section className="rounded-2xl border border-emerald-400/30 bg-gradient-to-br from-[#064b49] to-[#092b38] p-3"><p className="text-[10px] font-semibold text-emerald-200">Total Income</p><p className="mt-1 text-lg font-black text-emerald-300">{formatCurrency(totals.totalIncomePaise, currency, numberFormat)}</p></section>
+        <section className="rounded-2xl border border-rose-400/30 bg-gradient-to-br from-[#4a203b] to-[#29182f] p-3"><p className="text-[10px] font-semibold text-rose-200">Total Expenses</p><p className="mt-1 text-lg font-black text-rose-300">{formatCurrency(totals.totalExpensePaise, currency, numberFormat)}</p></section>
+      </div>
+
       {/* Export Action Buttons */}
       <div className="grid grid-cols-2 gap-3">
         <button
