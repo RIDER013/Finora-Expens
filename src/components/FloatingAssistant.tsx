@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Bot, Send, X, Sparkles, Trash2, MessageSquare } from 'lucide-react';
+import { Bot, Send, X, Sparkles, Trash2 } from 'lucide-react';
 import { Transaction } from '../utils/storage';
 import { answerMoneyQuestion, AssistantContext, AssistantPendingAction, parseAssistantCommand } from '../logic/assistant';
 
@@ -68,7 +68,13 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({
     <section className="rider-assistant-panel relative fixed inset-x-0 bottom-0 z-[60] mx-auto flex h-[62vh] max-h-[82vh] w-full max-w-md flex-col overflow-hidden rounded-t-[2rem] border border-sky-400/30 bg-gradient-to-b from-[#10243d] to-[#081426] shadow-[0_-18px_55px_rgba(2,132,199,.22)]" aria-label="Assistant chat">
       <header className="flex shrink-0 items-center justify-between bg-gradient-to-r from-sky-500 to-blue-600 p-3 text-white shadow-lg">
         <div className="flex items-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20"><MessageSquare className="h-5 w-5" /></span>
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15">
+            <span className="relative flex h-7 w-7 items-center justify-center rounded-[9px] bg-gradient-to-br from-white via-[#f7f8fa] to-[#cbd5e1] shadow-[inset_0_1px_3px_rgba(255,255,255,.95),0_2px_5px_rgba(0,0,0,.25)]">
+              <span className="absolute left-[7px] top-[9px] h-[4px] w-[3px] rounded-full bg-[#111827]" />
+              <span className="absolute right-[7px] top-[9px] h-[4px] w-[3px] rounded-full bg-[#111827]" />
+              <span className="absolute bottom-[6px] h-[4px] w-[9px] rounded-b-full border-b-2 border-[#64748b]" />
+            </span>
+          </span>
           <div><p className="text-sm font-bold">Assistant</p><p className="text-[10px] opacity-80">{isHindi ? 'सहायक' : isMarathi ? 'सहाय्यक' : 'Assistant'}</p></div>
         </div>
         <div className="flex items-center gap-1">
