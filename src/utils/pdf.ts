@@ -2,7 +2,6 @@
  * PDF Export utility using jsPDF with native Capacitor Share or Web download
  */
 import { Transaction } from './storage';
-import { calculateMonthTotals, calculateCategoryBreakdown } from '../logic/totals';
 import { formatMonthName, isDateInMonth } from '../logic/dates';
 import { formatCurrency } from '../logic/money';
 import { Capacitor } from '@capacitor/core';
