@@ -256,3 +256,105 @@ button, input, select, textarea, a {
 [data-theme="dark"] section[aria-label="Assistant chat"] form {
   background: #0b192c;
 }
+
+
+/* RIDER NEON FINANCE REDESIGN — shared visual system */
+:root {
+  --rider-neon: #08c8ff;
+  --rider-blue: #087cff;
+  --rider-panel: #0b1b31;
+}
+[data-theme="dark"] body {
+  background:
+    radial-gradient(ellipse at 50% -12%, rgba(0,145,255,.19), transparent 42%),
+    radial-gradient(ellipse at 0% 55%, rgba(0,190,255,.055), transparent 32%),
+    #030914 !important;
+}
+[data-theme="dark"] .rider-screen {
+  gap: 1.15rem;
+}
+[data-theme="dark"] .rider-screen [class*="rounded-[var(--radius-card)]"],
+[data-theme="dark"] .rider-screen [class*="rounded-3xl"],
+[data-theme="dark"] .rider-screen [class*="rounded-2xl"] {
+  border-color: rgba(31,190,255,.22);
+  box-shadow: 0 10px 28px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.025);
+}
+[data-theme="dark"] .rider-screen h2,
+[data-theme="dark"] .rider-screen h3 {
+  letter-spacing: -.025em;
+}
+[data-theme="dark"] .rider-screen button:not([aria-label="Close"]):not([aria-label="Close assistant"]) {
+  -webkit-tap-highlight-color: transparent;
+}
+[data-theme="dark"] .rider-screen button[type="submit"],
+[data-theme="dark"] .rider-screen button.bg-\[var\(--color-primary\)\],
+[data-theme="dark"] .rider-screen button[class*="from-sky-"] {
+  background-image: linear-gradient(115deg,#08c8ff,#0875ff);
+  box-shadow: 0 5px 18px rgba(0,153,255,.24);
+}
+[data-theme="dark"] .rider-history > div:first-child,
+[data-theme="dark"] .rider-budgets > div:first-child,
+[data-theme="dark"] .rider-reports > div:first-child,
+[data-theme="dark"] .rider-settings > div:first-child {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 95% 5%,rgba(0,194,255,.2),transparent 36%),linear-gradient(135deg,#102b49,#071426 72%);
+  border: 1px solid rgba(0,194,255,.42);
+  box-shadow: 0 8px 30px rgba(0,153,255,.12), inset 0 1px 0 rgba(255,255,255,.05);
+}
+[data-theme="dark"] .rider-history input,
+[data-theme="dark"] .rider-screen input:not([type="checkbox"]):not([type="radio"]),
+[data-theme="dark"] .rider-screen select,
+[data-theme="dark"] .rider-screen textarea {
+  background-color: #07162a;
+  border-color: #24506d;
+  color: #effaff;
+}
+[data-theme="dark"] .rider-history > div:nth-child(n+4) > div > div,
+[data-theme="dark"] .rider-budgets [class*="rounded-[var(--radius-card)]"],
+[data-theme="dark"] .rider-reports [class*="rounded-[var(--radius-card)]"],
+[data-theme="dark"] .rider-settings [class*="rounded-[var(--radius-card)]"] {
+  background-color: #0b1b31;
+  border-color: rgba(0,190,255,.24);
+}
+[data-theme="dark"] .rider-add-transaction form > div:nth-child(2) {
+  background: radial-gradient(circle at 85% 10%,rgba(0,194,255,.25),transparent 38%),linear-gradient(145deg,#123454,#071426);
+  border: 1px solid rgba(0,194,255,.48);
+  box-shadow: 0 12px 32px rgba(0,145,255,.16);
+}
+[data-theme="dark"] .rider-add-transaction form button[type="submit"] {
+  min-height: 52px;
+  font-size: .95rem;
+  letter-spacing: .01em;
+  background: linear-gradient(100deg,#08c8ff,#086dff);
+  box-shadow: 0 8px 24px rgba(0,145,255,.28);
+}
+[data-theme="dark"] .rider-screen [class*="text-[var(--color-income)]"] { text-shadow: 0 0 12px rgba(34,211,153,.18); }
+[data-theme="dark"] .rider-screen [class*="text-[var(--color-expense)]"] { text-shadow: 0 0 12px rgba(251,91,117,.15); }
+[data-theme="dark"] nav[aria-label="Bottom Navigation"] {
+  background: rgba(3,11,24,.96) !important;
+  border-top: 1px solid rgba(0,194,255,.28);
+  box-shadow: 0 -10px 35px rgba(0,115,255,.12);
+  backdrop-filter: blur(22px);
+}
+[data-theme="dark"] nav[aria-label="Bottom Navigation"] button[aria-label="Add Transaction"] {
+  background: linear-gradient(145deg,#08c8ff,#075fff);
+  box-shadow: 0 0 0 5px #061326, 0 0 26px rgba(0,175,255,.5);
+}
+[data-theme="dark"] section[aria-label="Assistant chat"] {
+  background: linear-gradient(160deg,#0c2440,#040d1b);
+  border: 1px solid rgba(0,194,255,.45);
+  box-shadow: 0 -16px 55px rgba(0,130,255,.22);
+}
+[data-theme="dark"] section[aria-label="Assistant chat"] header {
+  background: linear-gradient(100deg,#04bdf5,#075de8);
+}
+[data-theme="dark"] section[aria-label="Assistant chat"] form {
+  border-top: 1px solid rgba(0,194,255,.25);
+  background: #07162a;
+}
+@media (max-width: 420px) {
+  [data-theme="dark"] .rider-screen { padding-bottom: 1.5rem; }
+  [data-theme="dark"] .rider-screen [class*="p-5"] { padding: 1rem; }
+  [data-theme="dark"] .rider-screen [class*="rounded-3xl"] { border-radius: 1.35rem; }
+}
