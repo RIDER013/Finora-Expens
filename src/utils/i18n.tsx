@@ -193,6 +193,21 @@ Object.assign(words.mr, {
   'English':'इंग्रजी','Hindi':'हिंदी','Marathi':'मराठी',
 });
 
+
+Object.assign(words.hi, {
+  'records':'रिकॉर्ड','matching records':'मिलते-जुलते रिकॉर्ड','Delete series':'पूरी श्रृंखला हटाएं','This & future':'यह और आगे के लेन-देन',
+  'Month start day':'महीना शुरू होने का दिन','Bottom Navigation':'नीचे का नेविगेशन','Open Assistant':'सहायक खोलें','Add transaction':'लेन-देन जोड़ें',
+  'Go back':'वापस जाएं','Previous Month':'पिछला महीना','Next Month':'अगला महीना','Filter by category':'श्रेणी के अनुसार फ़िल्टर करें',
+  'Edit transaction':'लेन-देन संपादित करें','Delete transaction':'लेन-देन हटाएं','Breakdown transaction type':'लेन-देन का प्रकार',
+});
+Object.assign(words.mr, {
+  'records':'नोंदी','matching records':'जुळणाऱ्या नोंदी','Delete series':'संपूर्ण मालिका हटवा','This & future':'हा आणि पुढील व्यवहार',
+  'Month start day':'महिना सुरू होण्याचा दिवस','Bottom Navigation':'खालचे नेव्हिगेशन','Open Assistant':'सहाय्यक उघडा','Add transaction':'व्यवहार जोडा',
+  'Go back':'मागे जा','Previous Month':'मागील महिना','Next Month':'पुढील महिना','Filter by category':'श्रेणीनुसार फिल्टर करा',
+  'Edit transaction':'व्यवहार संपादित करा','Delete transaction':'व्यवहार हटवा','Breakdown transaction type':'व्यवहाराचा प्रकार',
+});
+
+
 function translateText(text: string, language: Language): string {
   if (language === 'en') return text;
   const dictionary = words[language];
