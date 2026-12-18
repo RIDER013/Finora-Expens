@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Bot, Send, X, Sparkles, Trash2 } from 'lucide-react';
 import { Transaction } from '../utils/storage';
+import { Localized } from '../utils/i18n';
 import { answerMoneyQuestion, AssistantContext, AssistantPendingAction, parseAssistantCommand } from '../logic/assistant';
 
 interface FloatingAssistantProps {
@@ -65,6 +66,7 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({
   if (!open) return null;
 
   return (
+    <Localized language={language}>
     <section className="rider-assistant-panel relative fixed inset-x-0 bottom-0 z-[60] mx-auto flex h-[62vh] max-h-[82vh] w-full max-w-md flex-col overflow-hidden rounded-t-[2rem] border border-sky-400/30 bg-gradient-to-b from-[#10243d] to-[#081426] shadow-[0_-18px_55px_rgba(2,132,199,.22)]" aria-label="Assistant chat">
       <header className="flex shrink-0 items-center justify-between bg-gradient-to-r from-sky-500 to-blue-600 p-3 text-white shadow-lg">
         <div className="flex items-center gap-2">
@@ -132,5 +134,6 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({
         </div>
       )}
     </section>
+    </Localized>
   );
 };
