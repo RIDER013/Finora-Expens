@@ -71,12 +71,13 @@ function localizeNode(node: React.ReactNode, language: Language): React.ReactNod
   if (typeof node === 'string') return translateText(node, language);
   if (Array.isArray(node)) return node.map((child, index) => <React.Fragment key={index}>{localizeNode(child, language)}</React.Fragment>);
   if (!React.isValidElement(node)) return node;
-  const props: Record<string, unknown> = { ...node.props };
+  const element = node as React.ReactElement<any>;
+  const props: Record<string, any> = { ...element.props };
   if (props.children !== undefined) props.children = localizeNode(props.children as React.ReactNode, language);
   for (const key of ['placeholder', 'title', 'aria-label']) {
     if (typeof props[key] === 'string') props[key] = translateText(props[key] as string, language);
   }
-  return React.cloneElement(node, props);
+  return React.cloneElement(element, props);
 }
 
 export const Localized: React.FC<{ language: Language; children: React.ReactNode }> = ({ language, children }) => (
