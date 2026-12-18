@@ -63,8 +63,9 @@ export const Transactions: React.FC<TransactionsProps> = ({
   filtered.sort((a, b) => b.date.localeCompare(a.date));
 
   const runningBalanceById = new Map<string, number>();
+  const originalOrder = new Map(transactions.map((transaction, index) => [transaction.id, index]));
   let runningBalance = 0;
-  [...transactions].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id)).forEach((transaction) => {
+  [...transactions].sort((a, b) => a.date.localeCompare(b.date) || (originalOrder.get(b.id)! - originalOrder.get(a.id)!)).forEach((transaction) => {
     runningBalance += transaction.type === 'income' ? transaction.amountPaise : -transaction.amountPaise;
     runningBalanceById.set(transaction.id, runningBalance);
   });
