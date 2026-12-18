@@ -94,6 +94,7 @@ export function validateAndRestoreJson(jsonString: string): { success: boolean; 
           ? parsed.settings.theme : APP_CONFIG.defaultTheme,
         language: parsed.settings?.language === 'hi' || parsed.settings?.language === 'mr' ? parsed.settings.language : 'en',
         userName: typeof parsed.settings?.userName === 'string' ? parsed.settings.userName.slice(0, 40) : '',
+        monthStartDay: Number.isInteger(parsed.settings?.monthStartDay) && parsed.settings.monthStartDay >= 1 && parsed.settings.monthStartDay <= 28 ? parsed.settings.monthStartDay : 1,
       },
     };
 
