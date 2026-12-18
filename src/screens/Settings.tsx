@@ -5,6 +5,7 @@ import React, { useState, useRef } from 'react';
 import { AppData, UserSettings } from '../utils/storage';
 import { exportBackupJson, validateAndRestoreJson } from '../utils/backup';
 import { APP_CONFIG } from '../config';
+import { CategoryIcon } from '../components/CategoryIcon';
 import { Moon, Sun, Monitor, DollarSign, Hash, Tag, Download, Upload, Trash2, Shield, Info, CheckCircle2, AlertTriangle, X, Plus, Edit2, Check } from 'lucide-react';
 
 interface SettingsProps {
@@ -279,7 +280,7 @@ export const Settings: React.FC<SettingsProps> = ({
                 >
                   {editingCategory?.name === cat && editingCategory.type === 'expense' ? (
                     <input aria-label="Rename expense category" value={editingName} onChange={(e) => setEditingName(e.target.value)} className="w-28 bg-transparent border-b border-[var(--color-primary)] outline-none" onKeyDown={(e) => { if (e.key === 'Enter') handleSaveCategoryEdit('expense'); if (e.key === 'Escape') setEditingCategory(null); }} />
-                  ) : <span>{cat}</span>}
+                  ) : <span className="inline-flex items-center gap-1.5"><CategoryIcon category={cat} className="h-3.5 w-3.5 text-cyan-300"/>{cat}</span>}
                   {editingCategory?.name === cat && editingCategory.type === 'expense' ? (
                     <button type="button" onClick={() => handleSaveCategoryEdit('expense')} className="text-[var(--color-income)]" aria-label="Save category"><Check className="w-3 h-3" /></button>
                   ) : (
