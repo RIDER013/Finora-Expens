@@ -21,21 +21,49 @@ function loadDataWithRecurringTransactions(): AppData {
   const today = getTodayString();
   const existingIds = new Set(data.transactions.map((transaction) => transaction.id));
   const generated: Transaction[] = [];
+  const formatDate = (date: Date) => date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+
   for (const source of data.transactions) {
-    if (!source.repeatMonthly) continue;
+    const rule = source.recurrenceRule ?? (source.repeatMonthly ? { frequency: 'monthly' as const } : undefined);
+    if (!rule || source.recurrenceSourceId) continue;
     const { year, month, day } = parseDateString(source.date);
-    let offset = 1;
-    while (offset <= 120) {
-      const monthDate = new Date(year, month - 1 + offset, 1);
-      const lastDay = new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 0).getDate();
-      const occurrenceDate = monthDate.getFullYear() + '-' + String(monthDate.getMonth() + 1).padStart(2, '0') + '-' + String(Math.min(day, lastDay)).padStart(2, '0');
+    let cursor = new Date(year, month - 1, day);
+    let guard = 0;
+    while (guard < 1200) {
+      guard += 1;
+      let next: Date;
+      if (rule.frequency === 'daily' || rule.frequency === 'custom') {
+        next = new Date(cursor);
+        next.setDate(next.getDate() + (rule.frequency === 'custom' ? (rule.intervalDays || 1) : 1));
+      } else if (rule.frequency === 'weekly' || rule.frequency === 'biweekly') {
+        next = new Date(cursor);
+        next.setDate(next.getDate() + (rule.frequency === 'weekly' ? 7 : 14));
+      } else {
+        const monthsToAdd = rule.frequency === 'bimonthly' ? 2 : 1;
+        const targetMonth = new Date(cursor.getFullYear(), cursor.getMonth() + monthsToAdd, 1);
+        const lastDay = new Date(targetMonth.getFullYear(), targetMonth.getMonth() + 1, 0).getDate();
+        next = new Date(targetMonth.getFullYear(), targetMonth.getMonth(), Math.min(day, lastDay));
+      }
+      cursor = next;
+      const occurrenceDate = formatDate(next);
       if (occurrenceDate > today) break;
-      const id = source.id + '-monthly-' + occurrenceDate;
+      if (source.recurrenceEndDate && occurrenceDate > source.recurrenceEndDate) break;
+      if (source.skippedRecurrenceDates?.includes(occurrenceDate)) continue;
+      const isLegacyMonthly = source.repeatMonthly && !source.recurrenceRule;
+      const id = isLegacyMonthly ? source.id + '-monthly-' + occurrenceDate : source.id + '-recurring-' + occurrenceDate;
       if (!existingIds.has(id)) {
-        generated.push({ ...source, id, date: occurrenceDate, repeatMonthly: false });
+        generated.push({
+          ...source,
+          id,
+          date: occurrenceDate,
+          repeatMonthly: false,
+          recurrenceRule: undefined,
+          recurrenceSourceId: source.id,
+          recurrenceEndDate: undefined,
+          skippedRecurrenceDates: undefined,
+        });
         existingIds.add(id);
       }
-      offset += 1;
     }
   }
   if (generated.length) {
@@ -90,11 +118,35 @@ export default function App() {
     });
   };
 
-  const handleDeleteTransaction = (id: string) => {
-    updateAndPersist((prev) => ({
-      ...prev,
-      transactions: prev.transactions.filter((t) => t.id !== id),
-    }));
+  const handleDeleteTransaction = (id: string, deleteFuture = false) => {
+    updateAndPersist((prev) => {
+      const target = prev.transactions.find((t) => t.id === id);
+      if (!target) return prev;
+      const sourceId = target.recurrenceSourceId || ((target.repeatMonthly || target.recurrenceRule) ? target.id : undefined);
+      if (!sourceId) return { ...prev, transactions: prev.transactions.filter((t) => t.id !== id) };
+      const source = prev.transactions.find((t) => t.id === sourceId);
+      if (!source) return { ...prev, transactions: prev.transactions.filter((t) => t.id !== id) };
+      if (deleteFuture && target.id === sourceId) {
+        return { ...prev, transactions: prev.transactions.filter((t) => t.id !== sourceId && t.recurrenceSourceId !== sourceId) };
+      }
+      if (deleteFuture) {
+        const cutoff = new Date(target.date + 'T00:00:00');
+        cutoff.setDate(cutoff.getDate() - 1);
+        const endDate = cutoff.getFullYear() + '-' + String(cutoff.getMonth() + 1).padStart(2, '0') + '-' + String(cutoff.getDate()).padStart(2, '0');
+        return {
+          ...prev,
+          transactions: prev.transactions
+            .filter((t) => t.recurrenceSourceId !== sourceId || t.date < target.date)
+            .map((t) => t.id === sourceId ? { ...t, recurrenceEndDate: endDate, repeatMonthly: false, recurrenceRule: undefined } : t),
+        };
+      }
+      return {
+        ...prev,
+        transactions: prev.transactions
+          .filter((t) => t.id !== id)
+          .map((t) => t.id === sourceId ? { ...t, skippedRecurrenceDates: [...new Set([...(t.skippedRecurrenceDates || []), target.date])] } : t),
+      };
+    });
   };
 
   const handleEditTransaction = (id: string) => {
