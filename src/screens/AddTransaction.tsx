@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Transaction } from '../utils/storage';
+import { Localized } from '../utils/i18n';
 import { APP_CONFIG } from '../config';
 import { getTodayString } from '../logic/dates';
 import { CategoryIcon } from '../components/CategoryIcon';
@@ -14,9 +15,10 @@ interface AddTransactionProps {
   expenseCategories: string[];
   incomeCategories: string[];
   currency: string;
+  language: 'en' | 'hi' | 'mr';
 }
 
-export const AddTransaction: React.FC<AddTransactionProps> = ({transactions,onSaveTransaction,onBack,editId,expenseCategories,incomeCategories,currency}) => {
+export const AddTransaction: React.FC<AddTransactionProps> = ({transactions,onSaveTransaction,onBack,editId,expenseCategories,incomeCategories,currency,language}) => {
   const existingTx = editId ? transactions.find(t=>t.id===editId) : null;
   const [type,setType] = useState<'expense'|'income'>(existingTx?existingTx.type:'expense');
   const [amountStr,setAmountStr] = useState(existingTx?(existingTx.amountPaise/100).toString():'');
@@ -31,7 +33,7 @@ export const AddTransaction: React.FC<AddTransactionProps> = ({transactions,onSa
   const handleTypeChange=(next:'expense'|'income')=>{setType(next);const cats=next==='expense'?expenseCategories:incomeCategories;if(!cats.includes(category))setCategory(cats[0]||'Other');};
   const handleSave=(e:React.FormEvent)=>{e.preventDefault();setErrorMsg('');const raw=amountStr.trim();if(!raw){setErrorMsg('Please enter an amount.');return;}const num=parseFloat(raw);if(isNaN(num)||num<=0){setErrorMsg('Amount must be greater than 0.');return;}const parts=raw.split('.');if(parts[1]&&parts[1].length>2){setErrorMsg('Amount can have at most 2 decimal places.');return;}const transaction:Transaction={id:existingTx?existingTx.id:Date.now().toString()+Math.random().toString(36).substring(2,6),type,amountPaise:parseRupeesToPaise(num),category,date,note:note.trim(),method,repeatMonthly:repeatFrequency==='monthly',...(repeatFrequency!=='none'?{recurrenceRule:{frequency:repeatFrequency as Exclude<typeof repeatFrequency,'none'>,...(repeatFrequency==='custom'?{intervalDays:Math.max(1,Math.min(365,parseInt(repeatIntervalDays,10)||1))}:{})}}:{})};onSaveTransaction(transaction);onBack();};
 
-  return <div className="rider-screen rider-add-transaction space-y-4 pb-24">
+  return <Localized language={language}><div className="rider-screen rider-add-transaction space-y-4 pb-24">
     <div className="flex items-center"><button onClick={onBack} aria-label="Go back" className="p-0 text-sky-300"><ArrowLeft/></button></div>
     <h2 className="text-center text-base font-bold text-white">{existingTx?'Edit Transaction':'Add Transaction'}</h2>
     <form onSubmit={handleSave} className="space-y-4">
@@ -50,5 +52,5 @@ export const AddTransaction: React.FC<AddTransactionProps> = ({transactions,onSa
       </section>
       <button type="submit" className="w-full rounded-full bg-gradient-to-r from-cyan-400 to-blue-600 py-3.5 text-sm font-black text-[#041326] shadow-[0_0_20px_rgba(14,165,233,.3)]"><Check className="mr-2 inline h-4 w-4"/>{existingTx?'Update Transaction':'Save Transaction'}</button>
     </form>
-  </div>;
+  </div></Localized>;
 };
