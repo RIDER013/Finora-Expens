@@ -3,7 +3,7 @@
  */
 import { Transaction } from './storage';
 import { calculateMonthTotals, calculateCategoryBreakdown } from '../logic/totals';
-import { formatMonthName } from '../logic/dates';
+import { formatMonthName, isDateInMonth } from '../logic/dates';
 import { formatCurrency } from '../logic/money';
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
@@ -17,7 +17,7 @@ function pdfCurrency(value: string): string {
   return value === '₹' || /[^\x00-\x7F]/.test(value) ? 'Rs. ' : value;
 }
 
-export async function exportMonthPdf(transactions: Transaction[], monthStr: string, currency = '₹'): Promise<{ success: boolean; message: string }> {
+export async function exportMonthPdf(transactions: Transaction[], monthStr: string, currency = '₹', rangeStart?: string, rangeEnd?: string, monthStartDay = 1): Promise<{ success: boolean; message: string }> {
   try {
     // Lazy load jspdf
     const jspdfModule = await import('jspdf');
@@ -25,11 +25,20 @@ export async function exportMonthPdf(transactions: Transaction[], monthStr: stri
 
     const doc = new jsPDF();
     const safeCurrency = pdfCurrency(currency);
-    const totals = calculateMonthTotals(transactions, monthStr);
-    const expenseBreakdown = calculateCategoryBreakdown(transactions, monthStr, 'expense');
     const monthTx = transactions
-      .filter((t) => t.date.startsWith(monthStr))
+      .filter((t) => rangeStart && rangeEnd
+        ? t.date >= rangeStart && t.date <= rangeEnd
+        : isDateInMonth(t.date, monthStr, monthStartDay))
       .sort((a, b) => a.date.localeCompare(b.date));
+    const totalIncomePaise = monthTx.filter((t) => t.type === 'income').reduce((sum, t) => sum + t.amountPaise, 0);
+    const totalExpensePaise = monthTx.filter((t) => t.type === 'expense').reduce((sum, t) => sum + t.amountPaise, 0);
+    const totals = { totalIncomePaise, totalExpensePaise, balancePaise: totalIncomePaise - totalExpensePaise };
+    const categoryTotals = new Map<string, number>();
+    for (const tx of monthTx) if (tx.type === 'expense') categoryTotals.set(tx.category, (categoryTotals.get(tx.category) || 0) + tx.amountPaise);
+    const categoryTotal = [...categoryTotals.values()].reduce((sum, amount) => sum + amount, 0);
+    const expenseBreakdown = [...categoryTotals.entries()]
+      .map(([category, amountPaise]) => ({ category, amountPaise, percentage: categoryTotal ? Math.round(amountPaise / categoryTotal * 1000) / 10 : 0 }))
+      .sort((a, b) => b.amountPaise - a.amountPaise);
 
     let y = 20;
 
@@ -40,7 +49,7 @@ export async function exportMonthPdf(transactions: Transaction[], monthStr: stri
     y += 10;
     doc.setFontSize(14);
     doc.setTextColor(100, 116, 139);
-    doc.text(`Month: ${formatMonthName(monthStr)}`, 14, y);
+    doc.text(rangeStart && rangeEnd ? `Period: ${rangeStart} to ${rangeEnd}` : `Month: ${formatMonthName(monthStr)}`, 14, y);
 
     y += 12;
     doc.setDrawColor(226, 232, 240);
@@ -132,7 +141,8 @@ export async function exportMonthPdf(transactions: Transaction[], monthStr: stri
     }
 
     const pdfOutput = doc.output('datauristring');
-    const fileName = `R_Tracking_Your_Money_${monthStr}.pdf`;
+    const periodSuffix = rangeStart && rangeEnd ? `${rangeStart}_to_${rangeEnd}` : monthStr;
+    const fileName = `R_Tracking_Your_Money_${periodSuffix}.pdf`;
 
     if (Capacitor.isNativePlatform()) {
       const base64Data = pdfOutput.split(',')[1];
