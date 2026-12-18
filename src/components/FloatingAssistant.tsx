@@ -12,6 +12,7 @@ interface FloatingAssistantProps {
   open: boolean;
   onClose: () => void;
   incomeCategories: string[];
+  monthStartDay: number;
   onAddTransaction: (transaction: Transaction) => void;
   onSetBudget: (category: string, amountPaise: number) => void;
   onDeleteLastTransaction: () => boolean;
@@ -19,7 +20,7 @@ interface FloatingAssistantProps {
 interface ChatMessage { role: 'user' | 'assistant'; text: string; }
 
 export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({
-  transactions, currency, language, budgets, expenseCategories, incomeCategories, open, onClose, onAddTransaction, onSetBudget, onDeleteLastTransaction,
+  transactions, currency, language, budgets, expenseCategories, incomeCategories, monthStartDay, open, onClose, onAddTransaction, onSetBudget, onDeleteLastTransaction,
 }) => {
   const [message, setMessage] = useState('');
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
@@ -53,7 +54,7 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({
       setMessage('');
       return;
     }
-    const result = answerMoneyQuestion(trimmed, transactions, budgets, expenseCategories, currency, language, lastContext);
+    const result = answerMoneyQuestion(trimmed, transactions, budgets, expenseCategories, currency, language, lastContext, new Date(), monthStartDay);
     setLastContext(result.context);
     setChatMessages((previous) => [...previous, { role: 'user', text: trimmed }, { role: 'assistant', text: result.answer }]);
     setMessage('');
