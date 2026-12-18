@@ -161,6 +161,38 @@ Object.assign(words.mr, {
   'Privacy & About':'गोपनीयता आणि माहिती','Track your Mony v1.0.0':'तुमचे पैसे ट्रॅक करा v1.0.0',
 });
 
+
+Object.assign(words.hi, {
+  'Enter a unique category name.':'श्रेणी का अलग नाम दर्ज करें।','Category updated.':'श्रेणी अपडेट हो गई।','Could not read CSV file.':'CSV फ़ाइल पढ़ी नहीं जा सकी।','Data restored successfully!':'डेटा सफलतापूर्वक पुनर्स्थापित हुआ!',
+  'Could not save changes on this device. Check available storage and try again.':'इस डिवाइस पर बदलाव सहेजे नहीं जा सके। उपलब्ध स्टोरेज जांचें और फिर प्रयास करें।',
+  'Enter your name':'अपना नाम दर्ज करें','Show running balance in transaction history':'लेन-देन इतिहास में रनिंग बैलेंस दिखाएं','Rename expense category':'खर्च श्रेणी का नाम बदलें','Rename income category':'आय श्रेणी का नाम बदलें',
+  'Filter by category':'श्रेणी के अनुसार फ़िल्टर करें','Edit transaction':'लेन-देन संपादित करें','Delete transaction':'लेन-देन हटाएं','Go back':'वापस जाएं','Close assistant':'सहायक बंद करें','Send message':'संदेश भेजें',
+  'Assistant chat':'सहायक चैट','Review and confirm below. Nothing is saved without your approval.':'नीचे जांचकर पुष्टि करें। आपकी अनुमति के बिना कुछ भी सेव नहीं होगा।',
+  'Hi! Ask me about your expenses or budget.':'नमस्ते! अपने खर्च या बजट के बारे में पूछें।','Confirm action':'कार्रवाई की पुष्टि करें','Action cancelled.':'कार्रवाई रद्द कर दी गई।',
+  'Confirmed. The action was applied.':'पुष्टि हो गई। कार्रवाई लागू कर दी गई।','No transaction was found to delete.':'हटाने के लिए कोई लेन-देन नहीं मिला।','RECOMMENDED QUESTIONS':'सुझाए गए सवाल',
+  'Type a message...':'संदेश लिखें...','Local smart engine • App data':'स्थानीय स्मार्ट इंजन • ऐप डेटा','Clear chat history?':'चैट इतिहास साफ़ करें?',
+  'Your transactions will stay safe.':'आपके लेन-देन सुरक्षित रहेंगे।','Send message':'संदेश भेजें','Close assistant':'सहायक बंद करें',
+  '₹ — INR (Indian Rupee)':'₹ — INR (भारतीय रुपया)','$ — USD (US Dollar)':'$ — USD (अमेरिकी डॉलर)','€ — EUR (Euro)':'€ — EUR (यूरो)','£ — GBP (British Pound)':'£ — GBP (ब्रिटिश पाउंड)',
+  '¥ — JPY (Japanese Yen)':'¥ — JPY (जापानी येन)','د.إ — AED (UAE Dirham)':'د.إ — AED (यूएई दिरहम)','C$ — CAD (Canadian Dollar)':'C$ — CAD (कनाडाई डॉलर)',
+  'A$ — AUD (Australian Dollar)':'A$ — AUD (ऑस्ट्रेलियाई डॉलर)','CHF — Swiss Franc':'CHF — स्विस फ़्रैंक','S$ — SGD (Singapore Dollar)':'S$ — SGD (सिंगापुर डॉलर)',
+  'English':'अंग्रेज़ी','Hindi':'हिंदी','Marathi':'मराठी',
+});
+Object.assign(words.mr, {
+  'Enter a unique category name.':'श्रेणीचे वेगळे नाव लिहा.','Category updated.':'श्रेणी अपडेट झाली.','Could not read CSV file.':'CSV फाइल वाचता आली नाही.','Data restored successfully!':'डेटा यशस्वीपणे पुनर्संचयित झाला!',
+  'Could not save changes on this device. Check available storage and try again.':'या डिव्हाइसवर बदल जतन करता आले नाहीत. उपलब्ध स्टोरेज तपासून पुन्हा प्रयत्न करा.',
+  'Enter your name':'तुमचे नाव लिहा','Show running balance in transaction history':'व्यवहार इतिहासात चालू शिल्लक दाखवा','Rename expense category':'खर्चाच्या श्रेणीचे नाव बदला','Rename income category':'उत्पन्नाच्या श्रेणीचे नाव बदला',
+  'Filter by category':'श्रेणीनुसार फिल्टर करा','Edit transaction':'व्यवहार संपादित करा','Delete transaction':'व्यवहार हटवा','Go back':'मागे जा','Close assistant':'सहाय्यक बंद करा','Send message':'संदेश पाठवा',
+  'Assistant chat':'सहाय्यक चॅट','Review and confirm below. Nothing is saved without your approval.':'खाली तपासून पुष्टी करा. तुमच्या परवानगीशिवाय काहीही जतन होणार नाही.',
+  'Hi! Ask me about your expenses or budget.':'नमस्कार! तुमच्या खर्चाबद्दल किंवा बजेटबद्दल विचारा.','Confirm action':'कृतीची पुष्टी करा','Action cancelled.':'कृती रद्द केली.',
+  'Confirmed. The action was applied.':'पुष्टी झाली. कृती लागू केली.','No transaction was found to delete.':'हटवण्यासाठी व्यवहार सापडला नाही.','RECOMMENDED QUESTIONS':'सुचवलेले प्रश्न',
+  'Type a message...':'संदेश लिहा...','Local smart engine • App data':'स्थानिक स्मार्ट इंजिन • ॲप डेटा','Clear chat history?':'चॅट इतिहास साफ करायचा?',
+  'Your transactions will stay safe.':'तुमचे व्यवहार सुरक्षित राहतील.','Send message':'संदेश पाठवा','Close assistant':'सहाय्यक बंद करा',
+  '₹ — INR (Indian Rupee)':'₹ — INR (भारतीय रुपया)','$ — USD (US Dollar)':'$ — USD (अमेरिकन डॉलर)','€ — EUR (Euro)':'€ — EUR (युरो)','£ — GBP (British Pound)':'£ — GBP (ब्रिटिश पाउंड)',
+  '¥ — JPY (Japanese Yen)':'¥ — JPY (जपानी येन)','د.إ — AED (UAE Dirham)':'د.إ — AED (यूएई दिरहम)','C$ — CAD (Canadian Dollar)':'C$ — CAD (कॅनेडियन डॉलर)',
+  'A$ — AUD (Australian Dollar)':'A$ — AUD (ऑस्ट्रेलियन डॉलर)','CHF — Swiss Franc':'CHF — स्विस फ्रँक','S$ — SGD (Singapore Dollar)':'S$ — SGD (सिंगापूर डॉलर)',
+  'English':'इंग्रजी','Hindi':'हिंदी','Marathi':'मराठी',
+});
+
 function translateText(text: string, language: Language): string {
   if (language === 'en') return text;
   const dictionary = words[language];
