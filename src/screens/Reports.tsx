@@ -63,7 +63,7 @@ export const Reports: React.FC<ReportsProps> = ({
     const t = calculateMonthTotals(transactions, m, monthStartDay);
     return {
       monthStr: m,
-      label: formatMonthName(m).split(' ')[0], // e.g. "December" -> "December" or short
+      label: formatMonthName(m, language).split(' ')[0], // e.g. "December" -> "December" or short
       income: t.totalIncomePaise,
       expense: t.totalExpensePaise,
     };
