@@ -13,9 +13,10 @@ interface HomeProps {
   onNavigate: (screen: 'transactions' | 'add' | 'reports' | 'budgets' | 'settings', editId?: string) => void;
   currency: string;
   numberFormat: 'indian' | 'international';
+  userName?: string;
 }
 
-export const Home: React.FC<HomeProps> = ({ transactions, currentMonth, onMonthChange, onNavigate, currency, numberFormat }) => {
+export const Home: React.FC<HomeProps> = ({ transactions, currentMonth, onMonthChange, onNavigate, currency, numberFormat, userName }) => {
   const totals = calculateMonthTotals(transactions, currentMonth);
   const breakdown = calculateCategoryBreakdown(transactions, currentMonth, 'expense');
   const recent = transactions.filter((t) => t.date.startsWith(currentMonth)).sort((a,b) => b.date.localeCompare(a.date)).slice(0,4);
@@ -33,10 +34,10 @@ export const Home: React.FC<HomeProps> = ({ transactions, currentMonth, onMonthC
           </div>
           <div className="flex items-center gap-2">
             <button onClick={() => onNavigate('settings')} aria-label="Settings" className="rounded-full border border-sky-300/25 bg-slate-900/70 p-3 text-sky-200"><Settings className="h-5 w-5"/></button>
-            <div aria-label="Profile" className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-cyan-300/70 bg-gradient-to-br from-violet-600/40 to-sky-500/30 text-cyan-100 shadow-[0_0_18px_rgba(34,211,238,.22)]"><Wallet className="h-6 w-6"/></div>
+            
           </div>
         </div>
-        <p className="mt-3 text-xl font-semibold tracking-tight text-white">Hello, <span className="text-cyan-300">Rider!</span> <span aria-hidden="true">👋</span></p>
+        <p className="mt-3 text-xl font-semibold tracking-tight text-white">Hello{userName?.trim() ? `, ${userName.trim()}` : ''} <span aria-hidden="true">👋</span></p>
       </header>
       <div className="flex items-center justify-between rounded-xl border border-sky-400/20 bg-[#0b1830] px-3 py-2">
         <button onClick={() => onMonthChange(getPreviousMonth(currentMonth))} aria-label="Previous month" className="rounded-lg p-2 text-sky-300"><ChevronLeft/></button>
@@ -50,7 +51,7 @@ export const Home: React.FC<HomeProps> = ({ transactions, currentMonth, onMonthC
         <div className="absolute bottom-3 right-4 rotate-[-12deg] text-cyan-300/50"><Wallet className="h-14 w-14"/></div>
         <p className="relative mt-2 text-[10px] text-cyan-100/70">Your monthly financial snapshot</p>
       </section>
-      <div className="rider-income-expense-grid grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3">
         <section className="rider-income-card flex min-h-[142px] flex-col justify-between rounded-2xl border p-3.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold tracking-wide text-emerald-100">TOTAL INCOME</span>
