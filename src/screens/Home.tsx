@@ -38,12 +38,12 @@ export const Home: React.FC<HomeProps> = ({ transactions, currentMonth, onMonthC
           </div>
         </div>
         <p className="mt-3 text-xl font-semibold tracking-tight text-white">Hello{userName?.trim() ? `, ${userName.trim()}` : ''} <span aria-hidden="true">👋</span></p>
+        <div className="mt-3 flex items-center justify-between gap-3 border-t border-sky-200/10 pt-2">
+          <button onClick={() => onMonthChange(getPreviousMonth(currentMonth))} aria-label="Previous month" className="rounded-lg p-2 text-sky-300"><ChevronLeft/></button>
+          <div className="text-center"><p className="text-[10px] uppercase tracking-widest text-slate-400">Monthly overview</p><h2 className="text-sm font-bold text-white">{formatMonthName(currentMonth)}</h2></div>
+          <button onClick={() => onMonthChange(getNextMonth(currentMonth))} aria-label="Next month" className="rounded-lg p-2 text-sky-300"><ChevronRight/></button>
+        </div>
       </header>
-      <div className="flex items-center justify-between rounded-xl border border-sky-400/20 bg-[#0b1830] px-3 py-2">
-        <button onClick={() => onMonthChange(getPreviousMonth(currentMonth))} aria-label="Previous month" className="rounded-lg p-2 text-sky-300"><ChevronLeft/></button>
-        <div className="text-center"><p className="text-[10px] uppercase tracking-widest text-slate-400">Monthly overview</p><h2 className="text-sm font-bold text-white">{formatMonthName(currentMonth)}</h2></div>
-        <button onClick={() => onMonthChange(getNextMonth(currentMonth))} aria-label="Next month" className="rounded-lg p-2 text-sky-300"><ChevronRight/></button>
-      </div>
       <section className="rider-balance-card relative overflow-hidden rounded-2xl border border-cyan-400/60 bg-gradient-to-br from-[#063b65] via-[#102c57] to-[#101c43] p-5 shadow-[0_0_25px_rgba(0,184,255,.17)]">
         <div className="absolute -right-5 -top-7 h-32 w-32 rounded-full bg-cyan-300/10 blur-2xl"/>
         <div className="relative flex items-center justify-between"><p className="text-xs font-semibold text-cyan-100">Total Balance</p><Eye className="h-4 w-4 text-cyan-200"/></div>
