@@ -3,6 +3,7 @@
  */
 import React, { useState } from 'react';
 import { Transaction } from '../utils/storage';
+import { Localized } from '../utils/i18n';
 import { calculateMonthTotals, calculateCategoryBreakdown } from '../logic/totals';
 import { formatMonthName, getPreviousMonth, getNextMonth, getPastMonths, isDateInMonth } from '../logic/dates';
 import { formatCurrency } from '../logic/money';
@@ -18,6 +19,7 @@ interface ReportsProps {
   currency: string;
   numberFormat: 'indian' | 'international';
   monthStartDay?: number;
+  language: 'en' | 'hi' | 'mr';
 }
 
 export const Reports: React.FC<ReportsProps> = ({
@@ -27,6 +29,7 @@ export const Reports: React.FC<ReportsProps> = ({
   currency,
   numberFormat,
   monthStartDay = 1,
+  language,
 }) => {
   const [loadingAction, setLoadingAction] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
@@ -85,6 +88,7 @@ export const Reports: React.FC<ReportsProps> = ({
   };
 
   return (
+    <Localized language={language}>
     <div className="rider-screen rider-reports space-y-5 pb-24">
       <div className="relative overflow-hidden rounded-3xl border border-sky-400/20 bg-gradient-to-br from-[#153451] via-[#102943] to-[#0b1729] p-5 shadow-xl shadow-sky-950/20"><div className="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-sky-400/10 blur-2xl" /><p className="text-[10px] font-bold uppercase tracking-[0.22em] text-sky-300">RIDER • FINANCIAL INSIGHTS</p><h2 className="mt-2 text-2xl font-black tracking-tight text-white">Your Reports</h2><p className="mt-1 text-xs text-slate-300">Understand income, expenses and spending trends.</p></div>
       <section className="rounded-xl border border-sky-400/20 bg-[#0b1830] p-3 space-y-3">
@@ -285,5 +289,6 @@ export const Reports: React.FC<ReportsProps> = ({
         )}
       </div>
     </div>
+    </Localized>
   );
 };
