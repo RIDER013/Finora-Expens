@@ -1,4 +1,4 @@
-# R Tracking Your Money
+# RIDER Track your Mony
 
 An offline-first personal money tracker built with React, Vite, TypeScript, Tailwind CSS, and Capacitor for Android.
 
@@ -22,7 +22,7 @@ npm run build
 
 ## Android
 The Capacitor app identity is configured in `capacitor.config.json`:
-- App name: **R Tracking Your Money**
+- App name: **RIDER Track your Mony**
 - App ID: `com.rider.rtrackingyourmoney`
 
 To prepare the Android project and build:
