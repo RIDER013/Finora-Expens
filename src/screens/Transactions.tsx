@@ -5,12 +5,13 @@ import React, { useState } from 'react';
 import { Transaction } from '../utils/storage';
 import { formatCurrency } from '../logic/money';
 import { CategoryIcon } from '../components/CategoryIcon';
-import { Search, Filter, Trash2, Edit2, ArrowUpRight, ArrowDownRight, Calendar, AlertTriangle, X } from 'lucide-react';
+import { Search, Filter, Trash2, Edit2, ArrowUpRight, ArrowDownRight, Calendar, AlertTriangle, X, Plus } from 'lucide-react';
 
 interface TransactionsProps {
   transactions: Transaction[];
   onDeleteTransaction: (id: string) => void;
   onEditTransaction: (id: string) => void;
+  onAddTransaction: () => void;
   expenseCategories: string[];
   incomeCategories: string[];
   currency: string;
@@ -21,6 +22,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
   transactions,
   onDeleteTransaction,
   onEditTransaction,
+  onAddTransaction,
   expenseCategories,
   incomeCategories,
   currency,
@@ -69,7 +71,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
 
   return (
     <div className="rider-screen rider-history space-y-5 pb-24">
-      <div className="relative overflow-hidden rounded-3xl border border-sky-400/20 bg-gradient-to-br from-[#142943] via-[#10233b] to-[#0b1729] p-5 shadow-xl shadow-sky-950/20"><div className="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-sky-400/10 blur-2xl" /><p className="text-[10px] font-bold uppercase tracking-[0.22em] text-sky-300">RIDER • MONEY ACTIVITY</p><div className="mt-2 flex items-end justify-between gap-3"><div><h2 className="text-2xl font-black tracking-tight text-white">Transaction History</h2><p className="mt-1 text-xs text-slate-300">Search, filter and manage every transaction.</p></div><span className="rounded-2xl border border-sky-300/20 bg-sky-300/10 px-3 py-2 text-center"><strong className="block text-lg text-sky-300">{transactions.length}</strong><span className="text-[9px] uppercase tracking-wider text-slate-300">Records</span></span></div></div>
+      <div className="relative overflow-hidden rounded-3xl border border-sky-400/20 bg-gradient-to-br from-[#142943] via-[#10233b] to-[#0b1729] p-5 shadow-xl shadow-sky-950/20"><div className="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-sky-400/10 blur-2xl" /><p className="text-[10px] font-bold uppercase tracking-[0.22em] text-sky-300">RIDER • MONEY ACTIVITY</p><div className="mt-2 flex items-end justify-between gap-3"><div><h2 className="text-2xl font-black tracking-tight text-white">Transaction History</h2><p className="mt-1 text-xs text-slate-300">Search, filter and manage every transaction.</p></div><div className="flex shrink-0 flex-col items-end gap-2"><span className="rounded-2xl border border-sky-300/20 bg-sky-300/10 px-3 py-2 text-center"><strong className="block text-lg text-sky-300">{transactions.length}</strong><span className="text-[9px] uppercase tracking-wider text-slate-300">Records</span></span><button type="button" onClick={onAddTransaction} className="inline-flex items-center gap-1 rounded-xl border border-sky-300/30 bg-sky-400/15 px-3 py-2 text-xs font-bold text-sky-200 transition hover:bg-sky-400/25 active:scale-95"><Plus className="h-3.5 w-3.5" />Add</button></div></div></div>
       <div className="grid grid-cols-3 gap-2">
         <div className="rounded-xl border border-sky-400/30 bg-gradient-to-br from-[#102b55] to-[#101b3a] p-3"><p className="text-[9px] font-semibold uppercase tracking-wide text-slate-400">Showing</p><p className="mt-1 text-xl font-black text-cyan-300">{filtered.length}</p><p className="text-[9px] text-slate-400">transactions</p></div>
         <div className="rounded-xl border border-emerald-400/30 bg-gradient-to-br from-[#073d3b] to-[#0b2635] p-3"><p className="text-[9px] font-semibold uppercase tracking-wide text-slate-400">Income</p><p className="mt-1 text-sm font-black text-emerald-300">{formatCurrency(filtered.filter(t=>t.type==='income').reduce((sum,t)=>sum+t.amountPaise,0),currency,numberFormat)}</p></div>
