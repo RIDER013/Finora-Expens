@@ -63,8 +63,15 @@ export function getNextMonth(monthStr: string): string {
   return `${newYear}-${String(newMonth).padStart(2, '0')}`;
 }
 
-export function isDateInMonth(dateStr: string, monthStr: string): boolean {
-  return dateStr.startsWith(monthStr);
+export function isDateInMonth(dateStr: string, monthStr: string, startDay = 1): boolean {
+  const { year, month, day } = parseDateString(dateStr);
+  let effectiveYear = year;
+  let effectiveMonth = month;
+  if (day < Math.max(1, Math.min(28, startDay))) {
+    effectiveMonth -= 1;
+    if (effectiveMonth < 1) { effectiveMonth = 12; effectiveYear -= 1; }
+  }
+  return `${effectiveYear}-${String(effectiveMonth).padStart(2, '0')}` === monthStr;
 }
 
 export function getPastMonths(count: number, currentMonthStr: string): string[] {
