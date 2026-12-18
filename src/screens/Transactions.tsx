@@ -67,7 +67,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
   const sortedDates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
 
   return (
-    <div className="rider-screen rider-history space-y-4 pb-24">
+    <div className="rider-screen rider-history space-y-5 pb-24">\n      <div className="relative overflow-hidden rounded-3xl border border-sky-400/20 bg-gradient-to-br from-[#142943] via-[#10233b] to-[#0b1729] p-5 shadow-xl shadow-sky-950/20"><div className="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-sky-400/10 blur-2xl" /><p className="text-[10px] font-bold uppercase tracking-[0.22em] text-sky-300">RIDER • MONEY ACTIVITY</p><div className="mt-2 flex items-end justify-between gap-3"><div><h2 className="text-2xl font-black tracking-tight text-white">Transaction History</h2><p className="mt-1 text-xs text-slate-300">Search, filter and manage every transaction.</p></div><span className="rounded-2xl border border-sky-300/20 bg-sky-300/10 px-3 py-2 text-center"><strong className="block text-lg text-sky-300">{transactions.length}</strong><span className="text-[9px] uppercase tracking-wider text-slate-300">Records</span></span></div></div>
       {/* Search Bar */}
       <div className="relative">
         <Search className="absolute left-3.5 top-3.5 w-4 h-4 text-[var(--color-text-muted)]" />
@@ -143,7 +143,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
                 {grouped[date].map((t) => (
                   <div
                     key={t.id}
-                    className="bg-[var(--color-surface-card)] p-4 rounded-[var(--radius-card)] shadow-[var(--shadow-sm)] border border-[var(--color-border)] flex items-center justify-between gap-3"
+                    className="bg-gradient-to-br from-[#142943] to-[#0d1b30] p-4 rounded-3xl shadow-lg shadow-sky-950/15 border border-sky-400/15 flex items-center justify-between gap-3"
                   >
                     <div className="flex items-center space-x-3 min-w-0">
                       <div
