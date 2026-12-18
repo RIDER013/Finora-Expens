@@ -16,10 +16,9 @@ const shiftDays = (date: Date, amount: number): Date => {
   next.setDate(next.getDate() + amount);
   return next;
 };
-const getRange = (period: AssistantPeriod, now: Date = new Date()): DateRange => {
+const getRange = (period: AssistantPeriod, now: Date = new Date(), monthStartDay = 1): DateRange => {
   const today = toDateString(now);
-  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-  const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  const startDay = Math.max(1, Math.min(28, Math.floor(monthStartDay) || 1));
   if (period === 'all-time') return { start: '0000-01-01', end: '9999-12-31', label: 'all time' };
   if (period === 'today') return { start: today, end: today, label: 'today' };
   if (period === 'yesterday') {
@@ -33,12 +32,14 @@ const getRange = (period: AssistantPeriod, now: Date = new Date()): DateRange =>
     const end = period === 'this-week' ? shiftDays(thisMonday, 6) : shiftDays(thisMonday, -1);
     return { start: toDateString(start), end: toDateString(end), label: period === 'this-week' ? 'this week' : 'last week' };
   }
-  if (period === 'last-month') {
-    const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-    const end = new Date(now.getFullYear(), now.getMonth(), 0);
-    return { start: toDateString(start), end: toDateString(end), label: 'last month' };
+  if (period === 'last-month' || period === 'this-month') {
+    const start = new Date(now.getFullYear(), now.getMonth(), startDay);
+    if (now.getDate() < startDay) start.setMonth(start.getMonth() - 1);
+    if (period === 'last-month') start.setMonth(start.getMonth() - 1);
+    const end = new Date(start.getFullYear(), start.getMonth() + 1, startDay - 1);
+    return { start: toDateString(start), end: toDateString(end), label: period === 'last-month' ? 'last month' : 'this month' };
   }
-  return { start: toDateString(monthStart), end: toDateString(monthEnd), label: 'this month' };
+  return { start: today, end: today, label: 'this month' };
 };
 
 const escapeRegex = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -144,6 +145,7 @@ export function answerMoneyQuestion(
   language: 'en' | 'hi' | 'mr',
   previousContext?: AssistantContext | null,
   now: Date = new Date(),
+  monthStartDay = 1,
 ): { answer: string; context: AssistantContext | null } {
   const isHindi = language === 'hi';
   const isMarathi = language === 'mr';
@@ -154,9 +156,9 @@ export function answerMoneyQuestion(
   const greeting = hasWholeWord(normalized, ['hi', 'hello', 'hey', 'namaste', 'namaskar', 'नमस्ते', 'हेलो']);
 
 
-  const allSelected = transactions.filter((item) => item.date >= getRange('this-month', now).start && item.date <= getRange('this-month', now).end);
+  const allSelected = transactions.filter((item) => item.date >= getRange('this-month', now, monthStartDay).start && item.date <= getRange('this-month', now, monthStartDay).end);
   const monthExpense = allSelected.filter((item) => item.type === 'expense').reduce((total, item) => total + item.amountPaise, 0);
-  const lastMonthRange = getRange('last-month', now);
+  const lastMonthRange = getRange('last-month', now, monthStartDay);
   const lastMonthItems = transactions.filter((item) => item.date >= lastMonthRange.start && item.date <= lastMonthRange.end);
   const lastMonthExpense = lastMonthItems.filter((item) => item.type === 'expense').reduce((total, item) => total + item.amountPaise, 0);
   if (hasWholeWord(normalized, ['recurring', 'repeat', 'recurring list', 'पुनरावर्ती', 'नियमित व्यवहार', 'आवर्ती'])) {
@@ -175,13 +177,15 @@ export function answerMoneyQuestion(
     return { answer: ranked.length ? ranked.map(([category, amount], index) => (index+1)+'. '+category+' · '+formatMoney(amount,currency)).join('\n') : (isMarathi ? 'या महिन्यात खर्च नाही.' : 'No expenses this month.'), context: previousContext ?? null };
   }
   if (/daily average|average per day|दररोजची सरासरी|रोजची सरासरी/iu.test(normalized)) {
-    const dayCount = Math.max(1, now.getDate());
+    const monthRange = getRange('this-month', now, monthStartDay);
+    const dayCount = Math.max(1, Math.floor((now.getTime() - new Date(monthRange.start + 'T00:00:00').getTime()) / 86400000) + 1);
     return { answer: (isMarathi ? 'या महिन्यातील दररोजचा सरासरी खर्च: ' : isHindi ? 'इस महीने का दैनिक औसत खर्च: ' : 'Daily average expense this month: ') + formatMoney(Math.round(monthExpense/dayCount), currency), context: previousContext ?? null };
   }
   if (/per.day.*budget|budget.*per.day|दररोज.*बजेट|रोज.*शिल्लक/iu.test(normalized)) {
     const totalBudget = Object.values(budgets).reduce((total, amount) => total + amount, 0);
     const remaining = Math.max(0, totalBudget - monthExpense);
-    const daysLeft = Math.max(1, new Date(now.getFullYear(), now.getMonth()+1, 0).getDate() - now.getDate() + 1);
+    const cycleRange = getRange('this-month', now, monthStartDay);
+    const daysLeft = Math.max(1, Math.floor((new Date(cycleRange.end + 'T00:00:00').getTime() - now.getTime()) / 86400000) + 1);
     return { answer: (isMarathi ? 'उरलेल्या बजेटनुसार दररोज वापरता येणारी रक्कम: ' : 'Suggested remaining daily budget: ') + formatMoney(Math.floor(remaining/daysLeft), currency) + ' (' + daysLeft + ' days left).', context: previousContext ?? null };
   }
   if (/compare.*last month|last month.*compare|मागील महिन्याशी तुलना|मागील महिन्याची तुलना/iu.test(normalized)) {
@@ -208,7 +212,7 @@ export function answerMoneyQuestion(
   });
   const intent: AssistantIntent | null = mentionedCategory ? 'expense' : detectedIntent ?? (detectedPeriod ? previousContext?.intent ?? null : null);
   const period = detectedPeriod ?? previousContext?.period ?? 'this-month';
-  const range = getRange(period, now);
+  const range = getRange(period, now, monthStartDay);
   const periodLabel = isHindi ? ({ today: 'आज', yesterday: 'कल', 'this-week': 'इस सप्ताह', 'last-week': 'पिछले सप्ताह', 'this-month': 'इस महीने', 'last-month': 'पिछले महीने', 'all-time': 'अब तक' } as Record<AssistantPeriod, string>)[period] : isMarathi ? ({ today: 'आज', yesterday: 'काल', 'this-week': 'या आठवड्यात', 'last-week': 'मागील आठवड्यात', 'this-month': 'या महिन्यात', 'last-month': 'मागील महिन्यात', 'all-time': 'आजपर्यंत' } as Record<AssistantPeriod, string>)[period] : range.label;
 
   if (!intent) {
@@ -231,7 +235,7 @@ export function answerMoneyQuestion(
   }
 
   if (intent === 'budget') {
-    const monthRange = getRange('this-month', now);
+    const monthRange = getRange('this-month', now, monthStartDay);
     const monthExpenses = transactions.filter((item) => item.type === 'expense' && item.date >= monthRange.start && item.date <= monthRange.end);
     const spentByCategory = new Map<string, number>();
     monthExpenses.forEach((item) => spentByCategory.set(item.category, (spentByCategory.get(item.category) ?? 0) + item.amountPaise));
