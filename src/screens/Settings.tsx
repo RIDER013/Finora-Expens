@@ -2,10 +2,9 @@
  * Settings Screen: theme, currency, number format, manage categories, backup/restore JSON, clear data, privacy note
  */
 import React, { useState, useRef } from 'react';
-import { AppData, UserSettings } from '../utils/storage';
+import { AppData, UserSettings, Transaction } from '../utils/storage';
 import { exportBackupJson, validateAndRestoreJson } from '../utils/backup';
 import { importTransactionsCsv } from '../utils/csvImport';
-import { Transaction } from '../utils/storage';
 import { APP_CONFIG } from '../config';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { Moon, Sun, Monitor, DollarSign, Hash, Tag, Download, Upload, Trash2, Shield, Info, CheckCircle2, AlertTriangle, X, Plus, Edit2, Check } from 'lucide-react';
