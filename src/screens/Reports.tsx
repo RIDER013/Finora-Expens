@@ -6,6 +6,7 @@ import { Transaction } from '../utils/storage';
 import { calculateMonthTotals, calculateCategoryBreakdown } from '../logic/totals';
 import { formatMonthName, getPreviousMonth, getNextMonth, getPastMonths } from '../logic/dates';
 import { formatCurrency } from '../logic/money';
+import { CategoryIcon } from '../components/CategoryIcon';
 import { exportMonthPdf } from '../utils/pdf';
 import { exportTransactionsCsv } from '../utils/csv';
 import { ChevronLeft, ChevronRight, FileText, Download, BarChart2, Award, ArrowUpRight, CheckCircle2, AlertCircle } from 'lucide-react';
@@ -209,7 +210,7 @@ export const Reports: React.FC<ReportsProps> = ({
                     #{idx + 1}
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-[var(--color-text-main)]">{item.category}</h4>
+                    <h4 className="flex items-center gap-2 text-sm font-bold text-[var(--color-text-main)]"><CategoryIcon category={item.category} className="h-4 w-4 text-cyan-300"/>{item.category}</h4>
                     <p className="text-xs text-[var(--color-text-muted)]">{item.percentage}% of total expenses</p>
                   </div>
                 </div>
@@ -235,7 +236,7 @@ export const Reports: React.FC<ReportsProps> = ({
             {selectedBreakdown.map((item) => (
               <div key={item.category} className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-[var(--color-text-main)]">{item.category}</span>
+                  <span className="flex items-center gap-2 font-semibold text-[var(--color-text-main)]"><CategoryIcon category={item.category} className="h-4 w-4 text-cyan-300"/>{item.category}</span>
                   <div className="space-x-3">
                     <span className="text-[var(--color-text-muted)]">{item.percentage}%</span>
                     <span className="font-bold text-[var(--color-text-main)]">
