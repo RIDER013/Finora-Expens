@@ -49,7 +49,7 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({
     <>
       {open && (
         <section className="relative fixed inset-x-0 bottom-0 z-[60] mx-auto flex h-[55vh] max-h-[75vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-2xl" aria-label="Assistant chat">
-          <header className="flex shrink-0 items-center justify-between bg-[var(--color-primary)] p-3 text-white">
+          <header className="flex shrink-0 items-center justify-between bg-sky-500 p-3 text-white">
             <div className="flex items-center gap-2">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20"><Bot className="h-5 w-5" /></span>
               <div><p className="text-sm font-bold">Rider Assistant</p><p className="text-[10px] opacity-80">{isHindi ? 'Rider सहायक' : isMarathi ? 'Rider सहाय्यक' : 'Rider Assistant'}</p></div>
@@ -93,7 +93,7 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({
           )}
         </section>
       )}
-      {!open && <button type="button" onClick={() => setOpen(true)} aria-label="Open Assistant" className="fixed bottom-24 right-4 z-[61] flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-primary)] text-white shadow-xl ring-4 ring-[var(--color-surface)] transition-transform hover:scale-105 active:scale-95"><span className="relative"><Bot className="h-7 w-7" /><Sparkles className="absolute -right-2 -top-2 h-3.5 w-3.5" /></span></button>}
+      {!open && <button type="button" onClick={() => setOpen(true)} aria-label="Open Assistant" className="fixed bottom-24 right-4 z-[61] flex h-14 w-14 items-center justify-center rounded-full bg-sky-500 text-white shadow-xl ring-4 ring-[var(--color-surface)] transition-transform hover:scale-105 active:scale-95"><span className="relative"><Bot className="h-7 w-7" /><Sparkles className="absolute -right-2 -top-2 h-3.5 w-3.5" /></span></button>}
     </>
   );
 };

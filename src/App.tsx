@@ -180,15 +180,15 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text-main)] flex flex-col antialiased selection:bg-[var(--color-primary-light)] selection:text-[var(--color-primary-text)]">
       {/* Top Header Bar */}
-      <header className="sticky top-0 z-30 bg-[var(--color-surface)]/90 backdrop-blur-md border-b border-[var(--color-border)] px-4 py-3 safe-area-top">
+      <header className="sticky top-0 z-30 bg-black text-white border-b border-neutral-800 px-4 py-3 safe-area-top">
         <div className="max-w-md mx-auto flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <h1 className="text-base font-black tracking-tight text-[var(--color-text-main)]">{APP_CONFIG.appName}</h1>
+            <h1 className="text-base font-black tracking-tight text-white">{APP_CONFIG.appName}</h1>
           </div>
           <div className="flex items-center space-x-2">
             <button
               onClick={() => setCurrentScreen('settings')}
-              className="p-2 text-[var(--color-text-main)] hover:bg-[var(--color-border-subtle)] rounded-full transition"
+              className="p-2 text-white hover:bg-neutral-800 rounded-full transition"
               aria-label="Settings"
             >
               <SettingsIcon className="w-5 h-5" />
