@@ -48,7 +48,7 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({
   const sendQuestion = (question: string) => {
     const trimmed = question.trim();
     if (!trimmed) return;
-    const action = parseAssistantCommand(trimmed, expenseCategories, incomeCategories, currency);
+    const action = parseAssistantCommand(trimmed, expenseCategories, incomeCategories, currency, new Date(), language);
     if (action) {
       setPendingAction(action);
       setChatMessages((previous) => [...previous, { role: 'user', text: trimmed }, { role: 'assistant', text: isMarathi ? 'कृती तपासून खाली Confirm करा. तुमच्या परवानगीशिवाय बदल सेव्ह होणार नाही.' : isHindi ? 'कार्रवाई जाँचकर नीचे Confirm करें। आपकी अनुमति के बिना कुछ सेव नहीं होगा।' : 'Review and confirm below. Nothing is saved without your approval.' }]);
