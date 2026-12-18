@@ -116,10 +116,6 @@ button { cursor: pointer; }
   background: linear-gradient(145deg,rgba(0,220,159,.24),rgba(5,50,75,.9)) !important;
   border-color: rgba(25,230,162,.58) !important;
 }
-.rider-home > div:nth-child(2) > div:nth-child(2) {
-  background: linear-gradient(145deg,rgba(255,61,117,.25),rgba(62,20,57,.9)) !important;
-  border-color: rgba(255,82,127,.58) !important;
-}
 .rider-home > div:nth-child(2) > div:nth-child(3) {
   background: linear-gradient(145deg,rgba(37,132,255,.28),rgba(20,31,78,.95)) !important;
   border-color: rgba(57,165,255,.58) !important;
