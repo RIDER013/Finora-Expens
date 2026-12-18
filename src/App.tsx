@@ -286,13 +286,16 @@ export default function App() {
             <span className="text-[10px]">{appData.settings.language === 'hi' ? 'इतिहास' : appData.settings.language === 'mr' ? 'इतिहास' : 'Activity'}</span>
           </button>
 
-          {/* Center Chatbot Button */}
+          {/* Center Add Transaction Button */}
           <button
-            onClick={() => setAssistantOpen(true)}
-            className="w-13 h-13 -mt-5 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-lg shadow-sky-500/30 ring-4 ring-[#081323] transition hover:scale-105 active:scale-95"
-            aria-label="Open Assistant"
+            onClick={() => {
+              setEditTxId(undefined);
+              setCurrentScreen('add');
+            }}
+            className="flex h-12 w-12 -mt-5 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-lg shadow-sky-500/30 ring-4 ring-[#081323] transition hover:scale-105 active:scale-95"
+            aria-label="Add transaction"
           >
-            <MessageSquare className="w-6 h-6" />
+            <Plus className="w-6 h-6" />
           </button>
 
           <button
@@ -316,6 +319,14 @@ export default function App() {
           </button>
         </div>
       </nav>
+      <button
+        type="button"
+        onClick={() => setAssistantOpen(true)}
+        aria-label="Open Assistant"
+        className="fixed right-4 bottom-[calc(76px+env(safe-area-inset-bottom,0px))] z-50 flex h-11 w-11 items-center justify-center rounded-full border border-sky-200/30 bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-lg shadow-sky-500/30 transition hover:scale-105 active:scale-95"
+      >
+        <MessageSquare className="h-5 w-5" />
+      </button>
       <FloatingAssistant transactions={appData.transactions} currency={currency} language={appData.settings.language ?? 'en'} budgets={appData.budgets} expenseCategories={appData.expenseCategories} open={assistantOpen} onClose={() => setAssistantOpen(false)} />
     </div>
   );
