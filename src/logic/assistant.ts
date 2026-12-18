@@ -74,7 +74,7 @@ export type AssistantPendingAction =
   | { type: 'delete-last'; description: string };
 
 const normalizeForCommand = (value: string): string =>
-  value.toLocaleLowerCase().replace(/[’']/g, '').replace(/[^\\p{L}\\p{M}\\p{N}\\s.-]/gu, ' ').replace(/\\s+/g, ' ').trim();
+  value.toLocaleLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{M}\p{N}\s.-]/gu, ' ').replace(/\s+/g, ' ').trim();
 
 export function parseAssistantCommand(
   input: string,
@@ -84,11 +84,11 @@ export function parseAssistantCommand(
   now: Date = new Date(),
 ): AssistantPendingAction | null {
   const value = normalizeForCommand(input);
-  if (/^(delete|remove)\\s+(the\\s+)?last\\s+transaction$|^(शेवटचा व्यवहार डिलीट करा|शेवटचा व्यवहार हटवा|आखिरी लेनदेन हटाओ)$/iu.test(value)) {
+  if (/^(delete|remove)\s+(the\s+)?last\s+transaction$|^(शेवटचा व्यवहार डिलीट करा|शेवटचा व्यवहार हटवा|आखिरी लेनदेन हटाओ)$/iu.test(value)) {
     return { type: 'delete-last', description: 'Delete the most recent transaction' };
   }
 
-  const budgetMatch = value.match(/^(?:set\\s+budget|budget\\s+set|बजेट\\s+सेट|बजेट\\s+ठेवा)\\s+(.+?)\\s+(\\d+(?:\\.\\d{1,2})?)$/iu);
+  const budgetMatch = value.match(/^(?:set\s+budget|budget\s+set|बजेट\s+सेट|बजेट\s+ठेवा)\s+(.+?)\s+(\d+(?:\.\d{1,2})?)$/iu);
   if (budgetMatch) {
     const category = expenseCategories.find((item) => item.toLocaleLowerCase() === budgetMatch[1].trim().toLocaleLowerCase());
     const amount = Number(budgetMatch[2]);
@@ -96,16 +96,16 @@ export function parseAssistantCommand(
     return { type: 'set-budget', category, amountPaise: Math.round(amount * 100), description: 'Set ' + category + ' budget to ' + currency + amount.toLocaleString('en-IN') };
   }
 
-  const amountMatch = value.match(/^(?:(income|expense|add|जमा|उत्पन्न|खर्च|जोडा|नोट करा)\\s+)?(\\d+(?:\\.\\d{1,2})?)\\s+(.+)$/iu);
+  const amountMatch = value.match(/^(?:(income|expense|add|जमा|उत्पन्न|खर्च|जोडा|नोट करा)\s+)?(\d+(?:\.\d{1,2})?)\s+(.+)$/iu);
   if (!amountMatch) return null;
   const command = (amountMatch[1] || '').toLocaleLowerCase();
   const amount = Number(amountMatch[2]);
   if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000) return null;
   let tail = amountMatch[3].trim();
   let date = toDateString(now);
-  if (/(?:\\s|^)(?:kal|yesterday|काल|कालचा|कालची|कल)$/iu.test(tail)) {
+  if (/(?:\s|^)(?:kal|yesterday|काल|कालचा|कालची|कल)$/iu.test(tail)) {
     date = toDateString(shiftDays(now, -1));
-    tail = tail.replace(/(?:\\s|^)(?:kal|yesterday|काल|कालचा|कालची|कल)$/iu, '').trim();
+    tail = tail.replace(/(?:\s|^)(?:kal|yesterday|काल|कालचा|कालची|कल)$/iu, '').trim();
   }
   const isIncome = /^(income|जमा|उत्पन्न)$/iu.test(command);
   const isExpense = /^(expense|add|खर्च|जोडा|नोट करा)$/iu.test(command) || !isIncome;
@@ -156,24 +156,23 @@ export function answerMoneyQuestion(
 
   const allSelected = transactions.filter((item) => item.date >= getRange('this-month', now).start && item.date <= getRange('this-month', now).end);
   const monthExpense = allSelected.filter((item) => item.type === 'expense').reduce((total, item) => total + item.amountPaise, 0);
-  const monthIncome = allSelected.filter((item) => item.type === 'income').reduce((total, item) => total + item.amountPaise, 0);
   const lastMonthRange = getRange('last-month', now);
   const lastMonthItems = transactions.filter((item) => item.date >= lastMonthRange.start && item.date <= lastMonthRange.end);
   const lastMonthExpense = lastMonthItems.filter((item) => item.type === 'expense').reduce((total, item) => total + item.amountPaise, 0);
   if (hasWholeWord(normalized, ['recurring', 'repeat', 'recurring list', 'पुनरावर्ती', 'नियमित व्यवहार', 'आवर्ती'])) {
     const series = transactions.filter((item) => !item.recurrenceSourceId && (!!item.recurrenceRule || item.repeatMonthly));
-    const answer = series.length ? series.map((item) => item.category + ' · ' + formatMoney(item.amountPaise, currency) + ' (' + (item.recurrenceRule?.frequency || 'monthly') + ')').join('\\n') : (isMarathi ? 'कोणतेही recurring व्यवहार नाहीत.' : isHindi ? 'कोई recurring लेनदेन नहीं है।' : 'No recurring transactions found.');
-    return { answer: (isMarathi ? 'Recurring व्यवहार:\\n' : isHindi ? 'Recurring लेनदेन:\\n' : 'Recurring transactions:\\n') + answer, context: previousContext ?? null };
+    const answer = series.length ? series.map((item) => item.category + ' · ' + formatMoney(item.amountPaise, currency) + ' (' + (item.recurrenceRule?.frequency || 'monthly') + ')').join('\n') : (isMarathi ? 'कोणतेही recurring व्यवहार नाहीत.' : isHindi ? 'कोई recurring लेनदेन नहीं है।' : 'No recurring transactions found.');
+    return { answer: (isMarathi ? 'Recurring व्यवहार:\n' : isHindi ? 'Recurring लेनदेन:\n' : 'Recurring transactions:\n') + answer, context: previousContext ?? null };
   }
-  if (/(biggest|largest|highest)\\s+(expense|spend)|सर्वात मोठा खर्च|मोठा खर्च/iu.test(normalized)) {
+  if (/(biggest|largest|highest)\s+(expense|spend)|सर्वात मोठा खर्च|मोठा खर्च/iu.test(normalized)) {
     const largest = allSelected.filter((item) => item.type === 'expense').sort((a,b) => b.amountPaise-a.amountPaise)[0];
     return { answer: largest ? (isMarathi ? 'या महिन्यातील सर्वात मोठा खर्च: ' : isHindi ? 'इस महीने का सबसे बड़ा खर्च: ' : 'Biggest expense this month: ') + largest.category + ' · ' + formatMoney(largest.amountPaise, currency) + ' (' + largest.date + ')' : (isMarathi ? 'या महिन्यात खर्च नोंदलेला नाही.' : 'No expenses recorded this month.'), context: previousContext ?? null };
   }
-  if (/(top\\s*3|three\\s+(top|highest)|शीर्ष\\s*3|टॉप\\s*3|तीन प्रमुख)/iu.test(normalized)) {
+  if (/(top\s*3|three\s+(top|highest)|शीर्ष\s*3|टॉप\s*3|तीन प्रमुख)/iu.test(normalized)) {
     const totals = new Map<string, number>();
     allSelected.filter((item) => item.type === 'expense').forEach((item) => totals.set(item.category, (totals.get(item.category) || 0) + item.amountPaise));
     const ranked = [...totals.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3);
-    return { answer: ranked.length ? ranked.map(([category, amount], index) => (index+1)+'. '+category+' · '+formatMoney(amount,currency)).join('\\n') : (isMarathi ? 'या महिन्यात खर्च नाही.' : 'No expenses this month.'), context: previousContext ?? null };
+    return { answer: ranked.length ? ranked.map(([category, amount], index) => (index+1)+'. '+category+' · '+formatMoney(amount,currency)).join('\n') : (isMarathi ? 'या महिन्यात खर्च नाही.' : 'No expenses this month.'), context: previousContext ?? null };
   }
   if (/daily average|average per day|दररोजची सरासरी|रोजची सरासरी/iu.test(normalized)) {
     const dayCount = Math.max(1, now.getDate());
