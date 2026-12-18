@@ -229,6 +229,14 @@ export default function App() {
     });
   };
 
+  const handleImportTransactions = (transactions: Transaction[]) => {
+    updateAndPersist((prev) => {
+      const ids = new Set(prev.transactions.map((item) => item.id));
+      const additions = transactions.filter((item) => !ids.has(item.id));
+      return { ...prev, transactions: [...additions, ...prev.transactions] };
+    });
+  };
+
   const handleRestoreData = (data: AppData) => {
     if (saveAppData(data)) {
       setAppData(data);
@@ -329,6 +337,7 @@ export default function App() {
             onUpdateCategories={handleUpdateCategories}
             onClearAllData={handleClearAllData}
             onRestoreData={handleRestoreData}
+            onImportTransactions={handleImportTransactions}
           />
         )}
       </main>
