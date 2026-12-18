@@ -67,7 +67,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
   const sortedDates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
 
   return (
-    <div className="space-y-4 pb-24">
+    <div className="rider-screen rider-history space-y-4 pb-24">
       {/* Search Bar */}
       <div className="relative">
         <Search className="absolute left-3.5 top-3.5 w-4 h-4 text-[var(--color-text-muted)]" />
