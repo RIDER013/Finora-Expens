@@ -73,8 +73,8 @@ export function validateTransaction(value: unknown): Transaction | null {
     recurrenceRule = { frequency: rule.frequency as RecurrenceRule['frequency'], ...(rule.frequency === 'custom' ? { intervalDays: Number(rule.intervalDays) } : {}) };
   }
   if (item.recurrenceSourceId !== undefined && typeof item.recurrenceSourceId !== 'string') return null;
-  if (item.recurrenceEndDate !== undefined && (typeof item.recurrenceEndDate !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(item.recurrenceEndDate))) return null;
-  const skippedRecurrenceDates = Array.isArray(item.skippedRecurrenceDates) ? item.skippedRecurrenceDates.filter((v): v is string => typeof v === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(v)) : undefined;
+  if (item.recurrenceEndDate !== undefined && (typeof item.recurrenceEndDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(item.recurrenceEndDate))) return null;
+  const skippedRecurrenceDates = Array.isArray(item.skippedRecurrenceDates) ? item.skippedRecurrenceDates.filter((v): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) : undefined;
 
   return {
     id: item.id,
