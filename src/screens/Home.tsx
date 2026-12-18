@@ -46,7 +46,7 @@
       ];
     
       return (
-        <div className="space-y-6 pb-24">
+        <div className="rider-screen rider-home space-y-6 pb-24">
           {/* Month Selector Bar */}
           <div className="flex items-center justify-between bg-[var(--color-surface-card)] p-4 rounded-[var(--radius-card)] shadow-[var(--shadow-sm)] border border-[var(--color-border)]">
             <button
