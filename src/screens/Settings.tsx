@@ -24,6 +24,7 @@ export const Settings: React.FC<SettingsProps> = ({
   onUpdateCategories,
   onClearAllData,
   onRestoreData,
+  onImportTransactions,
 }) => {
   const [currency, setCurrency] = useState(appData.settings.currency);
   const [numberFormat, setNumberFormat] = useState(appData.settings.numberFormat);
