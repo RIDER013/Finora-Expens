@@ -38,10 +38,10 @@ export const Home: React.FC<HomeProps> = ({ transactions, currentMonth, onMonthC
           </div>
         </div>
         <p className="mt-3 text-xl font-semibold tracking-tight text-white">Hello{userName?.trim() ? `, ${userName.trim()}` : ''} <span aria-hidden="true">👋</span></p>
-        <div className="mt-2 flex items-center justify-center gap-2 border-t border-sky-200/10 pt-1">
-          <button onClick={() => onMonthChange(getPreviousMonth(currentMonth))} aria-label="Previous month" className="rounded-md p-1 text-sky-300"><ChevronLeft className="h-4 w-4"/></button>
+        <div className="mt-1 flex items-center justify-center gap-1 border-t border-sky-200/10 pt-0">
+          <button onClick={() => onMonthChange(getPreviousMonth(currentMonth))} aria-label="Previous month" className="!min-h-0 !h-6 !w-6 rounded-md p-0 text-sky-300"><ChevronLeft className="!h-3 !w-3"/></button>
           <div className="text-center"><p className="text-[10px] uppercase tracking-widest text-slate-400">Monthly overview</p><h2 className="text-sm font-bold text-white">{formatMonthName(currentMonth)}</h2></div>
-          <button onClick={() => onMonthChange(getNextMonth(currentMonth))} aria-label="Next month" className="rounded-md p-1 text-sky-300"><ChevronRight className="h-4 w-4"/></button>
+          <button onClick={() => onMonthChange(getNextMonth(currentMonth))} aria-label="Next month" className="!min-h-0 !h-6 !w-6 rounded-md p-0 text-sky-300"><ChevronRight className="!h-3 !w-3"/></button>
         </div>
       </header>
       <section className="rider-balance-card relative overflow-hidden rounded-2xl border border-cyan-400/60 bg-gradient-to-br from-[#063b65] via-[#102c57] to-[#101c43] p-5 shadow-[0_0_25px_rgba(0,184,255,.17)]">
