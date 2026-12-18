@@ -48,7 +48,7 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({
   return (
     <>
       {open && (
-        <section className="relative fixed inset-x-0 bottom-0 z-[60] mx-auto flex h-[62vh] max-h-[82vh] w-full max-w-md flex-col overflow-hidden rounded-t-[2rem] border border-sky-400/30 bg-gradient-to-b from-[#10243d] to-[#081426] shadow-[0_-18px_55px_rgba(2,132,199,.22)]" aria-label="Assistant chat">
+        <section className="rider-assistant-panel relative fixed inset-x-0 bottom-0 z-[60] mx-auto flex h-[62vh] max-h-[82vh] w-full max-w-md flex-col overflow-hidden rounded-t-[2rem] border border-sky-400/30 bg-gradient-to-b from-[#10243d] to-[#081426] shadow-[0_-18px_55px_rgba(2,132,199,.22)]" aria-label="Assistant chat">
           <header className="flex shrink-0 items-center justify-between bg-gradient-to-r from-sky-500 to-blue-600 p-3 text-white shadow-lg">
             <div className="flex items-center gap-2">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20"><Bot className="h-5 w-5" /></span>
@@ -93,7 +93,7 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({
           )}
         </section>
       )}
-      {!open && <button type="button" onClick={() => setOpen(true)} aria-label="Open Assistant" className="fixed bottom-24 right-4 z-[61] flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-xl ring-4 ring-[var(--color-surface)] transition-transform hover:scale-105 active:scale-95"><span className="relative"><Bot className="h-7 w-7" /><Sparkles className="absolute -right-2 -top-2 h-3.5 w-3.5" /></span></button>}
+      {!open && <button type="button" onClick={() => setOpen(true)} aria-label="Open Assistant" className="rider-assistant-launcher fixed bottom-24 right-4 z-[61] flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-xl ring-4 ring-[var(--color-surface)] transition-transform hover:scale-105 active:scale-95"><span className="relative"><Bot className="h-7 w-7" /><Sparkles className="absolute -right-2 -top-2 h-3.5 w-3.5" /></span></button>}
     </>
   );
 };
