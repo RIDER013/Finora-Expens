@@ -92,6 +92,8 @@ export function validateAndRestoreJson(jsonString: string): { success: boolean; 
           ? parsed.settings.numberFormat : APP_CONFIG.defaultNumberFormat,
         theme: ['light', 'dark', 'system'].includes(parsed.settings?.theme)
           ? parsed.settings.theme : APP_CONFIG.defaultTheme,
+        language: parsed.settings?.language === 'hi' || parsed.settings?.language === 'mr' ? parsed.settings.language : 'en',
+        userName: typeof parsed.settings?.userName === 'string' ? parsed.settings.userName.slice(0, 40) : '',
       },
     };
 
