@@ -207,6 +207,10 @@ export default function App() {
             transactions={appData.transactions}
             onDeleteTransaction={handleDeleteTransaction}
             onEditTransaction={handleEditTransaction}
+            onAddTransaction={() => {
+              setEditTxId(undefined);
+              setCurrentScreen('add');
+            }}
             expenseCategories={appData.expenseCategories}
             incomeCategories={appData.incomeCategories}
             currency={currency}
