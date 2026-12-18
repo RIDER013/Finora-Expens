@@ -1,268 +1,60 @@
-/**
-     * Home Screen: Month selector, totals cards, savings rate, SVG donut chart, last 5 tx
-     */
-    import React from 'react';
-    import { Transaction } from '../utils/storage';
-    import { calculateMonthTotals, calculateCategoryBreakdown, calculateOverallTotals } from '../logic/totals';
-    import { formatMonthName, getPreviousMonth, getNextMonth } from '../logic/dates';
-    import { formatCurrency } from '../logic/money';
-    import { ChevronLeft, ChevronRight, TrendingUp, TrendingDown, Wallet, ArrowUpRight, ArrowDownRight, Plus, FileText, PieChart } from 'lucide-react';
-    
-    interface HomeProps {
-      transactions: Transaction[];
-      currentMonth: string;
-      onMonthChange: (month: string) => void;
-      onNavigate: (screen: 'transactions' | 'add' | 'reports' | 'budgets' | 'settings', editId?: string) => void;
-      currency: string;
-      numberFormat: 'indian' | 'international';
-    }
-    
-    export const Home: React.FC<HomeProps> = ({
-      transactions,
-      currentMonth,
-      onMonthChange,
-      onNavigate,
-      currency,
-      numberFormat,
-    }) => {
-      const totals = calculateMonthTotals(transactions, currentMonth);
-      const overallTotals = calculateOverallTotals(transactions);
-      const expenseBreakdown = calculateCategoryBreakdown(transactions, currentMonth, 'expense');
-      
-      const monthTransactions = transactions
-        .filter((t) => t.date.startsWith(currentMonth))
-        .sort((a, b) => b.date.localeCompare(a.date));
-      const last5 = monthTransactions.slice(0, 5);
-    
-      // SVG Donut Chart calculation
-      const chartSize = 160;
-      const radius = 60;
-      const center = chartSize / 2;
-      let accumulatedAngle = 0;
-    
-      const colors = [
-        '#0f766e', '#14b8a6', '#06b6d4', '#3b82f6', '#6366f1',
-        '#8b5cf6', '#ec4899', '#f43f5e', '#f59e0b', '#84cc16'
-      ];
-    
-      return (
-        <div className="rider-screen rider-home space-y-6 pb-24">
-          {/* Month Selector Bar */}
-          <div className="flex items-center justify-between bg-[var(--color-surface-card)] p-4 rounded-[var(--radius-card)] shadow-[var(--shadow-sm)] border border-[var(--color-border)]">
-            <button
-              onClick={() => onMonthChange(getPreviousMonth(currentMonth))}
-              className="p-2 rounded-full hover:bg-[var(--color-border-subtle)] text-[var(--color-text-main)] transition"
-              aria-label="Previous Month"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-            <div className="text-center">
-              <span className="text-xs text-[var(--color-text-muted)] uppercase tracking-wider font-semibold">Active Period</span>
-              <h2 className="text-lg font-bold text-[var(--color-text-main)]">{formatMonthName(currentMonth)}</h2>
-            </div>
-            <button
-              onClick={() => onMonthChange(getNextMonth(currentMonth))}
-              className="p-2 rounded-full hover:bg-[var(--color-border-subtle)] text-[var(--color-text-main)] transition"
-              aria-label="Next Month"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
-          </div>
-    
-          {/* Financial Summary Cards */}
-          <div className="grid grid-cols-3 gap-3">
-            <div className="bg-[var(--color-surface-card)] p-3 rounded-[var(--radius-card)] shadow-[var(--shadow-sm)] border border-[var(--color-border)]">
-              <div className="flex items-center space-x-1 text-[var(--color-income)] mb-1">
-                <ArrowDownRight className="w-4 h-4" />
-                <span className="text-xs font-medium">Income</span>
-              </div>
-              <p className="text-sm sm:text-base font-bold text-[var(--color-text-main)] truncate">
-                {formatCurrency(totals.totalIncomePaise, currency, numberFormat)}
-              </p>
-            </div>
-    
-            <div className="bg-[var(--color-surface-card)] p-3 rounded-[var(--radius-card)] shadow-[var(--shadow-sm)] border border-[var(--color-border)]">
-              <div className="flex items-center space-x-1 text-[var(--color-expense)] mb-1">
-                <ArrowUpRight className="w-4 h-4" />
-                <span className="text-xs font-medium">Expense</span>
-              </div>
-              <p className="text-sm sm:text-base font-bold text-[var(--color-text-main)] truncate">
-                {formatCurrency(totals.totalExpensePaise, currency, numberFormat)}
-              </p>
-            </div>
-    
-            <div className="bg-[var(--color-surface-card)] p-3 rounded-[var(--radius-card)] shadow-[var(--shadow-sm)] border border-[var(--color-border)]">
-              <div className="flex items-center space-x-1 text-[var(--color-primary)] mb-1">
-                <Wallet className="w-4 h-4" />
-                <span className="text-xs font-medium">Balance</span>
-              </div>
-              <p className="text-sm sm:text-base font-bold text-[var(--color-text-main)] truncate">
-                {formatCurrency(totals.balancePaise, currency, numberFormat)}
-              </p>
-            </div>
-          </div>
-    
-          <div className="relative isolate overflow-hidden rounded-[var(--radius-card)] border border-sky-400/30 bg-gradient-to-br from-[#102b49] via-[#0d1b31] to-[#101e33] p-5 shadow-[0_12px_32px_rgba(2,132,199,0.16)] flex items-center justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-sky-200/80">Overall Balance · All Time</p>
-              <p className="mt-1 text-2xl font-black tracking-tight text-white">{formatCurrency(overallTotals.balancePaise, currency, numberFormat)}</p>
-              <p className="text-[10px] text-sky-100/60">Across {overallTotals.transactionCount} recorded transactions</p>
-            </div>
-            <Wallet className="h-9 w-9 text-sky-300 drop-shadow-[0_0_12px_rgba(56,189,248,0.45)]" />
-          </div>
+import React from 'react';
+import { Transaction } from '../utils/storage';
+import { calculateMonthTotals, calculateCategoryBreakdown } from '../logic/totals';
+import { formatMonthName, getPreviousMonth, getNextMonth } from '../logic/dates';
+import { formatCurrency } from '../logic/money';
+import { ChevronLeft, ChevronRight, TrendingUp, TrendingDown, Wallet, ArrowUpRight, ArrowDownRight, Plus, PieChart, Eye, Bell } from 'lucide-react';
 
-          {/* Savings Rate Card */}
-          <div className="bg-gradient-to-r from-sky-500 to-blue-700 text-white p-4 rounded-[var(--radius-card)] shadow-[0_10px_28px_rgba(14,165,233,0.22)] flex items-center justify-between">
-            <div>
-              <p className="text-xs text-sky-100 uppercase tracking-wider font-semibold">Monthly Savings Rate</p>
-              <h3 className="text-2xl font-black mt-0.5">{totals.savingsRate}%</h3>
-              <p className="text-xs text-sky-100 mt-1">
-                {totals.totalIncomePaise > 0 ? 'Saved from total monthly earnings' : 'No income recorded this month'}
-              </p>
-            </div>
-            <div className="bg-white/10 p-3 rounded-full backdrop-blur-sm">
-              <TrendingUp className="w-8 h-8 text-white" />
-            </div>
-          </div>
-    
-          {/* Expense Donut Chart Section */}
-          <div className="bg-[var(--color-surface-card)] p-5 rounded-[var(--radius-card)] shadow-[var(--shadow-sm)] border border-[var(--color-border)]">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center space-x-2">
-                <PieChart className="w-5 h-5 text-[var(--color-primary)]" />
-                <h3 className="font-bold text-[var(--color-text-main)]">Expense by Category</h3>
-              </div>
-              <button
-                onClick={() => onNavigate('reports')}
-                className="text-xs font-semibold text-[var(--color-primary)] hover:underline"
-              >
-                View Report
-              </button>
-            </div>
-    
-            {expenseBreakdown.length === 0 ? (
-              <div className="py-8 text-center text-[var(--color-text-muted)] text-sm">
-                No expenses recorded for this month.
-              </div>
-            ) : (
-              <div className="flex flex-col sm:flex-row items-center gap-6">
-                <div className="relative w-40 h-40 flex-shrink-0">
-                  <svg width={chartSize} height={chartSize} className="transform -rotate-90">
-                    {expenseBreakdown.map((item, index) => {
-                      const pct = item.percentage / 100;
-                      const strokeDasharray = `${pct * 376.99} 376.99`;
-                      const strokeDashoffset = -accumulatedAngle * 376.99;
-                      accumulatedAngle += pct;
-                      return (
-                        <circle
-                          key={item.category}
-                          cx={center}
-                          cy={center}
-                          r={radius}
-                          fill="transparent"
-                          stroke={colors[index % colors.length]}
-                          strokeWidth="28"
-                          strokeDasharray={strokeDasharray}
-                          strokeDashoffset={strokeDashoffset}
-                          className="transition-all duration-500"
-                        />
-                      );
-                    })}
-                  </svg>
-                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                    <span className="text-xs text-[var(--color-text-muted)]">Total</span>
-                    <span className="text-xs font-bold text-[var(--color-text-main)] truncate max-w-[100px]">
-                      {formatCurrency(totals.totalExpensePaise, currency, numberFormat)}
-                    </span>
-                  </div>
-                </div>
-    
-                <div className="flex-1 w-full space-y-2 max-h-40 overflow-y-auto pr-1">
-                  {expenseBreakdown.map((item, index) => (
-                    <div key={item.category} className="flex items-center justify-between text-xs">
-                      <div className="flex items-center space-x-2">
-                        <span
-                          className="w-3 h-3 rounded-full flex-shrink-0"
-                          style={{ backgroundColor: colors[index % colors.length] }}
-                        />
-                        <span className="text-[var(--color-text-main)] font-medium">{item.category}</span>
-                      </div>
-                      <div className="flex items-center space-x-3">
-                        <span className="text-[var(--color-text-muted)]">{item.percentage}%</span>
-                        <span className="font-bold text-[var(--color-text-main)]">
-                          {formatCurrency(item.amountPaise, currency, numberFormat)}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-    
-          {/* Recent Transactions */}
-          <div className="bg-[var(--color-surface-card)] p-5 rounded-[var(--radius-card)] shadow-[var(--shadow-sm)] border border-[var(--color-border)]">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-bold text-[var(--color-text-main)]">Recent Transactions</h3>
-              <button
-                onClick={() => onNavigate('transactions')}
-                className="text-xs font-semibold text-[var(--color-primary)] hover:underline"
-              >
-                See All
-              </button>
-            </div>
-    
-            {last5.length === 0 ? (
-              <div className="py-10 text-center space-y-3">
-                <div className="w-12 h-12 rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary)] flex items-center justify-center mx-auto">
-                  <Wallet className="w-6 h-6" />
-                </div>
-                <p className="text-sm font-medium text-[var(--color-text-main)]">No transactions yet</p>
-                <p className="text-xs text-[var(--color-text-muted)]">Start tracking your income and expenses easily.</p>
-                <button
-                  onClick={() => onNavigate('add')}
-                  className="mt-2 inline-flex items-center space-x-2 bg-[var(--color-primary)] text-white px-4 py-2 rounded-[var(--radius-btn)] text-sm font-semibold shadow hover:bg-[var(--color-primary-hover)] transition"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Add your first transaction</span>
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {last5.map((t) => (
-                  <div
-                    key={t.id}
-                    onClick={() => onNavigate('add', t.id)}
-                    className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-border-subtle)] hover:bg-[var(--color-border)] transition cursor-pointer"
-                  >
-                    <div className="flex items-center space-x-3">
-                      <div
-                        className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                          t.type === 'income' ? 'bg-[var(--color-income-bg)] text-[var(--color-income)]' : 'bg-[var(--color-expense-bg)] text-[var(--color-expense)]'
-                        }`}
-                      >
-                        {t.type === 'income' ? <ArrowDownRight className="w-5 h-5" /> : <ArrowUpRight className="w-5 h-5" />}
-                      </div>
-                      <div>
-                        <h4 className="text-sm font-bold text-[var(--color-text-main)]">{t.category}</h4>
-                        <p className="text-xs text-[var(--color-text-muted)]">{t.note ? t.note : t.method} • {t.date}</p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <span
-                        className={`text-sm font-bold ${
-                          t.type === 'income' ? 'text-[var(--color-income)]' : 'text-[var(--color-expense)]'
-                        }`}
-                      >
-                        {t.type === 'income' ? '+' : '-'}{formatCurrency(t.amountPaise, currency, numberFormat)}
-                      </span>
-                      <p className="text-[10px] text-[var(--color-text-muted)]">{t.method}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      );
-    };
+interface HomeProps {
+  transactions: Transaction[];
+  currentMonth: string;
+  onMonthChange: (month: string) => void;
+  onNavigate: (screen: 'transactions' | 'add' | 'reports' | 'budgets' | 'settings', editId?: string) => void;
+  currency: string;
+  numberFormat: 'indian' | 'international';
+}
+
+export const Home: React.FC<HomeProps> = ({ transactions, currentMonth, onMonthChange, onNavigate, currency, numberFormat }) => {
+  const totals = calculateMonthTotals(transactions, currentMonth);
+  const breakdown = calculateCategoryBreakdown(transactions, currentMonth, 'expense');
+  const recent = transactions.filter((t) => t.date.startsWith(currentMonth)).sort((a,b) => b.date.localeCompare(a.date)).slice(0,4);
+  const chartColors = ['#10b981','#13b9ff','#f43f75','#f6bd45','#a78bfa','#fb923c'];
+  const circumference = 2 * Math.PI * 43;
+  let offset = 0;
+
+  return (
+    <div className="rider-screen rider-home space-y-4 pb-24">
+      <div className="flex items-center justify-between px-1 pt-1">
+        <div><p className="text-2xl font-black italic tracking-tight text-[#16c8ff]">RIDER</p><p className="-mt-1 text-xs font-semibold italic text-white">Track your Mony</p></div>
+        <button onClick={() => onNavigate('settings')} aria-label="Settings" className="relative rounded-full border border-sky-400/30 bg-[#102344] p-3 text-sky-300"><Bell className="h-5 w-5"/><i className="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-500"/></button>
+      </div>
+      <div className="flex items-center justify-between rounded-xl border border-sky-400/20 bg-[#0b1830] px-3 py-2">
+        <button onClick={() => onMonthChange(getPreviousMonth(currentMonth))} aria-label="Previous month" className="rounded-lg p-2 text-sky-300"><ChevronLeft/></button>
+        <div className="text-center"><p className="text-[10px] uppercase tracking-widest text-slate-400">Monthly overview</p><h2 className="text-sm font-bold text-white">{formatMonthName(currentMonth)}</h2></div>
+        <button onClick={() => onMonthChange(getNextMonth(currentMonth))} aria-label="Next month" className="rounded-lg p-2 text-sky-300"><ChevronRight/></button>
+      </div>
+      <section className="rider-balance-card relative overflow-hidden rounded-2xl border border-cyan-400/60 bg-gradient-to-br from-[#063b65] via-[#102c57] to-[#101c43] p-5 shadow-[0_0_25px_rgba(0,184,255,.17)]">
+        <div className="absolute -right-5 -top-7 h-32 w-32 rounded-full bg-cyan-300/10 blur-2xl"/>
+        <div className="relative flex items-center justify-between"><p className="text-xs font-semibold text-cyan-100">Total Balance</p><Eye className="h-4 w-4 text-cyan-200"/></div>
+        <p className="relative mt-2 text-3xl font-black tracking-tight text-white">{formatCurrency(totals.balancePaise,currency,numberFormat)}</p>
+        <div className="absolute bottom-3 right-4 rotate-[-12deg] text-cyan-300/50"><Wallet className="h-14 w-14"/></div>
+        <p className="relative mt-2 text-[10px] text-cyan-100/70">Your monthly financial snapshot</p>
+      </section>
+      <div className="grid grid-cols-2 gap-3">
+        <section className="rounded-2xl border border-emerald-400/40 bg-gradient-to-br from-[#064b49] to-[#092b38] p-3"><div className="flex items-center gap-2 text-emerald-300"><span className="rounded-full bg-emerald-400/20 p-1.5"><ArrowDownRight className="h-4 w-4"/></span><span className="text-xs font-semibold">Income</span></div><p className="mt-2 text-lg font-black text-emerald-300">{formatCurrency(totals.totalIncomePaise,currency,numberFormat)}</p></section>
+        <section className="rounded-2xl border border-rose-400/40 bg-gradient-to-br from-[#4a203b] to-[#29182f] p-3"><div className="flex items-center gap-2 text-rose-300"><span className="rounded-full bg-rose-400/20 p-1.5"><ArrowUpRight className="h-4 w-4"/></span><span className="text-xs font-semibold">Expenses</span></div><p className="mt-2 text-lg font-black text-rose-300">{formatCurrency(totals.totalExpensePaise,currency,numberFormat)}</p></section>
+      </div>
+      <section className="rounded-2xl border border-sky-400/25 bg-[#0b1830] p-4">
+        <div className="mb-3 flex items-center justify-between"><div className="flex items-center gap-2"><PieChart className="h-4 w-4 text-cyan-300"/><h3 className="text-sm font-bold text-white">Spending Overview</h3></div><button onClick={() => onNavigate('reports')} className="text-[10px] font-semibold text-cyan-300">View all ›</button></div>
+        {breakdown.length === 0 ? <p className="py-5 text-center text-xs text-slate-400">No expenses recorded this month.</p> : <div className="flex items-center gap-4">
+          <div className="relative h-28 w-28 shrink-0"><svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">{breakdown.map((item,index)=>{const dash=item.percentage/100*circumference;const circle=<circle key={item.category} cx="50" cy="50" r="43" fill="none" stroke={chartColors[index%chartColors.length]} strokeWidth="12" strokeDasharray={`${dash} ${circumference-dash}`} strokeDashoffset={-offset}/>;offset+=dash;return circle;})}</svg><div className="absolute inset-0 flex flex-col items-center justify-center"><b className="text-lg text-white">{Math.round(breakdown.reduce((s,x)=>s+x.percentage,0))}%</b><span className="text-[9px] text-slate-400">spent</span></div></div>
+          <div className="min-w-0 flex-1 space-y-2">{breakdown.slice(0,4).map((item,index)=><div key={item.category} className="flex items-center justify-between gap-2 text-[10px]"><span className="flex min-w-0 items-center gap-2 text-slate-200"><i className="h-2 w-2 shrink-0 rounded-full" style={{background:chartColors[index%chartColors.length]}}/>{item.category}</span><b className="shrink-0 text-white">{formatCurrency(item.amountPaise,currency,numberFormat)}</b></div>)}</div>
+        </div>}
+      </section>
+      <section className="rounded-2xl border border-sky-400/25 bg-[#0b1830] p-4">
+        <div className="mb-3 flex items-center justify-between"><h3 className="text-sm font-bold text-white">Recent Transactions</h3><button onClick={() => onNavigate('transactions')} className="text-[10px] font-semibold text-cyan-300">View All ›</button></div>
+        {recent.length===0?<div className="py-6 text-center"><Wallet className="mx-auto mb-2 h-8 w-8 text-sky-400"/><p className="text-xs text-slate-400">No transactions yet</p><button onClick={()=>onNavigate('add')} className="mt-3 rounded-full bg-sky-500 px-4 py-2 text-xs font-bold text-white"><Plus className="mr-1 inline h-3 w-3"/>Add transaction</button></div>:<div className="space-y-2">{recent.map(t=><button key={t.id} onClick={()=>onNavigate('add',t.id)} className="flex w-full items-center justify-between rounded-xl bg-[#101f3c] p-3 text-left"><span className="flex min-w-0 items-center gap-3"><span className={`rounded-full p-2 ${t.type==='income'?'bg-emerald-500/15 text-emerald-400':'bg-rose-500/15 text-rose-400'}`}>{t.type==='income'?<TrendingUp className="h-4 w-4"/>:<TrendingDown className="h-4 w-4"/>}</span><span className="min-w-0"><b className="block truncate text-xs text-white">{t.category}</b><small className="text-[10px] text-slate-400">{t.note||t.method} · {t.date}</small></span></span><b className={`shrink-0 text-xs ${t.type==='income'?'text-emerald-400':'text-rose-400'}`}>{t.type==='income'?'+':'−'}{formatCurrency(t.amountPaise,currency,numberFormat)}</b></button>)}</div>}
+      </section>
+    </div>
+  );
+};
