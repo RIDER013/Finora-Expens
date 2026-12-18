@@ -69,16 +69,20 @@ export function importTransactionsCsv(csv: string, existing: Transaction[]): {
     for (const row of rows.slice(1)) {
       const value = (index: number) => index >= 0 ? (row[index] ?? '').trim() : '';
       const type = value(typeCol).toLowerCase();
-      const amount = Number(value(amountCol));
+      const rawAmount = value(amountCol);
+      const amountText = rawAmount.replace(/,/g, '').replace(/\s/g, '').replace(/^(?:₹|Rs\.?|INR)/i, '');
+      const amountValid = /^\d+(\.\d{1,2})?$/.test(amountText);
+      const amount = amountValid ? Number(amountText) : Number.NaN;
+      const amountPaise = amountValid ? Math.round(amount * 100) : 0;
       const category = value(categoryCol);
       const date = value(dateCol);
       const methodRaw = value(methodCol);
       const method = (['Cash', 'UPI', 'Card', 'Bank'].includes(methodRaw) ? methodRaw : 'Cash') as Transaction['method'];
       const note = value(noteCol);
-      if ((type !== 'income' && type !== 'expense') || !Number.isFinite(amount) || amount <= 0 || Math.round(amount * 100) !== amount * 100 || !category || category.length > 60 || !validDate(date)) {
+      if ((type !== 'income' && type !== 'expense') || !amountValid || !Number.isFinite(amount) || amount <= 0 || !category || category.length > 60 || !validDate(date)) {
         invalid += 1; continue;
       }
-      const tx = { type: type as Transaction['type'], amountPaise: Math.round(amount * 100), category, date, method, note };
+      const tx = { type: type as Transaction['type'], amountPaise, category, date, method, note };
       const key = fingerprint(tx);
       if (known.has(key)) { skipped += 1; continue; }
       known.add(key);
