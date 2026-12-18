@@ -1,5 +1,5 @@
 /**
- * R Tracking Your Money main application component.
+ * RIDER Track your Mony main application component.
  */
 import React, { useState, useEffect } from 'react';
 import { loadAppData, saveAppData, AppData, Transaction, UserSettings } from './utils/storage';
@@ -183,7 +183,7 @@ export default function App() {
       <header className="sticky top-0 z-30 bg-black text-white border-b border-neutral-800 px-4 py-3 safe-area-top">
         <div className="max-w-md mx-auto flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <h1 className="text-base font-black tracking-tight text-white">{APP_CONFIG.appName}</h1>
+            <h1 className="text-base font-black tracking-tight"><span className="text-sky-400">RIDER</span><span className="text-white"> Track your Mony</span></h1>
           </div>
           <div className="flex items-center space-x-2">
             <button
