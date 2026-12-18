@@ -82,10 +82,12 @@ export function answerMoneyQuestion(
   budgets: Record<string, number>,
   expenseCategories: string[],
   currency: string,
-  language: 'en' | 'hi',
+  language: 'en' | 'hi' | 'mr',
   previousContext?: AssistantContext | null,
   now: Date = new Date(),
 ): { answer: string; context: AssistantContext | null } {
+  const isHindi = language === 'hi';
+  const isMarathi = language === 'mr';
   const normalized = question.toLowerCase().replace(/[’']/g, '')
     .replace(/[^\p{L}\p{M}\p{N}\s-]/gu, ' ').replace(/\s+/g, ' ').trim();
   const detectedIntent = detectIntent(normalized);
@@ -94,17 +96,13 @@ export function answerMoneyQuestion(
 
   if (hasUnsupportedAction(normalized)) {
     return {
-      answer: language === 'hi'
-        ? 'मैं केवल आपके सवालों का जवाब दे सकता हूँ। नया डेटा जोड़ने के लिए ऐप का + बटन इस्तेमाल करें।'
-        : 'I can only answer questions. Use the + button in the app to add new data.',
+      answer: isHindi ? 'मैं केवल आपके सवालों का जवाब दे सकता हूँ। नया डेटा जोड़ने के लिए ऐप का + बटन इस्तेमाल करें।' : isMarathi ? 'मी फक्त तुमच्या प्रश्नांची उत्तरे देऊ शकतो. नवीन माहिती जोडण्यासाठी ॲपमधील + बटण वापरा.' : 'I can only answer questions. Use the + button in the app to add new data.',
       context: previousContext ?? null,
     };
   }
   if (greeting && !detectedIntent) {
     return {
-      answer: language === 'hi'
-        ? 'नमस्ते! आप खर्च, आय, बैलेंस, बजट या किसी अवधि के बारे में पूछ सकते हैं।'
-        : 'Hello! Ask me about expenses, income, balance, budgets, or a time period.',
+      answer: isHindi ? 'नमस्ते! आप खर्च, आय, बैलेंस, बजट या किसी अवधि के बारे में पूछ सकते हैं।' : isMarathi ? 'नमस्कार! तुम्ही खर्च, उत्पन्न, शिल्लक, बजेट किंवा एखाद्या कालावधीबद्दल विचारू शकता.' : 'Hello! Ask me about expenses, income, balance, budgets, or a time period.',
       context: previousContext ?? null,
     };
   }
@@ -116,15 +114,11 @@ export function answerMoneyQuestion(
   const intent: AssistantIntent | null = mentionedCategory ? 'expense' : detectedIntent ?? (detectedPeriod ? previousContext?.intent ?? null : null);
   const period = detectedPeriod ?? previousContext?.period ?? 'this-month';
   const range = getRange(period, now);
-  const periodLabel = language === 'hi'
-    ? ({ today: 'आज', yesterday: 'कल', 'this-week': 'इस सप्ताह', 'last-week': 'पिछले सप्ताह', 'this-month': 'इस महीने', 'last-month': 'पिछले महीने', 'all-time': 'अब तक' } as Record<AssistantPeriod, string>)[period]
-    : range.label;
+  const periodLabel = isHindi ? ({ today: 'आज', yesterday: 'कल', 'this-week': 'इस सप्ताह', 'last-week': 'पिछले सप्ताह', 'this-month': 'इस महीने', 'last-month': 'पिछले महीने', 'all-time': 'अब तक' } as Record<AssistantPeriod, string>)[period] : isMarathi ? ({ today: 'आज', yesterday: 'काल', 'this-week': 'या आठवड्यात', 'last-week': 'मागील आठवड्यात', 'this-month': 'या महिन्यात', 'last-month': 'मागील महिन्यात', 'all-time': 'आजपर्यंत' } as Record<AssistantPeriod, string>)[period] : range.label;
 
   if (!intent) {
     return {
-      answer: language === 'hi'
-        ? 'खर्च, आय, बैलेंस या बजट के बारे में पूछें।'
-        : 'Ask about expenses, income, balance, or budgets.',
+      answer: isHindi ? 'खर्च, आय, बैलेंस या बजट के बारे में पूछें।' : isMarathi ? 'खर्च, उत्पन्न, शिल्लक किंवा बजेट याबद्दल विचारा.' : 'Ask about expenses, income, balance, or budgets.',
       context: previousContext ?? null,
     };
   }
@@ -136,9 +130,7 @@ export function answerMoneyQuestion(
         && item.date >= range.start && item.date <= range.end)
       .reduce((total, item) => total + item.amountPaise, 0);
     return {
-      answer: language === 'hi'
-        ? periodLabel + ' आपने ' + mentionedCategory + ' पर ' + formatMoney(categoryExpense, currency) + ' खर्च किए।'
-        : 'You spent ' + formatMoney(categoryExpense, currency) + ' on ' + mentionedCategory + ' ' + periodLabel + '.',
+      answer: isHindi ? periodLabel + ' आपने ' + mentionedCategory + ' पर ' + formatMoney(categoryExpense, currency) + ' खर्च किए।' : isMarathi ? periodLabel + ' ' + mentionedCategory + ' वर तुमचा खर्च ' + formatMoney(categoryExpense, currency) + ' झाला.' : 'You spent ' + formatMoney(categoryExpense, currency) + ' on ' + mentionedCategory + ' ' + periodLabel + '.',
       context,
     };
   }
@@ -149,41 +141,31 @@ export function answerMoneyQuestion(
     const spentByCategory = new Map<string, number>();
     monthExpenses.forEach((item) => spentByCategory.set(item.category, (spentByCategory.get(item.category) ?? 0) + item.amountPaise));
     const configured = Object.entries(budgets);
-    if (!configured.length) return { answer: language === 'hi' ? 'इस महीने अभी कोई बजट सेट नहीं है।' : 'No category budgets are set for this month yet.', context };
+    if (!configured.length) return { answer: isHindi ? 'इस महीने अभी कोई बजट सेट नहीं है।' : isMarathi ? 'या महिन्यासाठी अजून कोणतेही बजेट सेट केलेले नाही.' : 'No category budgets are set for this month yet.', context };
     const over = configured.filter(([category, limit]) => (spentByCategory.get(category) ?? 0) > limit);
     const near = configured.filter(([category, limit]) => {
       const spent = spentByCategory.get(category) ?? 0;
       return spent <= limit && limit > 0 && spent >= limit * 0.8;
     });
     const detail = configured.map(([category, limit]) => category + ': ' + formatMoney(spentByCategory.get(category) ?? 0, currency) + ' / ' + formatMoney(limit, currency)).join('; ');
-    const answer = language === 'hi'
-      ? (over.length ? 'इस महीने बजट से ऊपर: ' + over.map(([name]) => name).join(', ') + '. ' : 'इस महीने कोई श्रेणी बजट से ऊपर नहीं है. ')
-        + (near.length ? '80% से अधिक उपयोग: ' + near.map(([name]) => name).join(', ') + '. ' : '') + 'विवरण: ' + detail
-      : (over.length ? 'Over budget this month: ' + over.map(([name]) => name).join(', ') + '. ' : 'No category is over budget this month. ')
-        + (near.length ? 'Near limit (80%+): ' + near.map(([name]) => name).join(', ') + '. ' : '') + 'Details: ' + detail;
+    const answer = isHindi ? (over.length ? 'इस महीने बजट से ऊपर: ' + over.map(([name]) => name).join(', ') + '. ' : 'इस महीने कोई श्रेणी बजट से ऊपर नहीं है. ') + (near.length ? '80% से अधिक उपयोग: ' + near.map(([name]) => name).join(', ') + '. ' : '') + 'विवरण: ' + detail : isMarathi ? (over.length ? 'या महिन्यात बजेटपेक्षा जास्त खर्च: ' + over.map(([name]) => name).join(', ') + '. ' : 'या महिन्यात कोणत्याही श्रेणीचे बजेट ओलांडलेले नाही. ') + (near.length ? '८०% पेक्षा जास्त वापर: ' + near.map(([name]) => name).join(', ') + '. ' : '') + 'तपशील: ' + detail : (over.length ? 'Over budget this month: ' + over.map(([name]) => name).join(', ') + '. ' : 'No category is over budget this month. ') + (near.length ? 'Near limit (80%+): ' + near.map(([name]) => name).join(', ') + '. ' : '') + 'Details: ' + detail;
     return { answer, context };
   }
 
   const selected = transactions.filter((item) => item.date >= range.start && item.date <= range.end);
   const totals = sum(selected);
   if (intent === 'expense') return {
-    answer: language === 'hi'
-      ? periodLabel + ' आपका कुल खर्च ' + formatMoney(totals.expense, currency) + ' है।'
-      : 'Your total expenses for ' + periodLabel + ' are ' + formatMoney(totals.expense, currency) + '.',
+    answer: isHindi ? periodLabel + ' आपका कुल खर्च ' + formatMoney(totals.expense, currency) + ' है।' : isMarathi ? periodLabel + ' तुमचा एकूण खर्च ' + formatMoney(totals.expense, currency) + ' आहे.' : 'Your total expenses for ' + periodLabel + ' are ' + formatMoney(totals.expense, currency) + '.',
     context,
   };
   if (intent === 'income') return {
-    answer: language === 'hi'
-      ? periodLabel + ' आपकी कुल आय ' + formatMoney(totals.income, currency) + ' है।'
-      : 'Your total income for ' + periodLabel + ' is ' + formatMoney(totals.income, currency) + '.',
+    answer: isHindi ? periodLabel + ' आपकी कुल आय ' + formatMoney(totals.income, currency) + ' है।' : isMarathi ? periodLabel + ' तुमचे एकूण उत्पन्न ' + formatMoney(totals.income, currency) + ' आहे.' : 'Your total income for ' + periodLabel + ' is ' + formatMoney(totals.income, currency) + '.',
     context,
   };
   if (intent === 'balance') {
     const net = totals.income - totals.expense;
     return {
-      answer: language === 'hi'
-        ? periodLabel + ' आपकी आय और खर्च का अंतर ' + formatMoney(net, currency) + ' है।'
-        : 'Your income minus expenses for ' + periodLabel + ' is ' + formatMoney(net, currency) + '.',
+      answer: isHindi ? periodLabel + ' आपकी आय और खर्च का अंतर ' + formatMoney(net, currency) + ' है।' : isMarathi ? periodLabel + ' तुमचे उत्पन्न आणि खर्च यातील फरक ' + formatMoney(net, currency) + ' आहे.' : 'Your income minus expenses for ' + periodLabel + ' is ' + formatMoney(net, currency) + '.',
       context,
     };
   }
@@ -192,10 +174,8 @@ export function answerMoneyQuestion(
   const ranked = Array.from(categoryTotals.entries()).sort((a, b) => b[1] - a[1]);
   return {
     answer: ranked.length
-      ? (language === 'hi'
-        ? periodLabel + ' सबसे ज्यादा खर्च ' + ranked[0][0] + ' में हुआ: ' + formatMoney(ranked[0][1], currency) + '।'
-        : 'Your highest spending category for ' + periodLabel + ' is ' + ranked[0][0] + ' (' + formatMoney(ranked[0][1], currency) + ').')
-      : (language === 'hi' ? periodLabel + ' कोई खर्च दर्ज नहीं है।' : 'No expenses are recorded for ' + periodLabel + '.'),
+      ? (isHindi ? periodLabel + ' सबसे ज्यादा खर्च ' + ranked[0][0] + ' में हुआ: ' + formatMoney(ranked[0][1], currency) + '।' : isMarathi ? periodLabel + ' सर्वाधिक खर्च ' + ranked[0][0] + ' या श्रेणीत झाला: ' + formatMoney(ranked[0][1], currency) + '.' : 'Your highest spending category for ' + periodLabel + ' is ' + ranked[0][0] + ' (' + formatMoney(ranked[0][1], currency) + ').')
+      : (isHindi ? periodLabel + ' कोई खर्च दर्ज नहीं है।' : isMarathi ? periodLabel + ' कोणताही खर्च नोंदवलेला नाही.' : 'No expenses are recorded for ' + periodLabel + '.'),
     context,
   };
 }
