@@ -12,7 +12,7 @@ import { Budgets } from './screens/Budgets';
 import { Reports } from './screens/Reports';
 import { Settings } from './screens/Settings';
 import { FloatingAssistant } from './components/FloatingAssistant';
-import { Home as HomeIcon, ListOrdered, Plus, PieChart, Wallet, Settings as SettingsIcon, MessageSquare } from 'lucide-react';
+import { Home as HomeIcon, ListOrdered, Plus, PieChart, Wallet, Settings as SettingsIcon } from 'lucide-react';
 
 type ScreenType = 'home' | 'transactions' | 'add' | 'budgets' | 'reports' | 'settings';
 
@@ -411,9 +411,13 @@ export default function App() {
         type="button"
         onClick={() => setAssistantOpen(true)}
         aria-label="Open Assistant"
-        className="fixed right-4 bottom-[calc(76px+env(safe-area-inset-bottom,0px))] z-50 flex h-11 w-11 items-center justify-center rounded-full border border-sky-200/30 bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-lg shadow-sky-500/30 transition hover:scale-105 active:scale-95"
+        className="fixed right-4 bottom-[calc(76px+env(safe-area-inset-bottom,0px))] z-50 flex h-12 w-12 items-center justify-center rounded-2xl border border-sky-200/30 bg-gradient-to-br from-sky-400 to-blue-600 shadow-lg shadow-sky-500/30 transition hover:scale-105 active:scale-95"
       >
-        <MessageSquare className="h-5 w-5" />
+        <span className="relative flex h-8 w-8 items-center justify-center rounded-[10px] bg-gradient-to-br from-white via-[#f7f8fa] to-[#cbd5e1] shadow-[inset_0_1px_3px_rgba(255,255,255,.95),0_2px_5px_rgba(0,0,0,.25)]">
+          <span className="absolute left-[8px] top-[10px] h-[5px] w-[4px] rounded-full bg-[#111827]" />
+          <span className="absolute right-[8px] top-[10px] h-[5px] w-[4px] rounded-full bg-[#111827]" />
+          <span className="absolute bottom-[8px] h-[5px] w-[10px] rounded-b-full border-b-2 border-[#64748b]" />
+        </span>
       </button>
       <FloatingAssistant transactions={appData.transactions} currency={currency} language={appData.settings.language ?? 'en'} budgets={appData.budgets} expenseCategories={appData.expenseCategories} incomeCategories={appData.incomeCategories} monthStartDay={appData.settings.monthStartDay ?? 1} onAddTransaction={handleSaveTransaction} onSetBudget={handleSaveBudget} onDeleteLastTransaction={handleAssistantDeleteLast} open={assistantOpen} onClose={() => setAssistantOpen(false)} />
     </div>
