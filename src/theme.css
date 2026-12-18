@@ -90,39 +90,169 @@ button, input, select, textarea, a {
 }
 
 
-/* Screen-by-screen premium RIDER styling */
-.rider-screen {
-  isolation: isolate;
-}
-.rider-screen [class*="bg-[var(--color-surface-card)]"] {
-  box-shadow: var(--shadow-sm);
-  border-color: var(--color-border);
-}
-.rider-screen h2,
-.rider-screen h3 {
-  letter-spacing: -0.025em;
-}
-.rider-screen input:not([type="checkbox"]):not([type="radio"]),
-.rider-screen select,
-.rider-screen textarea {
-  background-color: var(--color-border-subtle);
+
+
+/* ===== RIDER premium screen redesign: dark navy + electric sky blue ===== */
+[data-theme="dark"] .rider-screen {
+  --rider-card-top: #142943;
+  --rider-card-bottom: #0d1b30;
+  --rider-line: rgba(56, 189, 248, .22);
+  --rider-glow: 0 12px 30px rgba(2, 132, 199, .10);
   color: var(--color-text-main);
-  border-color: var(--color-border);
-  border-radius: var(--radius-btn);
 }
-.rider-screen input:focus,
-.rider-screen select:focus,
-.rider-screen textarea:focus {
+
+/* Give every major screen card a consistent premium surface. */
+[data-theme="dark"] .rider-screen [class*="bg-[var(--color-surface-card)]"] {
+  background: linear-gradient(145deg, var(--rider-card-top), var(--rider-card-bottom));
+  border-color: var(--rider-line);
+  box-shadow: var(--rider-glow), inset 0 1px 0 rgba(255,255,255,.025);
+}
+
+/* Screen titles and section hierarchy. */
+[data-theme="dark"] .rider-screen h2 {
+  color: #f4faff;
+  letter-spacing: -.035em;
+}
+[data-theme="dark"] .rider-screen h3,
+[data-theme="dark"] .rider-screen h4 {
+  letter-spacing: -.02em;
+}
+[data-theme="dark"] .rider-screen label {
+  letter-spacing: .055em;
+}
+
+/* Inputs: raised, readable fields with a clear focus state. */
+[data-theme="dark"] .rider-screen input:not([type="checkbox"]):not([type="radio"]),
+[data-theme="dark"] .rider-screen select,
+[data-theme="dark"] .rider-screen textarea {
+  background: #09182b;
+  color: #f1f8ff;
+  border: 1px solid #29435f;
+  border-radius: 13px;
+  min-height: 44px;
+}
+[data-theme="dark"] .rider-screen input::placeholder,
+[data-theme="dark"] .rider-screen textarea::placeholder {
+  color: #7890a9;
+}
+[data-theme="dark"] .rider-screen input:focus,
+[data-theme="dark"] .rider-screen select:focus,
+[data-theme="dark"] .rider-screen textarea:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(14,165,233,.16);
   outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px var(--color-primary-light);
 }
-[data-theme="dark"] .rider-screen button:not([class*="bg-[var(--color-primary)]"]):not([class*="bg-[var(--color-expense)]"]):not([class*="bg-[var(--color-income)]"]) {
-  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+
+/* Buttons feel like touch-friendly controls, not plain text links. */
+[data-theme="dark"] .rider-screen button {
+  transition: transform .16s ease, filter .16s ease, border-color .16s ease, background .16s ease;
 }
 [data-theme="dark"] .rider-screen button:active {
-  transform: scale(0.985);
+  transform: scale(.975);
 }
-[data-theme="dark"] .rider-screen [class*="rounded-[var(--radius-card)]"] {
-  box-shadow: var(--shadow-sm);
+[data-theme="dark"] .rider-screen button:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+/* HISTORY: search field, filter pills and transaction rows. */
+[data-theme="dark"] .rider-history > .relative input {
+  background: linear-gradient(110deg, #12263f, #0c1b30);
+  border-color: #294761;
+  min-height: 50px;
+}
+[data-theme="dark"] .rider-history > .flex.items-center.gap-2 button {
+  border: 1px solid rgba(56,189,248,.18);
+  min-height: 38px;
+}
+[data-theme="dark"] .rider-history [class*="rounded-[var(--radius-card)]"] {
+  border-color: rgba(56,189,248,.2);
+}
+[data-theme="dark"] .rider-history [class*="rounded-[var(--radius-card)]"] button {
+  min-width: 36px;
+  min-height: 36px;
+}
+
+/* ADD TRANSACTION: elevated amount panel and category chips. */
+[data-theme="dark"] .rider-add-transaction form > div {
+  border-color: rgba(56,189,248,.2);
+  box-shadow: 0 12px 28px rgba(0,0,0,.16);
+}
+[data-theme="dark"] .rider-add-transaction form > div:nth-child(2) {
+  background: radial-gradient(circle at 85% 15%, rgba(14,165,233,.2), transparent 38%), linear-gradient(145deg, #142c49, #0c1b30);
+  border-color: rgba(56,189,248,.36);
+}
+[data-theme="dark"] .rider-add-transaction form > div:nth-child(2) input {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  font-variant-numeric: tabular-nums;
+}
+[data-theme="dark"] .rider-add-transaction form > div:nth-child(2) input:focus {
+  box-shadow: none;
+}
+[data-theme="dark"] .rider-add-transaction form button[type="button"] {
+  min-height: 42px;
+}
+
+/* BUDGETS: strong summary card, category panels and progress tracks. */
+[data-theme="dark"] .rider-budgets > div:first-child {
+  background: linear-gradient(120deg, #153451, #10233b);
+  border-color: rgba(56,189,248,.3);
+}
+[data-theme="dark"] .rider-budgets > div:nth-child(2) {
+  background: radial-gradient(circle at 90% 10%, rgba(14,165,233,.18), transparent 34%), linear-gradient(145deg, #142b46, #0c1b30);
+  border-color: rgba(56,189,248,.32);
+}
+[data-theme="dark"] .rider-budgets [class*="rounded-[var(--radius-card)]"] {
+  border-color: rgba(56,189,248,.18);
+}
+[data-theme="dark"] .rider-budgets [class*="rounded-full"][class*="overflow-hidden"] {
+  background: #071426;
+}
+
+/* REPORTS: premium period selector, export actions and chart panels. */
+[data-theme="dark"] .rider-reports > div:first-child {
+  background: linear-gradient(120deg, #153451, #10233b);
+  border-color: rgba(56,189,248,.3);
+}
+[data-theme="dark"] .rider-reports > div:nth-child(2) button {
+  background: linear-gradient(145deg, #142943, #0d1b30);
+  border-color: rgba(56,189,248,.24);
+  min-height: 52px;
+}
+[data-theme="dark"] .rider-reports [class*="rounded-[var(--radius-card)]"] {
+  border-color: rgba(56,189,248,.2);
+}
+[data-theme="dark"] .rider-reports svg rect {
+  filter: drop-shadow(0 2px 5px rgba(0,0,0,.16));
+}
+
+/* SETTINGS: grouped preference rows, category chips and backup controls. */
+[data-theme="dark"] .rider-settings > div[class*="bg-[var(--color-surface-card)]"] {
+  border-color: rgba(56,189,248,.2);
+}
+[data-theme="dark"] .rider-settings > div[class*="bg-[var(--color-surface-card)]"] > h3 {
+  color: #7dd3fc;
+  font-size: .9rem;
+}
+[data-theme="dark"] .rider-settings form {
+  gap: 10px;
+}
+[data-theme="dark"] .rider-settings form button[type="submit"] {
+  background: linear-gradient(120deg, #0ea5e9, #2563eb);
+  min-height: 44px;
+}
+[data-theme="dark"] .rider-settings span[class*="rounded-full"] {
+  border-color: rgba(56,189,248,.2);
+}
+
+/* Assistant chat uses the same raised navy surfaces and blue action color. */
+[data-theme="dark"] section[aria-label="Assistant chat"] {
+  background: linear-gradient(160deg, #10243d, #091629);
+  border-color: rgba(56,189,248,.3);
+  box-shadow: 0 -16px 48px rgba(0,0,0,.42);
+}
+[data-theme="dark"] section[aria-label="Assistant chat"] form {
+  background: #0b192c;
 }
