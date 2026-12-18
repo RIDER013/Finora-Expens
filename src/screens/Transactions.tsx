@@ -28,6 +28,7 @@ export const Transactions: React.FC<TransactionsProps> = ({
   incomeCategories,
   currency,
   numberFormat,
+  showRunningBalance = false,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<'all' | 'expense' | 'income'>('all');
