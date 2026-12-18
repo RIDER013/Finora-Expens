@@ -3,6 +3,7 @@
  */
 import React, { useState, useRef } from 'react';
 import { AppData, UserSettings, Transaction } from '../utils/storage';
+import { Localized } from '../utils/i18n';
 import { exportBackupJson, validateAndRestoreJson } from '../utils/backup';
 import { importTransactionsCsv } from '../utils/csvImport';
 import { APP_CONFIG } from '../config';
@@ -184,6 +185,7 @@ export const Settings: React.FC<SettingsProps> = ({
   };
 
   return (
+    <Localized language={language}>
     <div className="rider-screen rider-settings space-y-6 pb-24 max-w-lg mx-auto">
       <div className="relative overflow-hidden rounded-3xl border border-sky-400/20 bg-gradient-to-br from-[#142943] via-[#10233b] to-[#0b1729] p-5 shadow-xl shadow-sky-950/20"><p className="text-[10px] font-bold uppercase tracking-[0.22em] text-sky-300">RIDER • PERSONALIZE</p><h2 className="mt-2 text-2xl font-black tracking-tight text-white">Settings & Preferences</h2><p className="mt-1 text-xs text-slate-300">Make the app work the way you like.</p></div>
 
@@ -537,5 +539,6 @@ export const Settings: React.FC<SettingsProps> = ({
         </div>
       )}
     </div>
+    </Localized>
   );
 };
