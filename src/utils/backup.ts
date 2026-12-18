@@ -96,6 +96,7 @@ export function validateAndRestoreJson(jsonString: string): { success: boolean; 
         userName: typeof parsed.settings?.userName === 'string' ? parsed.settings.userName.slice(0, 40) : '',
         monthStartDay: Number.isInteger(parsed.settings?.monthStartDay) && parsed.settings.monthStartDay >= 1 && parsed.settings.monthStartDay <= 28 ? parsed.settings.monthStartDay : 1,
         lastBackupAt: typeof parsed.settings?.lastBackupAt === 'string' && !Number.isNaN(Date.parse(parsed.settings.lastBackupAt)) ? parsed.settings.lastBackupAt : undefined,
+        showRunningBalance: parsed.settings?.showRunningBalance === true,
       },
     };
 
