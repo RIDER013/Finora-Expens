@@ -133,6 +133,34 @@ Object.assign(words.mr, {
   'Backup reminder: It has been 30 days or more since your last backup. Please export a backup.':'बॅकअप सूचना: शेवटच्या बॅकअपला 30 किंवा अधिक दिवस झाले आहेत. कृपया बॅकअप निर्यात करा.',
 });
 
+
+Object.assign(words.hi, {
+  'All Types':'सभी प्रकार','All Categories':'सभी श्रेणियां','Choose whether to delete only this occurrence or stop the recurring series. This action cannot be undone.':'चुनें कि केवल यह व्यवहार हटाना है या पूरी पुनरावृत्ति रोकनी है। यह कार्रवाई पूर्ववत नहीं की जा सकती।',
+  'Delete series':'पूरी श्रृंखला हटाएं','Add transaction':'लेन-देन जोड़ें','Custom interval (days)':'कस्टम अंतराल (दिन)','Due transactions are added automatically when you open the app. Duplicate dates are checked.':'ऐप खोलने पर देय व्यवहार अपने आप जोड़े जाते हैं। एक ही तारीख की दोहराई गई नोंद रोकी जाती है।',
+  '✦ Expense':'✦ खर्च','● Income':'● आय','Understand income, expenses and spending trends.':'आय, खर्च और खर्च के रुझान समझें।','RIDER • FINANCIAL INSIGHTS':'RIDER • वित्तीय जानकारी',
+  'Your Reports':'आपकी रिपोर्ट','From':'से','To':'तक','Previous Month':'पिछला महीना','Next Month':'अगला महीना',
+  'Day (Light)':'दिन (लाइट)','Dark':'डार्क','System':'सिस्टम','English':'अंग्रेज़ी','Hindi':'हिंदी','Marathi':'मराठी',
+  'LOCAL & PRIVATE':'डिवाइस पर सुरक्षित','Personal finance dashboard':'व्यक्तिगत वित्त डैशबोर्ड','Saved transactions':'सहेजे गए लेन-देन','Your categories':'आपकी श्रेणियां',
+  'Cash':'नकद','Card':'कार्ड','Bank':'बैंक','Food':'भोजन','Transport':'यातायात','Bills':'बिल','Shopping':'खरीदारी','Health':'स्वास्थ्य','Education':'शिक्षा','Rent':'किराया','Entertainment':'मनोरंजन','Salary':'वेतन','Business':'व्यवसाय','Gift':'उपहार','Other':'अन्य',
+  'income':'आय','expense':'खर्च','RIDER • PERSONALIZE':'RIDER • व्यक्तिगत बनाएं',
+  'Settings & Preferences':'सेटिंग्स और प्राथमिकताएं','Appearance & Preferences':'दिखावट और प्राथमिकताएं','Theme Mode':'थीम मोड','Currency':'मुद्रा','Number Grouping':'संख्या प्रारूप','App Language':'ऐप की भाषा',
+  'Indian (12,34,567.00)':'भारतीय (12,34,567.00)','International (1,234,567.00)':'अंतरराष्ट्रीय (1,234,567.00)',
+  'Privacy & About':'गोपनीयता और जानकारी','Track your Mony v1.0.0':'अपना पैसा ट्रैक करें v1.0.0',
+});
+Object.assign(words.mr, {
+  'All Types':'सर्व प्रकार','All Categories':'सर्व श्रेणी','Choose whether to delete only this occurrence or stop the recurring series. This action cannot be undone.':'फक्त हा व्यवहार हटवायचा की संपूर्ण पुनरावृत्ती थांबवायची ते निवडा. ही कृती पूर्ववत करता येणार नाही.',
+  'Delete series':'संपूर्ण मालिका हटवा','Add transaction':'व्यवहार जोडा','Custom interval (days)':'कस्टम अंतर (दिवस)','Due transactions are added automatically when you open the app. Duplicate dates are checked.':'ॲप उघडल्यावर देय व्यवहार आपोआप जोडले जातात. एकाच तारखेची पुनरावृत्ती तपासली जाते.',
+  '✦ Expense':'✦ खर्च','● Income':'● उत्पन्न','Understand income, expenses and spending trends.':'उत्पन्न, खर्च आणि खर्चाचे कल समजून घ्या.','RIDER • FINANCIAL INSIGHTS':'RIDER • आर्थिक माहिती',
+  'Your Reports':'तुमचे अहवाल','From':'पासून','To':'पर्यंत','Previous Month':'मागील महिना','Next Month':'पुढील महिना',
+  'Day (Light)':'दिवस (लाइट)','Dark':'डार्क','System':'सिस्टम','English':'इंग्रजी','Hindi':'हिंदी','Marathi':'मराठी',
+  'LOCAL & PRIVATE':'डिव्हाइसवर सुरक्षित','Personal finance dashboard':'वैयक्तिक आर्थिक डॅशबोर्ड','Saved transactions':'जतन केलेले व्यवहार','Your categories':'तुमच्या श्रेणी',
+  'Cash':'रोख','Card':'कार्ड','Bank':'बँक','Food':'अन्न','Transport':'प्रवास','Bills':'बिले','Shopping':'खरेदी','Health':'आरोग्य','Education':'शिक्षण','Rent':'भाडे','Entertainment':'मनोरंजन','Salary':'पगार','Business':'व्यवसाय','Gift':'भेट','Other':'इतर',
+  'income':'उत्पन्न','expense':'खर्च','RIDER • PERSONALIZE':'RIDER • वैयक्तिक सेटिंग्ज',
+  'Settings & Preferences':'सेटिंग्ज आणि प्राधान्ये','Appearance & Preferences':'दिसणे आणि प्राधान्ये','Theme Mode':'थीम मोड','Currency':'चलन','Number Grouping':'संख्या पद्धत','App Language':'ॲपची भाषा',
+  'Indian (12,34,567.00)':'भारतीय (12,34,567.00)','International (1,234,567.00)':'आंतरराष्ट्रीय (1,234,567.00)',
+  'Privacy & About':'गोपनीयता आणि माहिती','Track your Mony v1.0.0':'तुमचे पैसे ट्रॅक करा v1.0.0',
+});
+
 function translateText(text: string, language: Language): string {
   if (language === 'en') return text;
   const dictionary = words[language];
