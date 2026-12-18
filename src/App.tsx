@@ -315,6 +315,7 @@ export default function App() {
 
         {currentScreen === 'budgets' && (
           <Budgets
+            onBack={() => setCurrentScreen("home")}
             transactions={appData.transactions}
             budgets={appData.budgets}
             onSaveBudget={handleSaveBudget}
