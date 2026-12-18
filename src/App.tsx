@@ -281,7 +281,7 @@ export default function App() {
             }`}
           >
             <ListOrdered className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px]">{appData.settings.language === 'hi' ? 'इतिहास' : appData.settings.language === 'mr' ? 'इतिहास' : 'History'}</span>
+            <span className="text-[10px]">{appData.settings.language === 'hi' ? 'इतिहास' : appData.settings.language === 'mr' ? 'इतिहास' : 'Activity'}</span>
           </button>
 
           {/* Center FAB Add Button */}
@@ -303,7 +303,7 @@ export default function App() {
             }`}
           >
             <Wallet className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px]">{appData.settings.language === 'hi' ? 'बजट' : appData.settings.language === 'mr' ? 'बजेट' : 'Budgets'}</span>
+            <span className="text-[10px]">{appData.settings.language === 'hi' ? 'बजट' : appData.settings.language === 'mr' ? 'बजेट' : 'Budget'}</span>
           </button>
 
           <button
