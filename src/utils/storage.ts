@@ -3,6 +3,13 @@
  */
 import { APP_CONFIG } from '../config';
 
+export type RecurrenceFrequency = 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'bimonthly' | 'custom';
+
+export interface RecurrenceRule {
+  frequency: RecurrenceFrequency;
+  intervalDays?: number;
+}
+
 export interface Transaction {
   id: string;
   type: 'expense' | 'income';
@@ -12,6 +19,10 @@ export interface Transaction {
   note: string;
   method: 'Cash' | 'UPI' | 'Card' | 'Bank';
   repeatMonthly?: boolean;
+  recurrenceRule?: RecurrenceRule;
+  recurrenceSourceId?: string;
+  recurrenceEndDate?: string;
+  skippedRecurrenceDates?: string[];
 }
 
 export interface UserSettings {
@@ -50,6 +61,17 @@ export function validateTransaction(value: unknown): Transaction | null {
   if (typeof note !== 'string') return null;
 
   if (item.repeatMonthly !== undefined && typeof item.repeatMonthly !== 'boolean') return null;
+  let recurrenceRule: RecurrenceRule | undefined;
+  if (item.recurrenceRule !== undefined) {
+    const rule = item.recurrenceRule as Record<string, unknown>;
+    const frequencies = ['daily', 'weekly', 'biweekly', 'monthly', 'bimonthly', 'custom'];
+    if (!rule || typeof rule !== 'object' || !frequencies.includes(String(rule.frequency))) return null;
+    if (rule.frequency === 'custom' && (!Number.isInteger(rule.intervalDays) || Number(rule.intervalDays) < 1 || Number(rule.intervalDays) > 365)) return null;
+    recurrenceRule = { frequency: rule.frequency as RecurrenceRule['frequency'], ...(rule.frequency === 'custom' ? { intervalDays: Number(rule.intervalDays) } : {}) };
+  }
+  if (item.recurrenceSourceId !== undefined && typeof item.recurrenceSourceId !== 'string') return null;
+  if (item.recurrenceEndDate !== undefined && (typeof item.recurrenceEndDate !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(item.recurrenceEndDate))) return null;
+  const skippedRecurrenceDates = Array.isArray(item.skippedRecurrenceDates) ? item.skippedRecurrenceDates.filter((v): v is string => typeof v === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(v)) : undefined;
 
   return {
     id: item.id,
@@ -60,6 +82,10 @@ export function validateTransaction(value: unknown): Transaction | null {
     method: method as Transaction['method'],
     note,
     repeatMonthly: item.repeatMonthly === true,
+    ...(recurrenceRule ? { recurrenceRule } : {}),
+    ...(typeof item.recurrenceSourceId === 'string' ? { recurrenceSourceId: item.recurrenceSourceId } : {}),
+    ...(typeof item.recurrenceEndDate === 'string' ? { recurrenceEndDate: item.recurrenceEndDate } : {}),
+    ...(skippedRecurrenceDates ? { skippedRecurrenceDates } : {}),
   };
 }
 
