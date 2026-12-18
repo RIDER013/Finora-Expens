@@ -235,6 +235,7 @@ export default function App() {
             numberFormat={numberFormat}
             userName={appData.settings.userName ?? ''}
             monthStartDay={appData.settings.monthStartDay ?? 1}
+            language={appData.settings.language ?? 'en'}
           />
         )}
 
@@ -252,6 +253,7 @@ export default function App() {
             currency={currency}
             numberFormat={numberFormat}
             showRunningBalance={appData.settings.showRunningBalance === true}
+            language={appData.settings.language ?? 'en'}
           />
         )}
 
@@ -267,6 +269,7 @@ export default function App() {
             expenseCategories={appData.expenseCategories}
             incomeCategories={appData.incomeCategories}
             currency={currency}
+            language={appData.settings.language ?? 'en'}
           />
         )}
 
@@ -282,6 +285,7 @@ export default function App() {
             currency={currency}
             numberFormat={numberFormat}
             monthStartDay={appData.settings.monthStartDay ?? 1}
+            language={appData.settings.language ?? 'en'}
           />
         )}
 
@@ -293,6 +297,7 @@ export default function App() {
             currency={currency}
             numberFormat={numberFormat}
             monthStartDay={appData.settings.monthStartDay ?? 1}
+            language={appData.settings.language ?? 'en'}
           />
         )}
 
