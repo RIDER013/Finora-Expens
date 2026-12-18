@@ -111,7 +111,23 @@ export function parseAssistantCommand(
   const isIncome = /^(income|जमा|उत्पन्न)$/iu.test(command);
   const isExpense = /^(expense|add|खर्च|जोडा|नोट करा)$/iu.test(command) || !isIncome;
   const categories = isIncome ? incomeCategories : expenseCategories;
-  const category = categories.find((item) => item.toLocaleLowerCase() === tail.toLocaleLowerCase());
+  const aliases: Record<string, string[]> = {
+    food: ['food', 'meal', 'restaurant'],
+    transport: ['transport', 'petrol', 'fuel', 'travel', 'bus', 'taxi'],
+    bills: ['bill', 'bills', 'electricity', 'recharge'],
+    shopping: ['shopping', 'purchase'],
+    health: ['health', 'medical', 'medicine'],
+    education: ['education', 'school', 'college', 'books'],
+    rent: ['rent', 'house rent'],
+    entertainment: ['entertainment', 'movie', 'game'],
+    salary: ['salary', 'pay'],
+    business: ['business'],
+    gift: ['gift', 'present'],
+    other: ['other', 'miscellaneous'],
+  };
+  const category = categories.find((item) => item.toLocaleLowerCase() === tail.toLocaleLowerCase())
+    ?? categories.find((item) => (aliases[item.toLocaleLowerCase()] || []).includes(tail.toLocaleLowerCase()))
+    ?? categories.find((item) => (aliases[tail.toLocaleLowerCase()] || []).includes(item.toLocaleLowerCase()));
   if (!category || (!isIncome && !isExpense)) return null;
   const amountPaise = Math.round(amount * 100);
   if (!Number.isSafeInteger(amountPaise) || amountPaise <= 0) return null;
