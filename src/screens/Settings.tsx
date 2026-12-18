@@ -141,6 +141,20 @@ export const Settings: React.FC<SettingsProps> = ({
     <div className="rider-screen rider-settings space-y-6 pb-24 max-w-lg mx-auto">
       <div className="relative overflow-hidden rounded-3xl border border-sky-400/20 bg-gradient-to-br from-[#142943] via-[#10233b] to-[#0b1729] p-5 shadow-xl shadow-sky-950/20"><p className="text-[10px] font-bold uppercase tracking-[0.22em] text-sky-300">RIDER • PERSONALIZE</p><h2 className="mt-2 text-2xl font-black tracking-tight text-white">Settings & Preferences</h2><p className="mt-1 text-xs text-slate-300">Make the app work the way you like.</p></div>
 
+      <section className="relative overflow-hidden rounded-2xl border border-cyan-400/40 bg-gradient-to-r from-[#073b67] via-[#14295c] to-[#35185f] p-4 shadow-[0_0_24px_rgba(0,170,255,.16)]">
+        <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-cyan-300/10 blur-2xl"/>
+        <div className="relative flex items-center gap-3">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-cyan-300/70 bg-gradient-to-br from-cyan-300/25 to-blue-600/30 text-2xl font-black italic text-cyan-200 shadow-[0_0_18px_rgba(0,190,255,.22)]">R</div>
+          <div className="min-w-0 flex-1"><p className="text-base font-black italic text-white">RIDER <span className="text-amber-300">★</span></p><p className="text-xs text-cyan-100">Track your Mony</p><p className="mt-1 text-[10px] text-slate-300">Personal finance dashboard</p></div>
+          <div className="rounded-xl border border-emerald-300/30 bg-emerald-400/10 px-2 py-1 text-[9px] font-bold text-emerald-300">LOCAL & PRIVATE</div>
+        </div>
+        <div className="relative mt-4 grid grid-cols-2 gap-2">
+          <div className="rounded-xl bg-black/20 p-2"><p className="text-[9px] text-slate-300">Saved transactions</p><b className="text-lg text-white">{appData.transactions.length}</b></div>
+          <div className="rounded-xl bg-black/20 p-2"><p className="text-[9px] text-slate-300">Your categories</p><b className="text-lg text-white">{expenseCategories.length + incomeCategories.length}</b></div>
+        </div>
+      </section>
+
+
       {feedback && (
         <div
           className={`p-3 rounded-xl text-xs font-semibold flex items-center space-x-2 ${
@@ -154,7 +168,7 @@ export const Settings: React.FC<SettingsProps> = ({
 
       {/* Appearance & Formatting */}
       <div className="bg-[var(--color-surface-card)] p-5 rounded-[var(--radius-card)] border border-[var(--color-border)] shadow-[var(--shadow-sm)] space-y-4">
-        <h3 className="font-bold text-sm text-[var(--color-text-main)]">Preferences</h3>
+        <div className="flex items-center justify-between"><h3 className="font-bold text-sm text-white">Appearance & Preferences</h3><span className="rounded-full bg-cyan-400/10 px-2 py-1 text-[9px] font-bold text-cyan-300">PERSONALIZE</span></div>
 
         {/* Theme */}
         <div className="flex items-center justify-between">
