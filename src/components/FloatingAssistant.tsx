@@ -55,7 +55,7 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({
       <header className="flex shrink-0 items-center justify-between bg-gradient-to-r from-sky-500 to-blue-600 p-3 text-white shadow-lg">
         <div className="flex items-center gap-2">
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20"><MessageSquare className="h-5 w-5" /></span>
-          <div><p className="text-sm font-bold">Rider Assistant</p><p className="text-[10px] opacity-80">{isHindi ? 'Rider सहायक' : isMarathi ? 'Rider सहाय्यक' : 'Rider Assistant'}</p></div>
+          <div><p className="text-sm font-bold">Assistant</p><p className="text-[10px] opacity-80">{isHindi ? 'सहायक' : isMarathi ? 'सहाय्यक' : 'Assistant'}</p></div>
         </div>
         <div className="flex items-center gap-1">
           <button type="button" onClick={() => setConfirmClear(true)} disabled={chatMessages.length === 0 && !message.trim()} aria-label={isHindi ? 'चैट साफ़ करें' : isMarathi ? 'चॅट साफ करा' : 'Clear chat'} title={isHindi ? 'चैट साफ़ करें' : isMarathi ? 'चॅट साफ करा' : 'Clear chat'} className="rounded-full p-2 hover:bg-white/15 disabled:opacity-40"><Trash2 className="h-4 w-4" /></button>
