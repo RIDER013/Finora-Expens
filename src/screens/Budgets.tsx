@@ -5,8 +5,8 @@ import {formatCurrency,parseRupeesToPaise} from '../logic/money';
 import {formatMonthName,getPreviousMonth,getNextMonth,isDateInMonth} from '../logic/dates';
 import {CategoryIcon} from '../components/CategoryIcon';
 import {ChevronLeft,ChevronRight,AlertTriangle,CheckCircle,ShieldAlert,Edit3,X,Target} from 'lucide-react';
-interface BudgetsProps{transactions:Transaction[];budgets:{[category:string]:number};onSaveBudget:(category:string,amountPaise:number)=>void;expenseCategories:string[];currentMonth:string;onMonthChange:(month:string)=>void;currency:string;numberFormat:'indian'|'international';monthStartDay?:number;}
-export const Budgets:React.FC<BudgetsProps>=({transactions,budgets,onSaveBudget,expenseCategories,currentMonth,onMonthChange,currency,numberFormat,monthStartDay=1})=>{
+interface BudgetsProps{onBack:()=>void;transactions:Transaction[];budgets:{[category:string]:number};onSaveBudget:(category:string,amountPaise:number)=>void;expenseCategories:string[];currentMonth:string;onMonthChange:(month:string)=>void;currency:string;numberFormat:'indian'|'international';monthStartDay?:number;}
+export const Budgets:React.FC<BudgetsProps>=({onBack,transactions,budgets,onSaveBudget,expenseCategories,currentMonth,onMonthChange,currency,numberFormat,monthStartDay=1})=>{
  const [editingCategory,setEditingCategory]=useState<string|null>(null);const [budgetInput,setBudgetInput]=useState('');
  const progressItems=calculateBudgetProgress(budgets,transactions,currentMonth,monthStartDay);
  const totalBudget=expenseCategories.reduce((s,c)=>s+(budgets[c]||0),0);
@@ -15,7 +15,7 @@ export const Budgets:React.FC<BudgetsProps>=({transactions,budgets,onSaveBudget,
  const openEdit=(cat:string)=>{setEditingCategory(cat);setBudgetInput(budgets[cat]?(budgets[cat]/100).toString():'');};
  const saveEdit=(e:React.FormEvent)=>{e.preventDefault();if(!editingCategory)return;onSaveBudget(editingCategory,Math.max(0,parseRupeesToPaise(budgetInput)));setEditingCategory(null);};
  return <div className="rider-screen rider-budgets space-y-4 pb-24">
-  <div className="flex items-center px-1"><button onClick={()=>window.history.back()} aria-label="Go back" className="rounded-xl border border-sky-400/25 bg-[#101f3c] p-2 text-cyan-300"><ChevronLeft/></button></div>
+  <div className="flex items-center px-1"><button onClick={onBack} aria-label="Go back" className="p-0 text-cyan-300"><ChevronLeft/></button></div>
   <h2 className="text-center text-base font-bold text-white">Budgets</h2>
   <div className="flex items-center justify-between rounded-xl border border-sky-400/20 bg-[#0b1830] px-3 py-2"><button onClick={()=>onMonthChange(getPreviousMonth(currentMonth))} aria-label="Previous month" className="p-2 text-cyan-300"><ChevronLeft/></button><span className="text-sm font-semibold text-white">{formatMonthName(currentMonth)}⌄</span><button onClick={()=>onMonthChange(getNextMonth(currentMonth))} aria-label="Next month" className="p-2 text-cyan-300"><ChevronRight/></button></div>
   <section className="rounded-2xl border border-cyan-400/40 bg-gradient-to-br from-[#063c65] via-[#102b52] to-[#101b40] p-4 shadow-[0_0_22px_rgba(0,180,255,.14)]"><div className="flex items-center justify-between"><div><p className="text-xs text-cyan-100">Overall Budget</p><p className="mt-1 text-xl font-black text-white">{formatCurrency(totalSpent,currency,numberFormat)} <span className="text-xs font-medium text-slate-300">/ {formatCurrency(totalBudget,currency,numberFormat)}</span></p></div><Target className="h-8 w-8 text-cyan-300"/></div><div className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-800"><div className={`h-full rounded-full ${percentage>=100?'bg-rose-500':percentage>=80?'bg-amber-400':'bg-emerald-400'}`} style={{width:`${Math.min(100,percentage)}%`}}/></div><div className="mt-1 text-right text-[10px] font-bold text-slate-200">{percentage}% used</div></section>
