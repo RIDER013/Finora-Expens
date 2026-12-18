@@ -2,15 +2,15 @@ import React,{useState} from 'react';
 import {Transaction} from '../utils/storage';
 import {calculateBudgetProgress} from '../logic/budgets';
 import {formatCurrency,parseRupeesToPaise} from '../logic/money';
-import {formatMonthName,getPreviousMonth,getNextMonth} from '../logic/dates';
+import {formatMonthName,getPreviousMonth,getNextMonth,isDateInMonth} from '../logic/dates';
 import {CategoryIcon} from '../components/CategoryIcon';
 import {ChevronLeft,ChevronRight,AlertTriangle,CheckCircle,ShieldAlert,Edit3,X,Target} from 'lucide-react';
-interface BudgetsProps{transactions:Transaction[];budgets:{[category:string]:number};onSaveBudget:(category:string,amountPaise:number)=>void;expenseCategories:string[];currentMonth:string;onMonthChange:(month:string)=>void;currency:string;numberFormat:'indian'|'international';}
-export const Budgets:React.FC<BudgetsProps>=({transactions,budgets,onSaveBudget,expenseCategories,currentMonth,onMonthChange,currency,numberFormat})=>{
+interface BudgetsProps{transactions:Transaction[];budgets:{[category:string]:number};onSaveBudget:(category:string,amountPaise:number)=>void;expenseCategories:string[];currentMonth:string;onMonthChange:(month:string)=>void;currency:string;numberFormat:'indian'|'international';monthStartDay?:number;}
+export const Budgets:React.FC<BudgetsProps>=({transactions,budgets,onSaveBudget,expenseCategories,currentMonth,onMonthChange,currency,numberFormat,monthStartDay=1})=>{
  const [editingCategory,setEditingCategory]=useState<string|null>(null);const [budgetInput,setBudgetInput]=useState('');
- const progressItems=calculateBudgetProgress(budgets,transactions,currentMonth);
+ const progressItems=calculateBudgetProgress(budgets,transactions,currentMonth,monthStartDay);
  const totalBudget=expenseCategories.reduce((s,c)=>s+(budgets[c]||0),0);
- const totalSpent=transactions.filter(t=>t.type==='expense'&&t.date.startsWith(currentMonth)).reduce((s,t)=>s+t.amountPaise,0);
+ const totalSpent=transactions.filter(t=>t.type==='expense'&&isDateInMonth(t.date,currentMonth,monthStartDay)).reduce((s,t)=>s+t.amountPaise,0);
  const percentage=totalBudget>0?Math.round(totalSpent/totalBudget*100):0;
  const openEdit=(cat:string)=>{setEditingCategory(cat);setBudgetInput(budgets[cat]?(budgets[cat]/100).toString():'');};
  const saveEdit=(e:React.FormEvent)=>{e.preventDefault();if(!editingCategory)return;onSaveBudget(editingCategory,Math.max(0,parseRupeesToPaise(budgetInput)));setEditingCategory(null);};
