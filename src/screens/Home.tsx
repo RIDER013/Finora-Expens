@@ -3,7 +3,7 @@ import { Transaction } from '../utils/storage';
 import { calculateMonthTotals, calculateCategoryBreakdown } from '../logic/totals';
 import { formatMonthName, getPreviousMonth, getNextMonth } from '../logic/dates';
 import { formatCurrency } from '../logic/money';
-import { ChevronLeft, ChevronRight, TrendingUp, TrendingDown, Wallet, ArrowUpRight, ArrowDownRight, Plus, PieChart, Eye, Bell } from 'lucide-react';
+import { ChevronLeft, ChevronRight, TrendingUp, TrendingDown, Wallet, ArrowUpRight, ArrowDownRight, Plus, PieChart, Eye, Settings } from 'lucide-react';
 
 interface HomeProps {
   transactions: Transaction[];
@@ -26,7 +26,7 @@ export const Home: React.FC<HomeProps> = ({ transactions, currentMonth, onMonthC
     <div className="rider-screen rider-home space-y-4 pb-24">
       <div className="flex items-center justify-between px-1 pt-1">
         <div><p className="text-2xl font-black italic tracking-tight text-[#16c8ff]">RIDER</p><p className="-mt-1 text-xs font-semibold italic text-white">Track your Mony</p></div>
-        <button onClick={() => onNavigate('settings')} aria-label="Settings" className="relative rounded-full border border-sky-400/30 bg-[#102344] p-3 text-sky-300"><Bell className="h-5 w-5"/><i className="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-500"/></button>
+        <button onClick={() => onNavigate('settings')} aria-label="Settings" className="relative rounded-full border border-sky-400/30 bg-[#102344] p-3 text-sky-300"><Settings className="h-5 w-5"/></button>
       </div>
       <div className="flex items-center justify-between rounded-xl border border-sky-400/20 bg-[#0b1830] px-3 py-2">
         <button onClick={() => onMonthChange(getPreviousMonth(currentMonth))} aria-label="Previous month" className="rounded-lg p-2 text-sky-300"><ChevronLeft/></button>
@@ -42,7 +42,7 @@ export const Home: React.FC<HomeProps> = ({ transactions, currentMonth, onMonthC
       </section>
       <div className="grid grid-cols-2 gap-3">
         <section className="rounded-2xl border border-emerald-400/40 bg-gradient-to-br from-[#064b49] to-[#092b38] p-3"><div className="flex items-center gap-2 text-emerald-300"><span className="rounded-full bg-emerald-400/20 p-1.5"><ArrowDownRight className="h-4 w-4"/></span><span className="text-xs font-semibold">Income</span></div><p className="mt-2 text-lg font-black text-emerald-300">{formatCurrency(totals.totalIncomePaise,currency,numberFormat)}</p></section>
-        <section className="rounded-2xl border border-rose-400/40 bg-gradient-to-br from-[#4a203b] to-[#29182f] p-3"><div className="flex items-center gap-2 text-rose-300"><span className="rounded-full bg-rose-400/20 p-1.5"><ArrowUpRight className="h-4 w-4"/></span><span className="text-xs font-semibold">Expenses</span></div><p className="mt-2 text-lg font-black text-rose-300">{formatCurrency(totals.totalExpensePaise,currency,numberFormat)}</p></section>
+        <section className="rounded-2xl border border-sky-400/40 bg-gradient-to-br from-[#0b2b4c] to-[#091b35] p-3"><div className="flex items-center gap-2 text-cyan-300"><span className="rounded-full bg-sky-400/20 p-1.5"><ArrowUpRight className="h-4 w-4"/></span><span className="text-xs font-semibold">Expenses</span></div><p className="mt-2 text-lg font-black text-cyan-300">{formatCurrency(totals.totalExpensePaise,currency,numberFormat)}</p></section>
       </div>
       <section className="rounded-2xl border border-sky-400/25 bg-[#0b1830] p-4">
         <div className="mb-3 flex items-center justify-between"><div className="flex items-center gap-2"><PieChart className="h-4 w-4 text-cyan-300"/><h3 className="text-sm font-bold text-white">Spending Overview</h3></div><button onClick={() => onNavigate('reports')} className="text-[10px] font-semibold text-cyan-300">View all ›</button></div>
