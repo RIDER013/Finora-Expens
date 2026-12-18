@@ -112,7 +112,7 @@ export const Reports: React.FC<ReportsProps> = ({
         </button>
         <div className="text-center">
           <span className="text-xs text-[var(--color-text-muted)] uppercase tracking-wider font-semibold">Report Period</span>
-          <h2 className="text-lg font-bold text-[var(--color-text-main)]">{formatMonthName(currentMonth)}</h2>
+          <h2 className="text-lg font-bold text-[var(--color-text-main)]">{formatMonthName(currentMonth, language)}</h2>
         </div>
         <button
           onClick={() => onMonthChange(getNextMonth(currentMonth))}
