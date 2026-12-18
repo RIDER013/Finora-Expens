@@ -180,15 +180,15 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text-main)] flex flex-col antialiased selection:bg-[var(--color-primary-light)] selection:text-[var(--color-primary-text)]">
       {/* Top Header Bar */}
-      <header className="sticky top-0 z-30 bg-black text-white border-b border-neutral-800 px-4 py-3 safe-area-top">
+      <header className="sticky top-0 z-30 bg-[#07111f]/95 text-white border-b border-sky-500/20 px-4 py-3 safe-area-top backdrop-blur-xl shadow-lg shadow-sky-950/20">
         <div className="max-w-md mx-auto flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <h1 className="text-base font-black tracking-tight"><span className="text-sky-400">RIDER</span><span className="text-white"> Track your Mony</span></h1>
+            <h1 className="text-base font-black tracking-tight"><span className="text-sky-400">RIDER</span><span className="text-white"> Track your Mony</span><span className="ml-2 rounded-full border border-sky-400/30 bg-sky-400/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-widest text-sky-300">Finance</span></h1>
           </div>
           <div className="flex items-center space-x-2">
             <button
               onClick={() => setCurrentScreen('settings')}
-              className="p-2 text-white hover:bg-neutral-800 rounded-full transition"
+              className="rounded-xl border border-sky-400/20 bg-sky-400/10 p-2 text-sky-300 transition hover:bg-sky-400/20"
               aria-label="Settings"
             >
               <SettingsIcon className="w-5 h-5" />
@@ -280,7 +280,7 @@ export default function App() {
       </main>
 
       {/* Bottom Navigation Bar */}
-      <nav aria-label="Bottom Navigation" className="fixed bottom-0 left-0 right-0 z-40 bg-[var(--color-surface)]/95 backdrop-blur-md border-t border-[var(--color-border)] py-2 px-3 safe-area-bottom shadow-lg">
+      <nav aria-label="Bottom Navigation" className="fixed bottom-0 left-0 right-0 z-40 border-t border-sky-400/20 bg-[#081323]/95 py-2 px-3 shadow-[0_-10px_30px_rgba(2,132,199,0.10)] backdrop-blur-xl safe-area-bottom">
         <div className="max-w-md mx-auto flex items-center justify-around relative">
           <button
             onClick={() => setCurrentScreen('home')}
@@ -308,7 +308,7 @@ export default function App() {
               setEditTxId(undefined);
               setCurrentScreen('add');
             }}
-            className="w-12 h-12 rounded-full bg-[var(--color-primary)] text-white shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition -mt-5 ring-4 ring-[var(--color-surface)]"
+            className="w-13 h-13 -mt-5 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-lg shadow-sky-500/30 ring-4 ring-[#081323] transition hover:scale-105 active:scale-95"
             aria-label="Add Transaction"
           >
             <Plus className="w-6 h-6" />
