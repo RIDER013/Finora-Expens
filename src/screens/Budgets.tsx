@@ -55,7 +55,8 @@ export const Budgets: React.FC<BudgetsProps> = ({
   };
 
   return (
-    <div className="rider-screen rider-budgets space-y-5 pb-24">\n      <div className="relative overflow-hidden rounded-3xl border border-sky-400/20 bg-gradient-to-br from-[#153451] via-[#102943] to-[#0b1729] p-5 shadow-xl shadow-sky-950/20"><div className="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-sky-400/10 blur-2xl" /><p className="text-[10px] font-bold uppercase tracking-[0.22em] text-sky-300">RIDER • PLAN AHEAD</p><h2 className="mt-2 text-2xl font-black tracking-tight text-white">Your Budgets</h2><p className="mt-1 text-xs text-slate-300">Set limits and keep your spending on track.</p></div>
+    <div className="rider-screen rider-budgets space-y-5 pb-24">
+      <div className="relative overflow-hidden rounded-3xl border border-sky-400/20 bg-gradient-to-br from-[#153451] via-[#102943] to-[#0b1729] p-5 shadow-xl shadow-sky-950/20"><div className="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-sky-400/10 blur-2xl" /><p className="text-[10px] font-bold uppercase tracking-[0.22em] text-sky-300">RIDER • PLAN AHEAD</p><h2 className="mt-2 text-2xl font-black tracking-tight text-white">Your Budgets</h2><p className="mt-1 text-xs text-slate-300">Set limits and keep your spending on track.</p></div>
       {/* Month Selector Bar */}
       <div className="flex items-center justify-between bg-[var(--color-surface-card)] p-4 rounded-[var(--radius-card)] shadow-[var(--shadow-sm)] border border-[var(--color-border)]">
         <button
