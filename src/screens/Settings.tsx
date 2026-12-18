@@ -32,6 +32,7 @@ export const Settings: React.FC<SettingsProps> = ({
   const [language, setLanguage] = useState<'en' | 'hi' | 'mr'>(appData.settings.language ?? 'en');
   const [userName, setUserName] = useState(appData.settings.userName ?? '');
   const [monthStartDay, setMonthStartDay] = useState(appData.settings.monthStartDay ?? 1);
+  const [showRunningBalance, setShowRunningBalance] = useState(appData.settings.showRunningBalance === true);
 
   const [expenseCategories, setExpenseCategories] = useState<string[]>(appData.expenseCategories);
   const [incomeCategories, setIncomeCategories] = useState<string[]>(appData.incomeCategories);
@@ -58,6 +59,7 @@ export const Settings: React.FC<SettingsProps> = ({
       userName: newUserName,
       monthStartDay: newMonthStartDay,
       lastBackupAt: appData.settings.lastBackupAt,
+      showRunningBalance,
     };
     onUpdateSettings(updated);
   };
@@ -238,6 +240,11 @@ export const Settings: React.FC<SettingsProps> = ({
           <select aria-label="Month start day" value={monthStartDay} onChange={(e) => { const day = Number(e.target.value); setMonthStartDay(day); handleSettingChange(theme, currency, numberFormat, language, userName, day); }} className="rounded-[var(--radius-btn)] border border-[var(--color-border)] bg-[var(--color-border-subtle)] p-2 text-xs text-[var(--color-text-main)]">
             {Array.from({ length: 28 }, (_, i) => i + 1).map((day) => <option key={day} value={day}>{day}{day === 1 ? 'st' : day === 2 ? 'nd' : day === 3 ? 'rd' : 'th'} of each month</option>)}
           </select>
+        </div>
+
+        <div className="flex items-center justify-between gap-3">
+          <div><p className="text-xs font-medium text-[var(--color-text-main)]">Running balance in History</p><p className="text-[10px] text-[var(--color-text-muted)]">Show balance after each transaction</p></div>
+          <input type="checkbox" checked={showRunningBalance} onChange={(e) => { const enabled = e.target.checked; setShowRunningBalance(enabled); onUpdateSettings({ ...appData.settings, showRunningBalance: enabled }); }} aria-label="Show running balance in transaction history" className="h-4 w-4 accent-sky-500"/>
         </div>
 
         {/* Theme */}
