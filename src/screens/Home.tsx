@@ -1,7 +1,7 @@
 import React from 'react';
 import { Transaction } from '../utils/storage';
 import { calculateMonthTotals, calculateCategoryBreakdown } from '../logic/totals';
-import { formatMonthName, getPreviousMonth, getNextMonth } from '../logic/dates';
+import { formatMonthName, getPreviousMonth, getNextMonth, isDateInMonth } from '../logic/dates';
 import { formatCurrency } from '../logic/money';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { ChevronLeft, ChevronRight, TrendingUp, TrendingDown, Wallet, ArrowUpRight, ArrowDownRight, Plus, PieChart, Eye, Settings } from 'lucide-react';
@@ -14,12 +14,13 @@ interface HomeProps {
   currency: string;
   numberFormat: 'indian' | 'international';
   userName?: string;
+  monthStartDay?: number;
 }
 
-export const Home: React.FC<HomeProps> = ({ transactions, currentMonth, onMonthChange, onNavigate, currency, numberFormat, userName }) => {
-  const totals = calculateMonthTotals(transactions, currentMonth);
-  const breakdown = calculateCategoryBreakdown(transactions, currentMonth, 'expense');
-  const recent = transactions.filter((t) => t.date.startsWith(currentMonth)).sort((a,b) => b.date.localeCompare(a.date)).slice(0,4);
+export const Home: React.FC<HomeProps> = ({ transactions, currentMonth, onMonthChange, onNavigate, currency, numberFormat, userName, monthStartDay = 1 }) => {
+  const totals = calculateMonthTotals(transactions, currentMonth, monthStartDay);
+  const breakdown = calculateCategoryBreakdown(transactions, currentMonth, 'expense', monthStartDay);
+  const recent = transactions.filter((t) => isDateInMonth(t.date, currentMonth, monthStartDay)).sort((a,b) => b.date.localeCompare(a.date)).slice(0,4);
   const chartColors = ['#10b981','#13b9ff','#f43f75','#f6bd45','#a78bfa','#fb923c'];
   const circumference = 2 * Math.PI * 43;
   let offset = 0;
