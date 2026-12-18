@@ -102,21 +102,21 @@
             </div>
           </div>
     
-          <div className="bg-[var(--color-surface-card)] p-4 rounded-[var(--radius-card)] border border-[var(--color-border)] shadow-[var(--shadow-sm)] flex items-center justify-between">
+          <div className="relative isolate overflow-hidden rounded-[var(--radius-card)] border border-sky-400/30 bg-gradient-to-br from-[#102b49] via-[#0d1b31] to-[#101e33] p-5 shadow-[0_12px_32px_rgba(2,132,199,0.16)] flex items-center justify-between">
             <div>
-              <p className="text-xs text-[var(--color-text-muted)] font-semibold">Overall Balance (All Time)</p>
-              <p className="text-lg font-bold text-[var(--color-text-main)]">{formatCurrency(overallTotals.balancePaise, currency, numberFormat)}</p>
-              <p className="text-[10px] text-[var(--color-text-muted)]">Across {overallTotals.transactionCount} recorded transactions</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-sky-200/80">Overall Balance · All Time</p>
+              <p className="mt-1 text-2xl font-black tracking-tight text-white">{formatCurrency(overallTotals.balancePaise, currency, numberFormat)}</p>
+              <p className="text-[10px] text-sky-100/60">Across {overallTotals.transactionCount} recorded transactions</p>
             </div>
-            <Wallet className="w-5 h-5 text-[var(--color-primary)]" />
+            <Wallet className="h-9 w-9 text-sky-300 drop-shadow-[0_0_12px_rgba(56,189,248,0.45)]" />
           </div>
 
           {/* Savings Rate Card */}
-          <div className="bg-gradient-to-r from-[var(--color-primary)] to-teal-800 text-white p-4 rounded-[var(--radius-card)] shadow-[var(--shadow-md)] flex items-center justify-between">
+          <div className="bg-gradient-to-r from-sky-500 to-blue-700 text-white p-4 rounded-[var(--radius-card)] shadow-[0_10px_28px_rgba(14,165,233,0.22)] flex items-center justify-between">
             <div>
-              <p className="text-xs text-teal-100 uppercase tracking-wider font-semibold">Monthly Savings Rate</p>
+              <p className="text-xs text-sky-100 uppercase tracking-wider font-semibold">Monthly Savings Rate</p>
               <h3 className="text-2xl font-black mt-0.5">{totals.savingsRate}%</h3>
-              <p className="text-xs text-teal-100 mt-1">
+              <p className="text-xs text-sky-100 mt-1">
                 {totals.totalIncomePaise > 0 ? 'Saved from total monthly earnings' : 'No income recorded this month'}
               </p>
             </div>
