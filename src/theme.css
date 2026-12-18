@@ -265,3 +265,30 @@ button { cursor: pointer; }
   .rider-home .rider-balance-card p.text-3xl { font-size: 1.6rem; }
   .rider-screen { gap: 14px; }
 }
+
+
+/* Home header and income/expense card redesign */
+.rider-home .rider-home-header {
+  background: linear-gradient(115deg, #0d1d3b 0%, #111b3b 58%, #211747 100%) !important;
+  border: 1px solid rgba(40, 199, 255, .38) !important;
+  box-shadow: 0 12px 28px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.06) !important;
+}
+.rider-home .rider-income-expense-grid {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.rider-home .rider-income-card {
+  background: linear-gradient(145deg, #075344 0%, #073b43 55%, #092b3a 100%) !important;
+  border-color: rgba(25, 230, 162, .58) !important;
+  box-shadow: 0 10px 24px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.07) !important;
+}
+.rider-home .rider-expense-card {
+  background: linear-gradient(145deg, #713313 0%, #4b241e 55%, #2b1a2c 100%) !important;
+  border-color: rgba(255, 142, 65, .62) !important;
+  box-shadow: 0 10px 24px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.07) !important;
+}
+@media (max-width: 380px) {
+  .rider-home .rider-income-card, .rider-home .rider-expense-card { padding: .7rem !important; }
+  .rider-home .rider-income-card p.text-xl, .rider-home .rider-expense-card p.text-xl { font-size: 1rem !important; }
+}
