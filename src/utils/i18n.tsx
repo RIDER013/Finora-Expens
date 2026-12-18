@@ -139,13 +139,24 @@ function translateText(text: string, language: Language): string {
   let result = text;
   const entries = Object.entries(dictionary).sort((a, b) => b[0].length - a[0].length);
   for (const [source, target] of entries) {
-    const escaped = source.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&');
-    const pattern = new RegExp('(^|[^A-Za-z])(' + escaped + ')(?=$|[^A-Za-z])', 'g');
-    result = result.replace(pattern, (_match, prefix) => prefix + target);
+    let cursor = 0;
+    while (cursor < result.length) {
+      const index = result.indexOf(source, cursor);
+      if (index < 0) break;
+      const before = index > 0 ? result[index - 1] : '';
+      const afterIndex = index + source.length;
+      const after = afterIndex < result.length ? result[afterIndex] : '';
+      const isLetter = (value: string) => /[A-Za-z]/.test(value);
+      if (!isLetter(before) && !isLetter(after)) {
+        result = result.slice(0, index) + target + result.slice(afterIndex);
+        cursor = index + target.length;
+      } else {
+        cursor = afterIndex;
+      }
+    }
   }
   return result;
 }
-
 function localizeNode(node: React.ReactNode, language: Language): React.ReactNode {
   if (typeof node === 'string') return translateText(node, language);
   if (Array.isArray(node)) return node.map((child, index) => <React.Fragment key={index}>{localizeNode(child, language)}</React.Fragment>);
