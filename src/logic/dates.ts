@@ -36,10 +36,11 @@ export function parseMonthString(monthStr: string): { year: number; month: numbe
   };
 }
 
-export function formatMonthName(monthStr: string): string {
+export function formatMonthName(monthStr: string, language: 'en' | 'hi' | 'mr' = 'en'): string {
   const { year, month } = parseMonthString(monthStr);
   const date = new Date(year, month - 1, 1);
-  return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const locale = language === 'hi' ? 'hi-IN' : language === 'mr' ? 'mr-IN' : 'en-US';
+  return date.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
 }
 
 export function getPreviousMonth(monthStr: string): string {
