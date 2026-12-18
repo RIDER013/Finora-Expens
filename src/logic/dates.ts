@@ -11,8 +11,9 @@ export function getTodayString(): string {
   return `${year}-${month}-${day}`;
 }
 
-export function getCurrentMonthString(): string {
+export function getCurrentMonthString(startDay = 1): string {
   const d = new Date();
+  if (d.getDate() < Math.max(1, Math.min(28, startDay))) d.setMonth(d.getMonth() - 1);
   const year = d.getFullYear();
   const month = String(d.getMonth() + 1).padStart(2, '0');
   return `${year}-${month}`;
