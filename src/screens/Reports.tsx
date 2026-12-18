@@ -4,7 +4,7 @@
 import React, { useState } from 'react';
 import { Transaction } from '../utils/storage';
 import { calculateMonthTotals, calculateCategoryBreakdown } from '../logic/totals';
-import { formatMonthName, getPreviousMonth, getNextMonth, getPastMonths } from '../logic/dates';
+import { formatMonthName, getPreviousMonth, getNextMonth, getPastMonths, isDateInMonth } from '../logic/dates';
 import { formatCurrency } from '../logic/money';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { exportMonthPdf } from '../utils/pdf';
@@ -17,6 +17,7 @@ interface ReportsProps {
   onMonthChange: (month: string) => void;
   currency: string;
   numberFormat: 'indian' | 'international';
+  monthStartDay?: number;
 }
 
 export const Reports: React.FC<ReportsProps> = ({
@@ -25,20 +26,38 @@ export const Reports: React.FC<ReportsProps> = ({
   onMonthChange,
   currency,
   numberFormat,
+  monthStartDay = 1,
 }) => {
   const [loadingAction, setLoadingAction] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [breakdownType, setBreakdownType] = useState<'expense' | 'income'>('expense');
+  const [customRange, setCustomRange] = useState(false);
+  const [rangeStart, setRangeStart] = useState(currentMonth + '-01');
+  const [rangeEnd, setRangeEnd] = useState(() => {
+    const [year, month] = currentMonth.split('-').map(Number);
+    return new Date(year, month, 0).getFullYear() + '-' + String(new Date(year, month, 0).getMonth() + 1).padStart(2, '0') + '-' + String(new Date(year, month, 0).getDate()).padStart(2, '0');
+  });
 
-  const totals = calculateMonthTotals(transactions, currentMonth);
-  const expenseBreakdown = calculateCategoryBreakdown(transactions, currentMonth, 'expense');
+  const reportTransactions = transactions.filter((t) => customRange
+    ? t.date >= rangeStart && t.date <= rangeEnd
+    : isDateInMonth(t.date, currentMonth, monthStartDay));
+  const totalIncomePaise = reportTransactions.filter((t) => t.type === 'income').reduce((sum, t) => sum + t.amountPaise, 0);
+  const totalExpensePaise = reportTransactions.filter((t) => t.type === 'expense').reduce((sum, t) => sum + t.amountPaise, 0);
+  const totals = { totalIncomePaise, totalExpensePaise, balancePaise: totalIncomePaise - totalExpensePaise, transactionCount: reportTransactions.length };
+  const makeBreakdown = (type: 'expense' | 'income') => {
+    const items = new Map<string, number>();
+    for (const tx of reportTransactions) if (tx.type === type) items.set(tx.category, (items.get(tx.category) || 0) + tx.amountPaise);
+    const total = [...items.values()].reduce((sum, amount) => sum + amount, 0);
+    return [...items.entries()].map(([category, amountPaise]) => ({ category, amountPaise, percentage: total ? Math.round(amountPaise / total * 1000) / 10 : 0 })).sort((a, b) => b.amountPaise - a.amountPaise);
+  };
+  const expenseBreakdown = makeBreakdown('expense');
   const top3 = expenseBreakdown.slice(0, 3);
-  const selectedBreakdown = calculateCategoryBreakdown(transactions, currentMonth, breakdownType);
+  const selectedBreakdown = makeBreakdown(breakdownType);
 
   // 6-month past trends for bar chart
   const past6Months = getPastMonths(6, currentMonth);
   const monthlyData = past6Months.map((m) => {
-    const t = calculateMonthTotals(transactions, m);
+    const t = calculateMonthTotals(transactions, m, monthStartDay);
     return {
       monthStr: m,
       label: formatMonthName(m).split(' ')[0], // e.g. "December" -> "December" or short
@@ -68,6 +87,16 @@ export const Reports: React.FC<ReportsProps> = ({
   return (
     <div className="rider-screen rider-reports space-y-5 pb-24">
       <div className="relative overflow-hidden rounded-3xl border border-sky-400/20 bg-gradient-to-br from-[#153451] via-[#102943] to-[#0b1729] p-5 shadow-xl shadow-sky-950/20"><div className="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-sky-400/10 blur-2xl" /><p className="text-[10px] font-bold uppercase tracking-[0.22em] text-sky-300">RIDER • FINANCIAL INSIGHTS</p><h2 className="mt-2 text-2xl font-black tracking-tight text-white">Your Reports</h2><p className="mt-1 text-xs text-slate-300">Understand income, expenses and spending trends.</p></div>
+      <section className="rounded-xl border border-sky-400/20 bg-[#0b1830] p-3 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-xs font-bold text-white">Report date range</p>
+          <button type="button" onClick={() => setCustomRange((value) => !value)} className="rounded-lg border border-cyan-400/30 px-3 py-1.5 text-[10px] font-bold text-cyan-200">{customRange ? 'Use monthly cycle' : 'Choose custom dates'}</button>
+        </div>
+        {customRange && <div className="grid grid-cols-2 gap-2">
+          <label className="text-[10px] text-slate-300">From<input type="date" value={rangeStart} max={rangeEnd} onChange={(e) => setRangeStart(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-700 bg-[#111f3b] p-2 text-xs text-white"/></label>
+          <label className="text-[10px] text-slate-300">To<input type="date" value={rangeEnd} min={rangeStart} onChange={(e) => setRangeEnd(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-700 bg-[#111f3b] p-2 text-xs text-white"/></label>
+        </div>}
+      </section>
       {/* Month Selector Bar */}
       <div className="flex items-center justify-between bg-[var(--color-surface-card)] p-4 rounded-[var(--radius-card)] shadow-[var(--shadow-sm)] border border-[var(--color-border)]">
         <button
