@@ -230,7 +230,7 @@ export default function App() {
   };
 
   const handleAssistantDeleteLast = (): boolean => {
-    const latest = [...appData.transactions].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))[0];
+    const latest = [...appData.transactions].sort((a, b) => b.date.localeCompare(a.date))[0];
     if (!latest) return false;
     handleDeleteTransaction(latest.id, false);
     return true;
@@ -414,7 +414,7 @@ export default function App() {
       >
         <MessageSquare className="h-5 w-5" />
       </button>
-      <FloatingAssistant transactions={appData.transactions} currency={currency} language={appData.settings.language ?? 'en'} budgets={appData.budgets} expenseCategories={appData.expenseCategories} incomeCategories={appData.incomeCategories} onAddTransaction={handleSaveTransaction} onSetBudget={handleSaveBudget} onDeleteLastTransaction={handleAssistantDeleteLast} open={assistantOpen} onClose={() => setAssistantOpen(false)} />
+      <FloatingAssistant transactions={appData.transactions} currency={currency} language={appData.settings.language ?? 'en'} budgets={appData.budgets} expenseCategories={appData.expenseCategories} incomeCategories={appData.incomeCategories} monthStartDay={appData.settings.monthStartDay ?? 1} onAddTransaction={handleSaveTransaction} onSetBudget={handleSaveBudget} onDeleteLastTransaction={handleAssistantDeleteLast} open={assistantOpen} onClose={() => setAssistantOpen(false)} />
     </div>
   );
 }
