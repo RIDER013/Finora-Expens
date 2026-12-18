@@ -93,7 +93,7 @@ export const AddTransaction: React.FC<AddTransactionProps> = ({
   };
 
   return (
-    <div className="space-y-6 pb-24 max-w-lg mx-auto">
+    <div className="rider-screen rider-add-transaction space-y-6 pb-24 max-w-lg mx-auto">
       {/* Top Header */}
       <div className="flex items-center justify-between">
         <button
