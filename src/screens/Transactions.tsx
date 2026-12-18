@@ -125,6 +125,14 @@ export const Transactions: React.FC<TransactionsProps> = ({
         </select>
       </div>
 
+      <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+        {['all', ...allCategories].map((category) => (
+          <button key={category} onClick={() => setCategoryFilter(category)} className={`whitespace-nowrap rounded-full border px-3 py-2 text-[10px] font-semibold ${categoryFilter===category?'border-cyan-300 bg-cyan-400/20 text-cyan-200':'border-slate-700 bg-[#0b1830] text-slate-400'}`}>
+            {category === 'all' ? 'All' : category}
+          </button>
+        ))}
+      </div>
+
       {/* Transactions List */}
       {sortedDates.length === 0 ? (
         <div className="bg-[var(--color-surface-card)] p-12 rounded-[var(--radius-card)] text-center border border-[var(--color-border)] space-y-2">
