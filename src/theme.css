@@ -88,3 +88,41 @@ button, input, select, textarea, a {
 [data-theme="dark"] main > div > div[class*="bg-\\[var(--color-surface-card)\\]"] {
   box-shadow: var(--shadow-sm);
 }
+
+
+/* Screen-by-screen premium RIDER styling */
+.rider-screen {
+  isolation: isolate;
+}
+.rider-screen [class*="bg-[var(--color-surface-card)]"] {
+  box-shadow: var(--shadow-sm);
+  border-color: var(--color-border);
+}
+.rider-screen h2,
+.rider-screen h3 {
+  letter-spacing: -0.025em;
+}
+.rider-screen input:not([type="checkbox"]):not([type="radio"]),
+.rider-screen select,
+.rider-screen textarea {
+  background-color: var(--color-border-subtle);
+  color: var(--color-text-main);
+  border-color: var(--color-border);
+  border-radius: var(--radius-btn);
+}
+.rider-screen input:focus,
+.rider-screen select:focus,
+.rider-screen textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+[data-theme="dark"] .rider-screen button:not([class*="bg-[var(--color-primary)]"]):not([class*="bg-[var(--color-expense)]"]):not([class*="bg-[var(--color-income)]"]) {
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+[data-theme="dark"] .rider-screen button:active {
+  transform: scale(0.985);
+}
+[data-theme="dark"] .rider-screen [class*="rounded-[var(--radius-card)]"] {
+  box-shadow: var(--shadow-sm);
+}
