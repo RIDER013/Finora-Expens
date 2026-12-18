@@ -26,30 +26,30 @@ export const Home: React.FC<HomeProps> = ({ transactions, currentMonth, onMonthC
 
   return (
     <div className="rider-screen rider-home space-y-4 pb-24">
-      <header className="rider-home-header rounded-2xl px-4 py-3">
+      <header className="rider-home-header rounded-2xl px-4 py-2.5">
         <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-3xl font-black italic tracking-tight text-[#16c8ff]">RIDER</p>
-            <p className="-mt-1 text-[11px] font-semibold italic tracking-wide text-white/80">Track your Mony</p>
+          <div className="flex items-baseline gap-2">
+            <p className="text-2xl font-black italic tracking-tight text-[#16c8ff]">RIDER</p>
+            <p className="text-[11px] font-semibold italic tracking-wide text-white/80">Track your Mony</p>
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={() => onNavigate('settings')} aria-label="Settings" className="rounded-full border border-sky-300/25 bg-slate-900/70 p-3 text-sky-200"><Settings className="h-5 w-5"/></button>
-            
+            <button onClick={() => onNavigate('settings')} aria-label="Settings" className="rounded-full border border-sky-300/25 bg-slate-900/70 p-2 text-sky-200"><Settings className="h-5 w-5"/></button>
           </div>
         </div>
-        <p className="mt-3 text-xl font-semibold tracking-tight text-white">Hello{userName?.trim() ? `, ${userName.trim()}` : ''} <span aria-hidden="true">👋</span></p>
-        <div className="mt-2 flex items-center justify-center gap-2 border-t border-sky-200/10 pt-1">
-          <button onClick={() => onMonthChange(getPreviousMonth(currentMonth))} aria-label="Previous month" className="rounded-md p-1 text-sky-300"><ChevronLeft className="h-4 w-4"/></button>
-          <div className="text-center"><p className="text-[10px] uppercase tracking-widest text-slate-400">Monthly overview</p><h2 className="text-sm font-bold text-white">{formatMonthName(currentMonth)}</h2></div>
-          <button onClick={() => onMonthChange(getNextMonth(currentMonth))} aria-label="Next month" className="rounded-md p-1 text-sky-300"><ChevronRight className="h-4 w-4"/></button>
-        </div>
+        <p className="mt-2 text-lg font-semibold tracking-tight text-white">Hello{userName?.trim() ? `, ${userName.trim()}` : ''} <span aria-hidden="true">👋</span></p>
       </header>
-      <section className="rider-balance-card relative overflow-hidden rounded-2xl border border-cyan-400/60 bg-gradient-to-br from-[#063b65] via-[#102c57] to-[#101c43] p-5 shadow-[0_0_25px_rgba(0,184,255,.17)]">
+      <section className="rider-balance-card relative overflow-hidden rounded-2xl border border-cyan-400/60 bg-gradient-to-br from-[#063b65] via-[#102c57] to-[#101c43] p-4 shadow-[0_0_25px_rgba(0,184,255,.17)]">
         <div className="absolute -right-5 -top-7 h-32 w-32 rounded-full bg-cyan-300/10 blur-2xl"/>
-        <div className="relative flex items-center justify-between"><p className="text-xs font-semibold text-cyan-100">Total Balance</p><Eye className="h-4 w-4 text-cyan-200"/></div>
-        <p className="relative mt-2 text-3xl font-black tracking-tight text-white">{formatCurrency(totals.balancePaise,currency,numberFormat)}</p>
-        <div className="absolute bottom-3 right-4 rotate-[-12deg] text-cyan-300/50"><Wallet className="h-14 w-14"/></div>
-        <p className="relative mt-2 text-[10px] text-cyan-100/70">Your monthly financial snapshot</p>
+        <div className="relative flex items-center justify-between">
+          <p className="text-xs font-semibold text-cyan-100">Total Balance</p>
+          <div className="flex items-center gap-1 bg-black/20 rounded-full px-2 py-0.5 border border-cyan-400/30">
+            <button onClick={() => onMonthChange(getPreviousMonth(currentMonth))} aria-label="Previous month" className="text-cyan-200 hover:text-white p-0.5"><ChevronLeft className="h-3.5 w-3.5"/></button>
+            <span className="text-xs font-bold text-white px-1">{formatMonthName(currentMonth)}</span>
+            <button onClick={() => onMonthChange(getNextMonth(currentMonth))} aria-label="Next month" className="text-cyan-200 hover:text-white p-0.5"><ChevronRight className="h-3.5 w-3.5"/></button>
+          </div>
+        </div>
+        <p className="relative mt-1.5 text-2xl sm:text-3xl font-black tracking-tight text-white">{formatCurrency(totals.balancePaise,currency,numberFormat)}</p>
+        <div className="absolute bottom-2 right-3 rotate-[-12deg] text-cyan-300/40"><Wallet className="h-12 w-12"/></div>
       </section>
       <div className="grid grid-cols-2 gap-3">
         <section className="rider-income-card flex min-h-[142px] flex-col justify-between rounded-2xl border p-3.5">

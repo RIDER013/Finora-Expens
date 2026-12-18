@@ -12,7 +12,7 @@ import { Budgets } from './screens/Budgets';
 import { Reports } from './screens/Reports';
 import { Settings } from './screens/Settings';
 import { FloatingAssistant } from './components/FloatingAssistant';
-import { Home as HomeIcon, ListOrdered, Plus, PieChart, Wallet, Settings as SettingsIcon } from 'lucide-react';
+import { Home as HomeIcon, ListOrdered, Plus, PieChart, Wallet, Settings as SettingsIcon, MessageSquare } from 'lucide-react';
 
 type ScreenType = 'home' | 'transactions' | 'add' | 'budgets' | 'reports' | 'settings';
 
@@ -51,6 +51,7 @@ export default function App() {
   const [currentScreen, setCurrentScreen] = useState<ScreenType>('home');
   const [editTxId, setEditTxId] = useState<string | undefined>(undefined);
   const [currentMonth, setCurrentMonth] = useState<string>(getCurrentMonthString());
+  const [assistantOpen, setAssistantOpen] = useState<boolean>(false);
 
   // Apply theme to document element
   useEffect(() => {
@@ -285,16 +286,13 @@ export default function App() {
             <span className="text-[10px]">{appData.settings.language === 'hi' ? 'इतिहास' : appData.settings.language === 'mr' ? 'इतिहास' : 'Activity'}</span>
           </button>
 
-          {/* Center FAB Add Button */}
+          {/* Center Chatbot Button */}
           <button
-            onClick={() => {
-              setEditTxId(undefined);
-              setCurrentScreen('add');
-            }}
+            onClick={() => setAssistantOpen(true)}
             className="w-13 h-13 -mt-5 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-lg shadow-sky-500/30 ring-4 ring-[#081323] transition hover:scale-105 active:scale-95"
-            aria-label="Add Transaction"
+            aria-label="Open Assistant"
           >
-            <Plus className="w-6 h-6" />
+            <MessageSquare className="w-6 h-6" />
           </button>
 
           <button
@@ -318,7 +316,7 @@ export default function App() {
           </button>
         </div>
       </nav>
-      <FloatingAssistant transactions={appData.transactions} currency={currency} language={appData.settings.language ?? 'en'} budgets={appData.budgets} expenseCategories={appData.expenseCategories} />
+      <FloatingAssistant transactions={appData.transactions} currency={currency} language={appData.settings.language ?? 'en'} budgets={appData.budgets} expenseCategories={appData.expenseCategories} open={assistantOpen} onClose={() => setAssistantOpen(false)} />
     </div>
   );
 }
