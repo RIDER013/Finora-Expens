@@ -4,6 +4,8 @@
 import React, { useState, useRef } from 'react';
 import { AppData, UserSettings } from '../utils/storage';
 import { exportBackupJson, validateAndRestoreJson } from '../utils/backup';
+import { importTransactionsCsv } from '../utils/csvImport';
+import { Transaction } from '../utils/storage';
 import { APP_CONFIG } from '../config';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { Moon, Sun, Monitor, DollarSign, Hash, Tag, Download, Upload, Trash2, Shield, Info, CheckCircle2, AlertTriangle, X, Plus, Edit2, Check } from 'lucide-react';
@@ -14,6 +16,7 @@ interface SettingsProps {
   onUpdateCategories: (expenseCats: string[], incomeCats: string[]) => void;
   onClearAllData: () => void;
   onRestoreData: (data: AppData) => void;
+  onImportTransactions: (transactions: Transaction[]) => void;
 }
 
 export const Settings: React.FC<SettingsProps> = ({
@@ -37,11 +40,14 @@ export const Settings: React.FC<SettingsProps> = ({
   const [editingCategory, setEditingCategory] = useState<{ name: string; type: 'expense' | 'income' } | null>(null);
   const [editingName, setEditingName] = useState('');
 
-  const [confirmModal, setConfirmModal] = useState<'clear' | 'restore' | null>(null);
+  const [confirmModal, setConfirmModal] = useState<'clear' | 'restore' | 'csv-import' | null>(null);
+  const [pendingCsvTransactions, setPendingCsvTransactions] = useState<Transaction[]>([]);
+  const [csvImportSummary, setCsvImportSummary] = useState('');
   const [restoreJsonString, setRestoreJsonString] = useState<string>('');
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const csvInputRef = useRef<HTMLInputElement>(null);
 
   const handleSettingChange = (newTheme: any, newCurr: any, newFormat: any, newLanguage: 'en' | 'hi' | 'mr' = language, newUserName: string = userName, newMonthStartDay: number = monthStartDay) => {
     const updated: UserSettings = {
@@ -51,6 +57,7 @@ export const Settings: React.FC<SettingsProps> = ({
       language: newLanguage,
       userName: newUserName,
       monthStartDay: newMonthStartDay,
+      lastBackupAt: appData.settings.lastBackupAt,
     };
     onUpdateSettings(updated);
   };
@@ -111,6 +118,7 @@ export const Settings: React.FC<SettingsProps> = ({
   const handleExportBackup = async () => {
     setFeedback(null);
     const res = await exportBackupJson();
+    if (res.success) onUpdateSettings({ ...appData.settings, lastBackupAt: new Date().toISOString() });
     setFeedback({ type: res.success ? 'success' : 'error', message: res.message });
   };
 
@@ -128,6 +136,37 @@ export const Settings: React.FC<SettingsProps> = ({
     };
     reader.readAsText(file);
     e.target.value = '';
+  };
+
+  const handleCsvFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const content = event.target?.result;
+      if (typeof content !== 'string') {
+        setFeedback({ type: 'error', message: 'Could not read CSV file.' });
+        return;
+      }
+      const result = importTransactionsCsv(content, appData.transactions);
+      if (!result.success) {
+        setFeedback({ type: 'error', message: result.message });
+        return;
+      }
+      setPendingCsvTransactions(result.transactions);
+      setCsvImportSummary(result.message);
+      if (result.transactions.length) setConfirmModal('csv-import');
+      else setFeedback({ type: 'success', message: result.message });
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const executeCsvImport = () => {
+    if (pendingCsvTransactions.length) onImportTransactions(pendingCsvTransactions);
+    setFeedback({ type: 'success', message: `Imported ${pendingCsvTransactions.length} transactions. ${csvImportSummary}` });
+    setPendingCsvTransactions([]);
+    setConfirmModal(null);
   };
 
   const executeRestore = () => {
@@ -368,6 +407,10 @@ export const Settings: React.FC<SettingsProps> = ({
       <div className="bg-[var(--color-surface-card)] p-5 rounded-[var(--radius-card)] border border-[var(--color-border)] shadow-[var(--shadow-sm)] space-y-3">
         <h3 className="font-bold text-sm text-[var(--color-text-main)]">Data Backup & Restore</h3>
         <p className="text-xs text-[var(--color-text-muted)]">Export your complete transaction history and budgets to JSON, or restore from a backup file.</p>
+        <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-border-subtle)] p-3 space-y-1">
+          <p className="text-xs font-semibold text-[var(--color-text-main)]">Last backup: {appData.settings.lastBackupAt ? new Date(appData.settings.lastBackupAt).toLocaleString() : 'Never'}</p>
+          {(!appData.settings.lastBackupAt || Date.now() - new Date(appData.settings.lastBackupAt).getTime() >= 30 * 24 * 60 * 60 * 1000) && <p className="text-[11px] font-semibold text-amber-400">Backup reminder: It has been 30 days or more since your last backup. Please export a backup.</p>}
+        </div>
 
         <div className="grid grid-cols-2 gap-3 pt-1">
           <button
@@ -392,6 +435,14 @@ export const Settings: React.FC<SettingsProps> = ({
             accept=".json"
             className="hidden"
           />
+          <button
+            onClick={() => csvInputRef.current?.click()}
+            className="col-span-2 flex items-center justify-center space-x-2 bg-[var(--color-border-subtle)] hover:bg-[var(--color-border)] border border-[var(--color-border)] py-3 px-4 rounded-[var(--radius-btn)] font-semibold text-xs text-[var(--color-text-main)] transition"
+          >
+            <Upload className="w-4 h-4 text-[var(--color-primary)]" />
+            <span>Import Transactions CSV</span>
+          </button>
+          <input type="file" ref={csvInputRef} onChange={handleCsvFileSelect} accept=".csv,text/csv" className="hidden" />
         </div>
       </div>
 
@@ -427,7 +478,7 @@ export const Settings: React.FC<SettingsProps> = ({
               <div className="flex items-center space-x-2 text-[var(--color-expense)]">
                 <AlertTriangle className="w-6 h-6" />
                 <h3 className="text-lg font-bold text-[var(--color-text-main)]">
-                  {confirmModal === 'clear' ? 'Clear All Data?' : 'Restore Backup?'}
+                  {confirmModal === 'clear' ? 'Clear All Data?' : confirmModal === 'restore' ? 'Restore Backup?' : 'Import CSV Transactions?'}
                 </h3>
               </div>
               <button
@@ -440,7 +491,7 @@ export const Settings: React.FC<SettingsProps> = ({
             <p className="text-sm text-[var(--color-text-muted)]">
               {confirmModal === 'clear'
                 ? 'This will permanently delete all your transactions and budgets. This action cannot be undone.'
-                : 'This will replace your current data with the backup file contents. Are you sure you want to proceed?'}
+                : confirmModal === 'restore' ? 'This will replace your current data with the backup file contents. Are you sure you want to proceed?' : csvImportSummary}
             </p>
             <div className="flex space-x-3 pt-2">
               <button
@@ -453,14 +504,16 @@ export const Settings: React.FC<SettingsProps> = ({
                 onClick={() => {
                   if (confirmModal === 'clear') {
                     onClearAllData();
-                  } else {
+                  } else if (confirmModal === 'restore') {
                     executeRestore();
+                  } else {
+                    executeCsvImport();
                   }
                   setConfirmModal(null);
                 }}
                 className="flex-1 py-3 px-4 rounded-[var(--radius-btn)] bg-[var(--color-expense)] text-white font-semibold text-sm shadow hover:opacity-90 transition"
               >
-                {confirmModal === 'clear' ? 'Clear All' : 'Confirm Restore'}
+                {confirmModal === 'clear' ? 'Clear All' : confirmModal === 'restore' ? 'Confirm Restore' : 'Import Transactions'}
               </button>
             </div>
           </div>
