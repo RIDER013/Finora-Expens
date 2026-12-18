@@ -28,6 +28,7 @@ export const Settings: React.FC<SettingsProps> = ({
   const [theme, setTheme] = useState(appData.settings.theme);
   const [language, setLanguage] = useState<'en' | 'hi' | 'mr'>(appData.settings.language ?? 'en');
   const [userName, setUserName] = useState(appData.settings.userName ?? '');
+  const [monthStartDay, setMonthStartDay] = useState(appData.settings.monthStartDay ?? 1);
 
   const [expenseCategories, setExpenseCategories] = useState<string[]>(appData.expenseCategories);
   const [incomeCategories, setIncomeCategories] = useState<string[]>(appData.incomeCategories);
@@ -42,13 +43,14 @@ export const Settings: React.FC<SettingsProps> = ({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleSettingChange = (newTheme: any, newCurr: any, newFormat: any, newLanguage: 'en' | 'hi' | 'mr' = language, newUserName: string = userName) => {
+  const handleSettingChange = (newTheme: any, newCurr: any, newFormat: any, newLanguage: 'en' | 'hi' | 'mr' = language, newUserName: string = userName, newMonthStartDay: number = monthStartDay) => {
     const updated: UserSettings = {
       theme: newTheme,
       currency: newCurr,
       numberFormat: newFormat,
       language: newLanguage,
       userName: newUserName,
+      monthStartDay: newMonthStartDay,
     };
     onUpdateSettings(updated);
   };
@@ -190,6 +192,13 @@ export const Settings: React.FC<SettingsProps> = ({
             }}
             className="w-40 bg-[var(--color-border-subtle)] border border-[var(--color-border)] text-right text-xs rounded-[var(--radius-btn)] p-2 focus:outline-none"
           />
+        </div>
+
+        <div className="flex items-center justify-between gap-3">
+          <div className="text-xs font-medium text-[var(--color-text-main)]">Month starts on</div>
+          <select aria-label="Month start day" value={monthStartDay} onChange={(e) => { const day = Number(e.target.value); setMonthStartDay(day); handleSettingChange(theme, currency, numberFormat, language, userName, day); }} className="rounded-[var(--radius-btn)] border border-[var(--color-border)] bg-[var(--color-border-subtle)] p-2 text-xs text-[var(--color-text-main)]">
+            {Array.from({ length: 28 }, (_, i) => i + 1).map((day) => <option key={day} value={day}>{day}{day === 1 ? 'st' : day === 2 ? 'nd' : day === 3 ? 'rd' : 'th'} of each month</option>)}
+          </select>
         </div>
 
         {/* Theme */}
