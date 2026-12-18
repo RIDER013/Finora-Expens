@@ -271,18 +271,28 @@ export const Settings: React.FC<SettingsProps> = ({
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2 text-xs font-medium text-[var(--color-text-main)]">
             <DollarSign className="w-4 h-4 text-[var(--color-primary)]" />
-            <span>Currency Symbol</span>
+            <span>Currency</span>
           </div>
-          <input
-            type="text"
-            maxLength={5}
+          <select
+            aria-label="Currency"
             value={currency}
             onChange={(e) => {
               setCurrency(e.target.value);
               handleSettingChange(theme, e.target.value, numberFormat);
             }}
-            className="w-20 bg-[var(--color-border-subtle)] border border-[var(--color-border)] text-center text-xs font-bold rounded-[var(--radius-btn)] p-2 focus:outline-none"
-          />
+            className="max-w-40 bg-[var(--color-border-subtle)] border border-[var(--color-border)] text-xs font-bold rounded-[var(--radius-btn)] p-2 focus:outline-none"
+          >
+            <option value="₹">₹ — INR (Indian Rupee)</option>
+            <option value="$">$ — USD (US Dollar)</option>
+            <option value="€">€ — EUR (Euro)</option>
+            <option value="£">£ — GBP (British Pound)</option>
+            <option value="¥">¥ — JPY (Japanese Yen)</option>
+            <option value="د.إ">د.إ — AED (UAE Dirham)</option>
+            <option value="C$">C$ — CAD (Canadian Dollar)</option>
+            <option value="A$">A$ — AUD (Australian Dollar)</option>
+            <option value="CHF">CHF — Swiss Franc</option>
+            <option value="S$">S$ — SGD (Singapore Dollar)</option>
+          </select>
         </div>
 
         {/* Number Format */}
