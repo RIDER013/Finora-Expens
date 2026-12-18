@@ -4,7 +4,8 @@
 import React, { useState, useEffect } from 'react';
 import { loadAppData, saveAppData, AppData, Transaction, UserSettings } from './utils/storage';
 import { APP_CONFIG } from './config';
-import { getCurrentMonthString, getTodayString, parseDateString } from './logic/dates';
+import { getCurrentMonthString, getTodayString } from './logic/dates';
+import { generateRecurringTransactions } from './logic/recurrence';
 import { Home } from './screens/Home';
 import { Transactions } from './screens/Transactions';
 import { AddTransaction } from './screens/AddTransaction';
@@ -29,53 +30,7 @@ function loadDataWithRecurringTransactions(): AppData {
     migratedLegacyOccurrences = true;
     return { ...transaction, recurrenceSourceId: legacySource.id };
   });
-  const existingIds = new Set(data.transactions.map((transaction) => transaction.id));
-  const generated: Transaction[] = [];
-  const formatDate = (date: Date) => date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
-
-  for (const source of data.transactions) {
-    const rule = source.recurrenceRule ?? (source.repeatMonthly ? { frequency: 'monthly' as const } : undefined);
-    if (!rule || source.recurrenceSourceId) continue;
-    const { year, month, day } = parseDateString(source.date);
-    let cursor = new Date(year, month - 1, day);
-    let guard = 0;
-    while (guard < 1200) {
-      guard += 1;
-      let next: Date;
-      if (rule.frequency === 'daily' || rule.frequency === 'custom') {
-        next = new Date(cursor);
-        next.setDate(next.getDate() + (rule.frequency === 'custom' ? (rule.intervalDays || 1) : 1));
-      } else if (rule.frequency === 'weekly' || rule.frequency === 'biweekly') {
-        next = new Date(cursor);
-        next.setDate(next.getDate() + (rule.frequency === 'weekly' ? 7 : 14));
-      } else {
-        const monthsToAdd = rule.frequency === 'bimonthly' ? 2 : 1;
-        const targetMonth = new Date(cursor.getFullYear(), cursor.getMonth() + monthsToAdd, 1);
-        const lastDay = new Date(targetMonth.getFullYear(), targetMonth.getMonth() + 1, 0).getDate();
-        next = new Date(targetMonth.getFullYear(), targetMonth.getMonth(), Math.min(day, lastDay));
-      }
-      cursor = next;
-      const occurrenceDate = formatDate(next);
-      if (occurrenceDate > today) break;
-      if (source.recurrenceEndDate && occurrenceDate > source.recurrenceEndDate) break;
-      if (source.skippedRecurrenceDates?.includes(occurrenceDate)) continue;
-      const isLegacyMonthly = source.repeatMonthly && !source.recurrenceRule;
-      const id = isLegacyMonthly ? source.id + '-monthly-' + occurrenceDate : source.id + '-recurring-' + occurrenceDate;
-      if (!existingIds.has(id)) {
-        generated.push({
-          ...source,
-          id,
-          date: occurrenceDate,
-          repeatMonthly: false,
-          recurrenceRule: undefined,
-          recurrenceSourceId: source.id,
-          recurrenceEndDate: undefined,
-          skippedRecurrenceDates: undefined,
-        });
-        existingIds.add(id);
-      }
-    }
-  }
+  const generated = generateRecurringTransactions(data.transactions, today);
   if (generated.length || migratedLegacyOccurrences) {
     const updated = { ...data, transactions: [...generated, ...data.transactions] };
     return saveAppData(updated) ? updated : data;
