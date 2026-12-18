@@ -289,7 +289,7 @@ export default function App() {
             }`}
           >
             <HomeIcon className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px]">Home</span>
+            <span className="text-[10px]">{appData.settings.language === 'hi' ? 'होम' : appData.settings.language === 'mr' ? 'मुख्यपृष्ठ' : 'Home'}</span>
           </button>
 
           <button
@@ -299,7 +299,7 @@ export default function App() {
             }`}
           >
             <ListOrdered className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px]">History</span>
+            <span className="text-[10px]">{appData.settings.language === 'hi' ? 'इतिहास' : appData.settings.language === 'mr' ? 'इतिहास' : 'History'}</span>
           </button>
 
           {/* Center FAB Add Button */}
@@ -321,7 +321,7 @@ export default function App() {
             }`}
           >
             <Wallet className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px]">Budgets</span>
+            <span className="text-[10px]">{appData.settings.language === 'hi' ? 'बजट' : appData.settings.language === 'mr' ? 'बजेट' : 'Budgets'}</span>
           </button>
 
           <button
@@ -331,7 +331,7 @@ export default function App() {
             }`}
           >
             <PieChart className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px]">Reports</span>
+            <span className="text-[10px]">{appData.settings.language === 'hi' ? 'रिपोर्ट' : appData.settings.language === 'mr' ? 'अहवाल' : 'Reports'}</span>
           </button>
         </div>
       </nav>
