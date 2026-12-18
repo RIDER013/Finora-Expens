@@ -90,10 +90,11 @@ export const FloatingAssistant: React.FC<FloatingAssistantProps> = ({
             <div className="mt-3 flex gap-2">
               <button type="button" onClick={() => { setPendingAction(null); setChatMessages((previous) => [...previous, { role: 'assistant', text: isMarathi ? 'कृती रद्द केली.' : isHindi ? 'कार्रवाई रद्द की गई।' : 'Action cancelled.' }]); }} className="flex-1 rounded-xl border border-slate-500 px-3 py-2 text-xs font-semibold text-slate-200">{isMarathi ? 'रद्द' : isHindi ? 'रद्द करें' : 'Cancel'}</button>
               <button type="button" onClick={() => {
+                let applied = true;
                 if (pendingAction.type === 'add-transaction') onAddTransaction(pendingAction.transaction);
                 else if (pendingAction.type === 'set-budget') onSetBudget(pendingAction.category, pendingAction.amountPaise);
-                else onDeleteLastTransaction();
-                setChatMessages((previous) => [...previous, { role: 'assistant', text: isMarathi ? 'Confirm केले. कृती अॅपमध्ये लागू केली.' : isHindi ? 'Confirm किया गया। कार्रवाई लागू की गई।' : 'Confirmed. The action was applied.' }]);
+                else applied = onDeleteLastTransaction();
+                setChatMessages((previous) => [...previous, { role: 'assistant', text: applied ? (isMarathi ? 'Confirm केले. कृती अॅपमध्ये लागू केली.' : isHindi ? 'Confirm किया गया। कार्रवाई लागू की गई।' : 'Confirmed. The action was applied.') : (isMarathi ? 'डिलीट करण्यासाठी व्यवहार सापडला नाही.' : isHindi ? 'हटाने के लिए कोई लेनदेन नहीं मिला।' : 'No transaction was found to delete.') }]);
                 setPendingAction(null);
               }} className="flex-1 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-bold text-white">{isMarathi ? 'Confirm करा' : 'Confirm'}</button>
             </div>
