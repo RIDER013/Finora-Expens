@@ -95,7 +95,7 @@ export const AddTransaction: React.FC<AddTransactionProps> = ({
   return (
     <div className="rider-screen rider-add-transaction space-y-6 pb-24 max-w-lg mx-auto">
       {/* Top Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between rounded-2xl border border-sky-400/20 bg-gradient-to-r from-[#142943] to-[#0b1729] p-3 shadow-lg shadow-sky-950/15">
         <button
           onClick={onBack}
           className="flex items-center space-x-2 text-[var(--color-text-main)] bg-[var(--color-surface-card)] border border-[var(--color-border)] px-4 py-2 rounded-[var(--radius-btn)] font-semibold text-sm shadow-xs hover:bg-[var(--color-border-subtle)] transition"
@@ -111,7 +111,7 @@ export const AddTransaction: React.FC<AddTransactionProps> = ({
 
       <form onSubmit={handleSave} className="space-y-6">
         {/* Type Toggle */}
-        <div className="grid grid-cols-2 gap-2 p-1 bg-[var(--color-surface-card)] rounded-[var(--radius-btn)] border border-[var(--color-border)]">
+        <div className="grid grid-cols-2 gap-2 rounded-2xl border border-sky-400/20 bg-[#0b192c] p-1.5">
           <button
             type="button"
             onClick={() => handleTypeChange('expense')}
@@ -137,7 +137,7 @@ export const AddTransaction: React.FC<AddTransactionProps> = ({
         </div>
 
         {/* Big Amount Field */}
-        <div className="bg-[var(--color-surface-card)] p-6 rounded-[var(--radius-card)] border border-[var(--color-border)] text-center shadow-[var(--shadow-sm)] space-y-2">
+        <div className="relative overflow-hidden rounded-3xl border border-sky-400/30 bg-gradient-to-br from-[#153451] via-[#102943] to-[#0b1729] p-7 text-center shadow-xl shadow-sky-950/20 space-y-2">
           <label className="block text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">
             Amount ({currency})
           </label>
